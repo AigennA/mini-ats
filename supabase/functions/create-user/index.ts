@@ -40,11 +40,15 @@ Deno.serve(async (req) => {
   const { data: caller, error: callerError } = await admin.auth.getUser(token)
   if (callerError || !caller.user) return json(401, { error: 'Ogiltig session' })
 
-  const { data: callerProfile } = await admin
+  const { data: callerProfile, error: profileError } = await admin
     .from('profiles')
     .select('role')
     .eq('id', caller.user.id)
     .maybeSingle()
+  if (profileError) {
+    console.error('Kunde inte läsa anroparens profil', profileError)
+    return json(500, { error: 'Kunde inte kontrollera behörighet' })
+  }
   if (callerProfile?.role !== 'admin') return json(403, { error: 'Bara admin får skapa konton' })
 
   let body: Body
@@ -81,7 +85,10 @@ Deno.serve(async (req) => {
         .insert({ name: body.company_name.trim() })
         .select('id')
         .single()
-      if (error) return json(500, { error: 'Kunde inte skapa företaget' })
+      if (error) {
+        console.error('Kunde inte skapa företaget', error)
+        return json(500, { error: 'Kunde inte skapa företaget' })
+      }
       companyId = company.id
       createdCompanyId = company.id
     } else {
@@ -100,6 +107,7 @@ Deno.serve(async (req) => {
   if (createError || !created.user) {
     // Städa bort ett företag vi just skapat, så att ett misslyckat försök inte lämnar skräp.
     if (createdCompanyId) await admin.from('companies').delete().eq('id', createdCompanyId)
+    if (createError) console.error('Kunde inte skapa användaren', createError)
     const taken = createError?.message?.toLowerCase().includes('already')
     return json(taken ? 409 : 500, {
       error: taken ? 'Det finns redan ett konto med den e-postadressen' : 'Kunde inte skapa kontot',

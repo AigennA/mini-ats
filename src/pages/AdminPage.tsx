@@ -107,6 +107,7 @@ function CreateUserForm({ companies, onCreated }: { companies: Company[]; onCrea
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [companyId, setCompanyId] = useState('')
   const [newCompanyName, setNewCompanyName] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -204,15 +205,24 @@ function CreateUserForm({ companies, onCreated }: { companies: Company[]; onCrea
 
       <label className="block space-y-1">
         <span className="text-sm font-medium">Tillfälligt lösenord</span>
-        <input
-          type="text"
-          required
-          minLength={8}
-          autoComplete="off"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className={inputClass}
-        />
+        <div className="flex gap-2">
+          <input
+            type={showPassword ? 'text' : 'password'}
+            required
+            minLength={8}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={inputClass}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            className="shrink-0 rounded-md border border-slate-300 px-3 text-sm hover:bg-slate-50"
+          >
+            {showPassword ? 'Dölj' : 'Visa'}
+          </button>
+        </div>
         <span className="text-xs text-slate-500">Minst 8 tecken. Skicka det till användaren på säkert sätt.</span>
       </label>
 

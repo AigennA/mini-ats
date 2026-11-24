@@ -8,8 +8,8 @@ Bygg ett mini-ATS (applicant tracking system) som kan vara live hos en första k
 
 ### Kärnfunktioner
 
-- [ ] Som admin kan jag skapa konton (både admin- och kundkonton)
-- [ ] Som kund kan jag logga in
+- [x] Som admin kan jag skapa konton (både admin- och kundkonton)
+- [x] Som kund kan jag logga in
 - [ ] Som kund kan jag lägga upp jobb jag söker kandidater till
 - [ ] Som kund kan jag lägga till kandidater med profilinformation (t.ex. LinkedIn-länk)
 - [ ] Som kund kan jag se en kompakt kanban-vy med alla mina kandidater
@@ -43,6 +43,8 @@ Bygg ett mini-ATS (applicant tracking system) som kan vara live hos en första k
 - [x] Row Level Security: kund ser bara sitt företag, admin ser allt
 - [x] Roller via `app_metadata` så att användare inte kan ge sig själva admin
 - [x] Inloggningssida och skyddade sidor
+- [x] Edge Function `create-user` och adminsida för kunder och användare
+- [x] "Agera som kund" med banner
 - [x] Beslutslogg och problemlogg
 
 ## Plan
