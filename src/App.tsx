@@ -1,9 +1,11 @@
+import type { ReactElement } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ROUTES } from '@/config'
 import { supabase } from '@/lib/supabase'
 import { AuthProvider, useAuth } from '@/lib/auth'
 import { CompanyProvider, useCompany } from '@/lib/company'
 import { RepositoriesProvider } from '@/data/RepositoriesContext'
+import { ThemeProvider } from '@/theme/theme'
 import { createSupabaseRepositories } from '@/data/supabaseRepositories'
 import RequireAuth from '@/components/RequireAuth'
 import RequireAdmin from '@/components/RequireAdmin'
@@ -27,58 +29,47 @@ function Home() {
 
 export default function App() {
   return (
-    <RepositoriesProvider value={repositories}>
-      <AuthProvider>
-        <CompanyProvider>
-          <BrowserRouter>
-            <Routes>
-              <Route path={ROUTES.login} element={<LoginPage />} />
-              <Route
-                element={
-                  <RequireAuth>
-                    <AppLayout />
-                  </RequireAuth>
-                }
-              >
-                <Route path="/" element={<Home />} />
-                <Route
-                  path={ROUTES.board}
-                  element={
-                    <RequireCompany>
-                      <BoardPage />
-                    </RequireCompany>
-                  }
-                />
-                <Route
-                  path={ROUTES.candidates}
-                  element={
-                    <RequireCompany>
-                      <CandidatesPage />
-                    </RequireCompany>
-                  }
-                />
-                <Route
-                  path={ROUTES.jobs}
-                  element={
-                    <RequireCompany>
-                      <JobsPage />
-                    </RequireCompany>
-                  }
-                />
-                <Route
-                  path={ROUTES.admin}
-                  element={
-                    <RequireAdmin>
-                      <AdminPage />
-                    </RequireAdmin>
-                  }
-                />
-              </Route>
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </BrowserRouter>
-        </CompanyProvider>
-      </AuthProvider>
-    </RepositoriesProvider>
+    <ThemeProvider>
+      <RepositoriesProvider value={repositories}>
+        <AuthProvider>
+          <CompanyProvider>
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </CompanyProvider>
+        </AuthProvider>
+      </RepositoriesProvider>
+    </ThemeProvider>
+  )
+}
+
+const withCompany = (page: ReactElement) => <RequireCompany>{page}</RequireCompany>
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route path={ROUTES.login} element={<LoginPage />} />
+      <Route
+        element={
+          <RequireAuth>
+            <AppLayout />
+          </RequireAuth>
+        }
+      >
+        <Route path="/" element={<Home />} />
+        <Route path={ROUTES.board} element={withCompany(<BoardPage />)} />
+        <Route path={ROUTES.candidates} element={withCompany(<CandidatesPage />)} />
+        <Route path={ROUTES.jobs} element={withCompany(<JobsPage />)} />
+        <Route
+          path={ROUTES.admin}
+          element={
+            <RequireAdmin>
+              <AdminPage />
+            </RequireAdmin>
+          }
+        />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }

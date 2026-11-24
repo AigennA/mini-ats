@@ -4,6 +4,8 @@ import { t } from '@/i18n/sv'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { Button, ErrorText, Field, controlClass } from '@/components/ui'
+import ThemeSwitcher from '@/theme/ThemeSwitcher'
+import Logo from '@/components/Logo'
 
 const l = t.login
 
@@ -26,10 +28,15 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-full items-center justify-center px-4">
+    <main className="relative flex min-h-full items-center justify-center px-4">
+      <div className="absolute top-4 right-4">
+        <ThemeSwitcher />
+      </div>
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-xl border border-line bg-surface p-6 shadow-sm sm:p-8">
-        <div>
-          <h1 className="text-xl font-semibold">{t.app.name}</h1>
+        <div className="space-y-3">
+          <h1>
+            <Logo />
+          </h1>
           <p className="text-sm text-fg-muted">{l.subtitle}</p>
         </div>
 
