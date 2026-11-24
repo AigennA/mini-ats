@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(27);
+select plan(31);
 
 -- Testdata (skapas som postgres) ---------------------------------------------------------------
 
@@ -49,6 +49,28 @@ select results_eq(
   $$select role, company_id::text, full_name from public.profiles where id = '11111111-1111-1111-1111-1111111111a3'$$,
   $$values ('customer'::text, '00000000-0000-0000-0000-00000000000a'::text, 'Två Steg'::text)$$,
   'profilen skapas när rollen sätts i ett andra steg, som Supabase Auth gör');
+
+update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"admin","company_id":null}'
+  where id = '11111111-1111-1111-1111-1111111111a3';
+select results_eq(
+  $$select role, company_id::text from public.profiles where id = '11111111-1111-1111-1111-1111111111a3'$$,
+  $$values ('customer'::text, '00000000-0000-0000-0000-00000000000a'::text)$$,
+  'en senare ändring av app_metadata kan inte göra en kund till admin');
+
+delete from public.profiles where id = '11111111-1111-1111-1111-1111111111a3';
+update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"customer","note":"x"}'
+  where id = '11111111-1111-1111-1111-1111111111a3';
+select is((select count(*)::int from public.profiles where id = '11111111-1111-1111-1111-1111111111a3'), 0,
+  'en borttagen profil återskapas inte av en senare ändring');
+
+insert into auth.users (id, email, raw_app_meta_data) values
+  ('11111111-1111-1111-1111-1111111111a4', 'trasig@test.se', '{"provider":"email"}');
+select lives_ok(
+  $$update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"customer","company_id":"inte-ett-uuid"}'
+    where id = '11111111-1111-1111-1111-1111111111a4'$$,
+  'ogiltiga värden stoppar inte auth-skrivningen');
+select is((select count(*)::int from public.profiles where id = '11111111-1111-1111-1111-1111111111a4'), 0,
+  'ogiltiga värden ger ingen profil');
 
 -- Kund A: läsning ---------------------------------------------------------------------------
 
