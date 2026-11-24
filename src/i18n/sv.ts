@@ -200,6 +200,10 @@ export const sv = {
     publishedAgo: (days: number) =>
       days === 0 ? 'Publicerat i dag' : `Publicerat för ${days} ${days === 1 ? 'dag' : 'dagar'} sedan`,
     showBoard: 'Visa tavla →',
+    search: 'Sök jobb',
+    viewLabel: 'Visning',
+    views: { cards: 'Kort', list: 'Lista' },
+    columns: { title: 'Titel', location: 'Ort', candidates: 'Kandidater', process: 'Process', published: 'Publicerat' },
     showBoardFor: (title: string) => `Visa tavlan för ${title}`,
     noDescription: 'Ingen beskrivning ännu. Lägg till en via Redigera, den används också när AI bedömer CV:n.',
     statusLabel: 'Status',

@@ -14,6 +14,9 @@ export const ACTING_AS_STORAGE_KEY = 'mini-ats:acting-as'
 /** localStorage-nyckel för ljust/mörkt läge. Samma nyckel används i index.html före första rendering. */
 export const THEME_STORAGE_KEY = 'mini-ats:theme'
 
+/** localStorage-nyckel för vald vy på jobbsidan (kort eller lista). */
+export const JOBS_VIEW_STORAGE_KEY = 'mini-ats:jobs-view'
+
 /** Samma minimilängd som Edge Functionen kräver; en källa för båda. */
 export { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../supabase/functions/_shared/validation'
 

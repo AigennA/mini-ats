@@ -10,6 +10,16 @@ export function filterJobs<T extends { status: JobStatus }>(jobs: T[], filter: J
   return filter === 'all' ? jobs : jobs.filter((job) => job.status === filter)
 }
 
+export function searchJobs<T extends { title: string; location: string | null }>(jobs: T[], query: string): T[] {
+  const needle = query.trim().toLocaleLowerCase('sv')
+  if (!needle) return jobs
+  return jobs.filter((j) => [j.title, j.location].some((v) => v?.toLocaleLowerCase('sv').includes(needle)))
+}
+
+export const JOB_VIEWS = ['cards', 'list'] as const
+export type JobsView = (typeof JOB_VIEWS)[number]
+export const DEFAULT_JOBS_VIEW: JobsView = 'cards'
+
 export const nextStatus = (status: JobStatus): JobStatus => (status === 'open' ? 'closed' : 'open')
 
 export type JobInput = { title: string; location: string; description: string }

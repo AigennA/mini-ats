@@ -1,19 +1,40 @@
 import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { t } from '@/i18n/sv'
-import { QUERY } from '@/config'
+import { JOBS_VIEW_STORAGE_KEY, QUERY } from '@/config'
 import { useRepositories } from '@/data/RepositoriesContext'
 import { useCurrentCompany } from '@/lib/company'
 import { useAsync } from '@/lib/useAsync'
 import { jobsSummary } from '@/domain/overview'
-import JobCard from '@/components/JobCard'
-import { DEFAULT_JOB_FILTER, JOB_FILTERS, filterJobs, nextStatus, type JobFilter, type JobValues } from '@/domain/jobs'
+import {
+  DEFAULT_JOBS_VIEW,
+  DEFAULT_JOB_FILTER,
+  JOB_FILTERS,
+  JOB_VIEWS,
+  filterJobs,
+  nextStatus,
+  searchJobs,
+  type JobFilter,
+  type JobValues,
+  type JobsView,
+} from '@/domain/jobs'
 import type { Job } from '@/lib/types'
+import type { JobWithCount } from '@/data/repositories'
 import Drawer from '@/components/Drawer'
+import JobCard from '@/components/JobCard'
+import JobsTable from '@/components/JobsTable'
 import JobForm from '@/components/JobForm'
 import JobDetails from '@/components/JobDetails'
-import type { JobWithCount } from '@/data/repositories'
-import { Button, EmptyState, ErrorText, StatusMessage } from '@/components/ui'
+import { Button, EmptyState, ErrorText, Field, StatusMessage, ToggleGroup, controlClass } from '@/components/ui'
+
+function readView(): JobsView {
+  try {
+    const stored = localStorage.getItem(JOBS_VIEW_STORAGE_KEY)
+    return JOB_VIEWS.includes(stored as JobsView) ? (stored as JobsView) : DEFAULT_JOBS_VIEW
+  } catch {
+    return DEFAULT_JOBS_VIEW
+  }
+}
 
 export default function JobsPage() {
   const company = useCurrentCompany()
@@ -66,7 +87,24 @@ export default function JobsPage() {
     }
   }
 
-  const visible = filterJobs(jobs ?? [], filter)
+  const [query, setQuery] = useState('')
+  const [view, setView] = useState<JobsView>(readView)
+  const changeView = (next: JobsView) => {
+    setView(next)
+    try {
+      localStorage.setItem(JOBS_VIEW_STORAGE_KEY, next)
+    } catch {
+      // privat läge: valet gäller bara den här sessionen
+    }
+  }
+
+  const actionsFor = (job: JobWithCount) => ({
+    onOpen: () => setViewing(job),
+    onEdit: () => setEditing(job),
+    onToggleStatus: () => toggleStatus(job),
+  })
+
+  const visible = searchJobs(filterJobs(jobs ?? [], filter), query)
   const summary = jobsSummary(jobs ?? [])
   // Räknas vid varje rendering, så att åldern stämmer även efter att nya jobb lagts till.
   const now = new Date()
@@ -97,24 +135,35 @@ export default function JobsPage() {
         </dl>
       )}
 
-      <div
-        role="group"
-        aria-label={t.jobs.filterLabel}
-        className="flex gap-1 rounded-lg bg-subtle p-1 text-sm sm:w-fit"
-      >
-        {JOB_FILTERS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
-            className={`min-h-9 flex-1 rounded-md px-3 sm:flex-none ${
-              filter === value ? 'bg-surface font-medium shadow-sm' : 'text-fg-muted hover:text-fg'
-            }`}
-          >
-            {t.jobs.filters[value]}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="w-full sm:w-64">
+          <Field label={t.jobs.search} hideLabel>
+            {(p) => (
+              <input
+                {...p}
+                type="search"
+                placeholder={t.jobs.search}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className={controlClass}
+              />
+            )}
+          </Field>
+        </div>
+        <ToggleGroup
+          label={t.jobs.filterLabel}
+          options={JOB_FILTERS.map((value) => ({ value, label: t.jobs.filters[value] }))}
+          value={filter}
+          onChange={setFilter}
+        />
+        <div className="sm:ml-auto">
+          <ToggleGroup
+            label={t.jobs.viewLabel}
+            options={JOB_VIEWS.map((value) => ({ value, label: t.jobs.views[value] }))}
+            value={view}
+            onChange={changeView}
+          />
+        </div>
       </div>
 
       <StatusMessage>{status}</StatusMessage>
@@ -126,17 +175,12 @@ export default function JobsPage() {
         loadError ? null : (
           <EmptyState>{jobs?.length ? t.jobs.emptyFiltered : t.jobs.empty}</EmptyState>
         )
+      ) : view === 'list' ? (
+        <JobsTable jobs={visible} now={now} actionsFor={actionsFor} />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {visible.map((job) => (
-            <JobCard
-              key={job.id}
-              job={job}
-              now={now}
-              onOpen={() => setViewing(job)}
-              onEdit={() => setEditing(job)}
-              onToggleStatus={() => toggleStatus(job)}
-            />
+            <JobCard key={job.id} job={job} now={now} {...actionsFor(job)} />
           ))}
         </ul>
       )}
