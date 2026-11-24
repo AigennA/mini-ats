@@ -153,7 +153,7 @@ export const sv = {
   },
   roles: {
     admin: 'Admin',
-    customer: 'Kund',
+    customer: 'Rekryterare (kund)',
   },
   admin: {
     title: 'Administration',
@@ -169,8 +169,8 @@ export const sv = {
     create: {
       question: 'Vad vill du skapa?',
       kinds: {
-        customer: { title: 'Ny kund', description: 'Ett nytt företag och dess första användare.' },
-        user: { title: 'Ny användare', description: 'En användare till hos en befintlig kund.' },
+        customer: { title: 'Ny kund', description: 'Ett nytt kundföretag och dess första rekryterare.' },
+        user: { title: 'Ny användare', description: 'En rekryterare till hos ett befintligt kundföretag.' },
         admin: { title: 'Ny admin', description: 'Personal som sköter plattformen.' },
       },
       company: 'Företag',
