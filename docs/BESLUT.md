@@ -1,0 +1,67 @@
+# Beslutslogg
+
+Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
+
+---
+
+## 2026-11-24 – Stack: Vite + React + TypeScript + Tailwind, Supabase, Vercel
+
+**Beslut:** Frontend som en ren SPA med Vite och React, backend helt i Supabase (Auth, Postgres, Edge Functions, Storage), hosting på Vercel.
+
+**Varför:** Kravet var Supabase och att kunna vara live hos en första kund snabbt. All affärslogik som rör behörighet ligger i databasen (RLS), så frontenden behöver ingen egen server. Vite ger snabb utvecklingsloop, Vercel deployar automatiskt vid varje push.
+
+**Alternativ:** Next.js – onödigt när det inte finns någon server-rendering att vinna på. Lovable – snabb start, men jag ville ha migrationer och RLS som kod i repot och full kontroll via Claude Code.
+
+---
+
+## 2026-11-24 – Schema och migrationer som kod
+
+**Beslut:** Hela databasen definieras i `supabase/migrations/` i stället för att klickas fram i Supabase-dashboarden.
+
+**Varför:** Granskningsbart i repot, reproducerbart (en ny miljö = kör migrationerna), och historiken visar hur modellen växt.
+
+---
+
+## 2026-11-24 – `applications`-tabell mellan kandidat och jobb
+
+**Beslut:** Ett kanban-kort är en *ansökan* (kandidat + jobb + steg), inte en kandidat.
+
+**Varför:** I verkligheten söker samma person ofta flera tjänster hos samma kund. Med `job_id` direkt på kandidaten skulle man behöva skapa dubbletter av personen.
+
+**Alternativ:** `job_id` + `stage` direkt på `candidates` – enklare, men fel modell redan vid första riktiga kund.
+
+---
+
+## 2026-11-24 – Multi-tenant via `company_id` på varje rad
+
+**Beslut:** `jobs`, `candidates` och `applications` har alla en egen `company_id`, och `applications` har sammansatta foreign keys `(candidate_id, company_id)` och `(job_id, company_id)`.
+
+**Varför:** RLS-policyn blir en enda enkel jämförelse per tabell (`company_id = my_company_id()`), utan joins. De sammansatta nycklarna gör det *omöjligt i databasen* att koppla en kandidat från kund A till ett jobb hos kund B, även om frontenden skulle ha en bugg.
+
+---
+
+## 2026-11-24 – Behörighet i databasen (RLS), admin inbyggt från start
+
+**Beslut:** Row Level Security på alla tabeller. Regeln är densamma överallt: `is_admin() or company_id = my_company_id()`.
+
+**Varför:** "Admin kan göra allt åt kunden" blir då inte en separat funktion utan en del av grundregeln. Frontenden kan aldrig råka visa fel kunds data, eftersom databasen inte lämnar ut den.
+
+**Detalj:** `is_admin()` och `my_company_id()` är `security definer`-funktioner. En policy på `profiles` som själv läser `profiles` ger annars oändlig rekursion.
+
+---
+
+## 2026-11-24 – Roller sätts bara via `app_metadata`
+
+**Beslut:** När en användare skapas läser en trigger roll och företag från `app_metadata` och skapar profilen. Bara admin får ändra `profiles` via RLS.
+
+**Varför:** `app_metadata` kan bara skrivas med service role-nyckeln (som bara finns i vår Edge Function), till skillnad från `user_metadata` som användaren själv kan ändra. En kund kan alltså inte göra sig själv till admin. Användare utan roll får ingen profil och därmed ingen åtkomst – säker default.
+
+---
+
+## 2026-11-24 – Kanban-steg som text med check-constraint
+
+**Beslut:** `stage` är `text` med `check (stage in (...))`, nycklar på engelska (`new`, `contacted`, `interview`, `offer`, `hired`, `rejected`), visningsnamn på svenska i UI.
+
+**Varför:** Lättare att ändra än en Postgres-enum, och översättning hålls i frontenden.
+
+**Antagande:** Samma steg för alla kunder i första versionen. Anpassningsbara pipelines per kund är ett naturligt nästa steg.
