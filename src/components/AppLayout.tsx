@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import Logo from './Logo'
 import { t } from '@/i18n/sv'
 import { ROUTES } from '@/config'
 import { useAuth } from '@/lib/auth'
 import { useCompany } from '@/lib/company'
+import ThemeSwitcher from '@/theme/ThemeSwitcher'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `block rounded-md px-3 py-2 sm:px-0 sm:py-1 ${
@@ -80,7 +82,7 @@ export default function AppLayout() {
           <button
             type="button"
             onClick={stopActing}
-            className="min-h-8 rounded border border-on-warning px-2 hover:bg-on-warning/10"
+            className="min-h-8 rounded border border-on-warning px-2 hover:bg-on-warning/10 focus-visible:outline-on-warning"
           >
             {t.actingAs.stop}
           </button>
@@ -90,13 +92,16 @@ export default function AppLayout() {
       <header className="border-b border-line bg-surface">
         <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-6 text-sm">
-            <span className="text-base font-semibold">{t.app.name}</span>
+            <Link to="/" className="rounded-md">
+              <Logo />
+            </Link>
             <nav aria-label={t.nav.main} className="hidden items-center gap-6 sm:flex">
               {links}
             </nav>
           </div>
 
           <div className="hidden items-center gap-4 text-sm sm:flex">
+            <ThemeSwitcher />
             <span className="truncate text-fg-muted">{userLabel}</span>
             <button type="button" onClick={onSignOut} className="shrink-0 text-fg-muted hover:text-fg">
               {t.nav.signOut}
@@ -121,7 +126,10 @@ export default function AppLayout() {
           <nav aria-label={t.nav.main}>{links}</nav>
           <div className="mt-2 border-t border-line px-3 pt-3 pb-1">
             <p className="truncate text-fg-muted">{userLabel}</p>
-            <button type="button" onClick={onSignOut} className="mt-2 text-fg-muted hover:text-fg">
+            <div className="mt-3">
+              <ThemeSwitcher />
+            </div>
+            <button type="button" onClick={onSignOut} className="mt-3 text-fg-muted hover:text-fg">
               {t.nav.signOut}
             </button>
           </div>

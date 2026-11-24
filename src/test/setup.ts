@@ -4,5 +4,6 @@ import { afterEach } from 'vitest'
 
 afterEach(() => {
   cleanup()
-  sessionStorage.clear()
+  // Några tester körs i node-miljö (utan webbläsar-API:er).
+  if (typeof sessionStorage !== 'undefined') sessionStorage.clear()
 })

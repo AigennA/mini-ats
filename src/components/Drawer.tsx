@@ -61,7 +61,7 @@ export default function Drawer({
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
-      <div className="absolute inset-0 hidden bg-fg/30 sm:block" aria-hidden="true" onClick={() => onCloseRef.current()} />
+      <div className="absolute inset-0 hidden bg-backdrop/50 sm:block" aria-hidden="true" onClick={() => onCloseRef.current()} />
       <div
         ref={panelRef}
         role="dialog"

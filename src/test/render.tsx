@@ -7,6 +7,7 @@ import type { Session } from '@supabase/supabase-js'
 import { AuthContext, type AuthState } from '@/lib/auth'
 import { CompanyContext, type CompanyState } from '@/lib/company'
 import { RepositoriesProvider } from '@/data/RepositoriesContext'
+import { ThemeProvider } from '@/theme/theme'
 import type { Repositories } from '@/data/repositories'
 import type { Profile } from '@/lib/types'
 import { COMPANY, createFakeRepositories } from './fakeRepositories'
@@ -46,17 +47,19 @@ export function renderWithProviders(ui: ReactElement, options: Options = {}) {
 
   const user = userEvent.setup()
   const result = render(
-    <AuthContext.Provider value={auth}>
-      <CompanyContext.Provider value={company}>
-        <RepositoriesProvider value={repos}>
-          <MemoryRouter initialEntries={[options.route ?? '/']}>
-            <Routes>
-              <Route path={options.path ?? '*'} element={ui} />
-            </Routes>
-          </MemoryRouter>
-        </RepositoriesProvider>
-      </CompanyContext.Provider>
-    </AuthContext.Provider>,
+    <ThemeProvider>
+      <AuthContext.Provider value={auth}>
+        <CompanyContext.Provider value={company}>
+          <RepositoriesProvider value={repos}>
+            <MemoryRouter initialEntries={[options.route ?? '/']}>
+              <Routes>
+                <Route path={options.path ?? '*'} element={ui} />
+              </Routes>
+            </MemoryRouter>
+          </RepositoriesProvider>
+        </CompanyContext.Provider>
+      </AuthContext.Provider>
+    </ThemeProvider>,
   )
   return { ...result, user, repos, auth, company }
 }

@@ -26,6 +26,12 @@ export const sv = {
     signOut: 'Logga ut',
     adminBadge: 'Admin',
   },
+  theme: {
+    label: 'Färgtema',
+    light: 'Ljust tema',
+    dark: 'Mörkt tema',
+    system: 'Följ systemet',
+  },
   actingAs: {
     prefix: 'Du agerar som',
     detail: 'Allt du gör sparas hos kunden.',
