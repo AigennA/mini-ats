@@ -120,7 +120,10 @@ describe('CandidatesPage', () => {
     await user.selectOptions(within(dialog).getByLabelText(t.candidates.fields.job), 'j1')
     await user.click(within(dialog).getByRole('button', { name: t.app.save }))
 
-    expect(repos.candidates.create).toHaveBeenCalledWith(COMPANY.id, expect.objectContaining({ full_name: 'Cecilia Ek' }))
+    expect(repos.candidates.create).toHaveBeenCalledWith(
+      COMPANY.id,
+      expect.objectContaining({ full_name: 'Cecilia Ek' }),
+    )
     expect(repos.applications.create).toHaveBeenCalledWith(
       expect.objectContaining({ companyId: COMPANY.id, jobId: 'j1' }),
     )
@@ -135,7 +138,10 @@ describe('CandidatesPage', () => {
         'href',
         'https://linkedin.com/in/anna',
       )
-      expect(within(panel).getByRole('link', { name: t.panel.linkedinOpen })).toHaveAttribute('rel', 'noopener noreferrer')
+      expect(within(panel).getByRole('link', { name: t.panel.linkedinOpen })).toHaveAttribute(
+        'rel',
+        'noopener noreferrer',
+      )
       expect(await within(panel).findByText('Frontend: Ny → Intervju')).toBeInTheDocument()
     })
 
@@ -151,7 +157,8 @@ describe('CandidatesPage', () => {
     it('lägger till kandidaten i ett jobb den inte redan har', async () => {
       const { user, repos } = setup()
       const panel = await openCandidate(user, 'Anna Andersson')
-      const picker = await within(panel).findByLabelText(t.panel.chooseJob)
+      // Anna har redan ett jobb, så väljaren heter "ett jobb till".
+      const picker = await within(panel).findByLabelText(t.panel.chooseAnotherJob)
       expect(within(picker).queryByRole('option', { name: 'Frontend' })).not.toBeInTheDocument()
       await user.selectOptions(picker, 'j2')
       await user.click(within(panel).getByRole('button', { name: t.panel.add }))
@@ -177,6 +184,16 @@ describe('CandidatesPage', () => {
       await user.click(await within(panel).findByRole('button', { name: t.privacy.export }))
       expect(await within(panel).findByRole('alert')).toHaveTextContent(t.privacy.exportFailed)
       expect(downloadJson).not.toHaveBeenCalled()
+    })
+
+    it('kallar jobbväljaren bara "Lägg till i jobb" när kandidaten saknar jobb', async () => {
+      const { user } = setup()
+      const panel = await openCandidate(user, 'Björn Berg')
+      // Björn är kopplad till j2; ta bort kopplingen först.
+      await user.click(await within(panel).findByRole('button', { name: `${t.panel.removeFromJob}: Backend` }))
+      await user.click(within(panel).getByRole('button', { name: t.app.confirmDelete }))
+      expect(await within(panel).findByLabelText(t.panel.chooseJob)).toBeInTheDocument()
+      expect(within(panel).queryByLabelText(t.panel.chooseAnotherJob)).not.toBeInTheDocument()
     })
 
     it('kräver bekräftelse innan kandidaten tas bort', async () => {

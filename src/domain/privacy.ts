@@ -30,7 +30,10 @@ export function isRetentionDue(lastActivity: string, now: Date, months: number):
 
 export type CandidateExport = {
   exported_at: string
-  candidate: Pick<Candidate, 'full_name' | 'email' | 'phone' | 'linkedin_url' | 'notes' | 'created_at' | 'updated_at'> & {
+  candidate: Pick<
+    Candidate,
+    'full_name' | 'email' | 'phone' | 'linkedin_url' | 'notes' | 'created_at' | 'updated_at'
+  > & {
     /** Filnamnet på uppladdat CV, om det finns. */
     cv_file: string | null
   }

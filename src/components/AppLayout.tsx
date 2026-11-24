@@ -59,12 +59,16 @@ export default function AppLayout() {
   const userLabel = (
     <>
       {profile?.full_name ?? profile?.email}
-      {isAdmin && <span className="ml-2 rounded bg-primary px-1.5 py-0.5 text-xs text-on-primary">{t.nav.adminBadge}</span>}
+      {isAdmin && (
+        <span className="ml-2 rounded bg-primary px-1.5 py-0.5 text-xs text-on-primary">{t.nav.adminBadge}</span>
+      )}
     </>
   )
 
   return (
-    <div className="flex min-h-full flex-col">
+    // Sidhuvudet ligger fast och bara innehållet scrollar, så att sidor (som tavlan) kan fylla
+    // exakt den höjd som blir över, oavsett om "agera som kund"-bannern visas.
+    <div className="flex h-dvh flex-col">
       <a
         href="#main"
         className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -118,7 +122,15 @@ export default function AppLayout() {
             aria-label={t.nav.menu}
             className="rounded-md p-2 text-fg hover:bg-subtle sm:hidden"
           >
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
               {menuOpen ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
             </svg>
           </button>
@@ -138,15 +150,17 @@ export default function AppLayout() {
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="flex-1 p-4 outline-none sm:p-6">
-        <Outlet />
-      </main>
+      <main id="main" tabIndex={-1} className="flex min-h-0 flex-1 flex-col overflow-y-auto outline-none">
+        <div className="flex flex-1 flex-col p-4 sm:p-6">
+          <Outlet />
+        </div>
 
-      <footer className="border-t border-line px-4 py-3 text-sm sm:px-6">
-        <Link to={ROUTES.privacy} className="text-fg-muted underline underline-offset-2 hover:text-fg">
-          {t.privacy.link}
-        </Link>
-      </footer>
+        <footer className="border-t border-line px-4 py-3 text-sm sm:px-6">
+          <Link to={ROUTES.privacy} className="text-fg-muted underline underline-offset-2 hover:text-fg">
+            {t.privacy.link}
+          </Link>
+        </footer>
+      </main>
     </div>
   )
 }

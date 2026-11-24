@@ -32,8 +32,7 @@ export function groupByStage(cards: BoardCard[]): BoardColumn[] {
 export function filterCards(cards: BoardCard[], { query, jobId }: BoardFilter): BoardCard[] {
   const needle = query.trim().toLocaleLowerCase('sv')
   return cards.filter(
-    (c) =>
-      (!needle || c.candidate_name.toLocaleLowerCase('sv').includes(needle)) && (!jobId || c.job_id === jobId),
+    (c) => (!needle || c.candidate_name.toLocaleLowerCase('sv').includes(needle)) && (!jobId || c.job_id === jobId),
   )
 }
 
@@ -62,7 +61,10 @@ export function moveCard(
   const index = Math.max(0, Math.min(toIndex, target.length))
 
   if (moving.stage === toStage) {
-    const current = cards.filter((c) => c.stage === toStage).sort(byPosition).findIndex((c) => c.id === cardId)
+    const current = cards
+      .filter((c) => c.stage === toStage)
+      .sort(byPosition)
+      .findIndex((c) => c.id === cardId)
     if (current === index) return null
   }
 

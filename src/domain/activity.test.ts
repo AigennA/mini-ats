@@ -6,9 +6,9 @@ const jobTitles = new Map([['job-1', 'Frontendutvecklare']])
 
 describe('describeActivity', () => {
   it('beskriver en ny kandidat', () => {
-    expect(describeActivity({ type: 'candidate_created', job_id: null, from_stage: null, to_stage: null }, jobTitles)).toBe(
-      t.activity.candidate_created,
-    )
+    expect(
+      describeActivity({ type: 'candidate_created', job_id: null, from_stage: null, to_stage: null }, jobTitles),
+    ).toBe(t.activity.candidate_created)
   })
 
   it('beskriver att kandidaten lades till i ett jobb', () => {
@@ -19,10 +19,7 @@ describe('describeActivity', () => {
 
   it('beskriver ett stegbyte med svenska stegnamn', () => {
     expect(
-      describeActivity(
-        { type: 'stage_changed', job_id: 'job-1', from_stage: 'new', to_stage: 'interview' },
-        jobTitles,
-      ),
+      describeActivity({ type: 'stage_changed', job_id: 'job-1', from_stage: 'new', to_stage: 'interview' }, jobTitles),
     ).toBe('Frontendutvecklare: Ny → Intervju')
   })
 

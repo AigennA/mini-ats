@@ -8,7 +8,10 @@ export default function PasswordInput({
   controlProps,
   ref,
   ...props
-}: { controlProps: ControlProps; ref?: Ref<HTMLInputElement> } & Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'id' | 'className'>) {
+}: { controlProps: ControlProps; ref?: Ref<HTMLInputElement> } & Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'type' | 'id' | 'className'
+>) {
   const [visible, setVisible] = useState(false)
   return (
     <div className="flex gap-2">

@@ -1,0 +1,5 @@
+# Samma radslut (LF) i repot oavsett operativsystem, så att Prettier och CI ser samma filer.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.woff2 binary

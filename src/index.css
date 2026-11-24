@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /*
   Designtokens. Komponenter använder bara de semantiska namnen nedan (bg-primary, text-fg-muted …),
@@ -7,16 +7,40 @@
   src/theme/contrast.test.ts (WCAG 2.2 AA: text 4.5:1, kontroller och fokus 3:1).
 */
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --color-canvas: #f8fafc;
+  /* Ett steg större än Tailwinds standard (12 → 13 px, 14 → 15 px) för bättre läsbarhet. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+
+  /* Soft grå bakgrund så att vita kort och paneler lyfter, i stället för helt vitt överallt. */
+  --color-canvas: #eef0f4;
   --color-surface: #ffffff;
-  --color-subtle: #f1f5f9;
+  --color-subtle: #e4e7ee;
   --color-fg: #0f172a;
-  --color-fg-muted: #475569;
-  --color-line: #e2e8f0;
+  --color-fg-muted: #3f4a5c;
+  --color-line: #cbd1dc;
   --color-control: #64748b;
   --color-backdrop: #0f172a;
+
+  /* Stegen på tavlan. Steget står alltid också i text, färgen är ett extra stöd. */
+  --color-stage-new: #2563eb;
+  --color-stage-contacted: #0e7490;
+  --color-stage-interview: #7c3aed;
+  --color-stage-offer: #b45309;
+  --color-stage-hired: #15803d;
+  --color-stage-rejected: #64748b;
+
+  /* Avatarer: vita initialer på mättade färger (minst 4.5:1). */
+  --color-on-avatar: #ffffff;
+  --color-avatar-1: #4338ca;
+  --color-avatar-2: #0f766e;
+  --color-avatar-3: #b45309;
+  --color-avatar-4: #be123c;
+  --color-avatar-5: #15803d;
+  --color-avatar-6: #6d28d9;
 
   --color-primary: #4338ca;
   --color-primary-hover: #3730a3;
@@ -49,6 +73,13 @@
   --color-on-primary: #0f172a;
   --color-focus: #a5b4fc;
 
+  --color-stage-new: #60a5fa;
+  --color-stage-contacted: #22d3ee;
+  --color-stage-interview: #a78bfa;
+  --color-stage-offer: #fbbf24;
+  --color-stage-hired: #4ade80;
+  --color-stage-rejected: #94a3b8;
+
   --color-danger: #f87171;
   --color-danger-soft: #3f0d0d;
   --color-success: #4ade80;
@@ -69,6 +100,17 @@ body,
 
 body {
   @apply bg-canvas text-fg antialiased;
+}
+
+/* Tailwind v4 ger knappar vanlig pil som muspekare. Allt klickbart ska visa handen. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary,
+  label:has(input[type='radio'], input[type='checkbox']) {
+    cursor: pointer;
+  }
 }
 
 /* Synlig fokus för tangentbord överallt (WCAG 2.4.7, 2.4.11). */

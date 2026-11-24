@@ -12,6 +12,7 @@ import { stageLabel } from '@/domain/stages'
 import Drawer from '@/components/Drawer'
 import CandidateForm from '@/components/CandidateForm'
 import CandidatePanel from '@/components/CandidatePanel'
+import Avatar from '@/components/Avatar'
 import { Button, EmptyState, ErrorText, Field, StatusMessage, controlClass } from '@/components/ui'
 
 export default function CandidatesPage() {
@@ -84,7 +85,13 @@ export default function CandidatesPage() {
       <div className="grid gap-3 sm:grid-cols-[1fr_16rem]">
         <Field label={t.candidates.search}>
           {(p) => (
-            <input {...p} type="search" value={query} onChange={(e) => setQuery(e.target.value)} className={controlClass} />
+            <input
+              {...p}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className={controlClass}
+            />
           )}
         </Field>
         <Field label={t.candidates.jobFilter}>
@@ -107,7 +114,9 @@ export default function CandidatesPage() {
       </div>
 
       <ErrorText>{candidates.error ? t.candidates.loadFailed : actionError}</ErrorText>
-      <StatusMessage visuallyHidden>{candidates.loading ? '' : t.candidates.count(visible.length, all.length)}</StatusMessage>
+      <StatusMessage visuallyHidden>
+        {candidates.loading ? '' : t.candidates.count(visible.length, all.length)}
+      </StatusMessage>
       {anyRetentionDue && (
         <p className="rounded-md border border-line bg-subtle px-3 py-2 text-sm">{t.privacy.retentionHint}</p>
       )}
@@ -115,41 +124,48 @@ export default function CandidatesPage() {
       {candidates.loading ? (
         <p className="text-sm text-fg-muted">{t.app.loading}</p>
       ) : visible.length === 0 ? (
-        candidates.error ? null : <EmptyState>{all.length ? t.candidates.emptyFiltered : t.candidates.empty}</EmptyState>
+        candidates.error ? null : (
+          <EmptyState>{all.length ? t.candidates.emptyFiltered : t.candidates.empty}</EmptyState>
+        )
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
           {visible.map((c) => {
             const due = retentionDue(c)
             return (
-            <li key={c.id}>
-              <button
-                type="button"
-                onClick={() => setParam(QUERY.candidate, c.id)}
-                aria-label={due ? `${t.candidates.open(c.full_name)}, ${t.privacy.retentionBadge}` : t.candidates.open(c.full_name)}
-                className="grid w-full gap-1 px-4 py-3 text-left hover:bg-subtle md:grid-cols-[1fr_2fr_auto] md:items-center md:gap-4"
-              >
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{c.full_name}</span>
-                  {due && (
-                    <span className="rounded-full border border-control px-2 py-0.5 text-xs text-fg-muted">
-                      {t.privacy.retentionBadge}
-                    </span>
-                  )}
-                </span>
-                <span className="flex flex-wrap gap-1.5 text-xs">
-                  {c.applications.length === 0 ? (
-                    <span className="text-fg-muted">{t.candidates.noJobs}</span>
-                  ) : (
-                    c.applications.map((a) => (
-                      <span key={a.job_id} className="rounded-full bg-subtle px-2 py-0.5 text-fg">
-                        {jobTitles.get(a.job_id) ?? t.panel.unknownJob} · {stageLabel(a.stage)}
+              <li key={c.id}>
+                <button
+                  type="button"
+                  onClick={() => setParam(QUERY.candidate, c.id)}
+                  aria-label={
+                    due
+                      ? `${t.candidates.open(c.full_name)}, ${t.privacy.retentionBadge}`
+                      : t.candidates.open(c.full_name)
+                  }
+                  className="grid w-full gap-1 px-4 py-3 text-left hover:bg-subtle md:grid-cols-[1fr_2fr_auto] md:items-center md:gap-4"
+                >
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Avatar name={c.full_name} />
+                    <span className="font-semibold">{c.full_name}</span>
+                    {due && (
+                      <span className="rounded-full border border-control px-2 py-0.5 text-xs text-fg-muted">
+                        {t.privacy.retentionBadge}
                       </span>
-                    ))
-                  )}
-                </span>
-                <span className="text-xs text-fg-muted">{formatDate(c.created_at)}</span>
-              </button>
-            </li>
+                    )}
+                  </span>
+                  <span className="flex flex-wrap gap-1.5 text-xs">
+                    {c.applications.length === 0 ? (
+                      <span className="text-fg-muted">{t.candidates.noJobs}</span>
+                    ) : (
+                      c.applications.map((a) => (
+                        <span key={a.job_id} className="rounded-full bg-subtle px-2 py-0.5 text-fg">
+                          {jobTitles.get(a.job_id) ?? t.panel.unknownJob} · {stageLabel(a.stage)}
+                        </span>
+                      ))
+                    )}
+                  </span>
+                  <span className="text-xs text-fg-muted">{formatDate(c.created_at)}</span>
+                </button>
+              </li>
             )
           })}
         </ul>

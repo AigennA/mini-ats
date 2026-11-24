@@ -1,14 +1,16 @@
 import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js'
 import { ACTIVITY_LIMIT } from '@/config'
-import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany } from '@/lib/types'
+import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany, Stage } from '@/lib/types'
 import type { BoardCard } from '@/domain/board'
+import { countStages } from '@/domain/overview'
 import { RepositoryError, type CandidateListItem, type JobWithCount, type Repositories } from './repositories'
 
 // Supabase-implementationen av repositories. Behörighet avgörs av RLS i databasen;
 // company_id skickas med uttryckligen så att en admin som agerar som kund skriver till rätt kund.
 
 const JOB_COLUMNS = 'id, company_id, title, description, location, status, created_at'
-const CANDIDATE_COLUMNS = 'id, company_id, full_name, email, phone, linkedin_url, notes, cv_path, created_at, updated_at'
+const CANDIDATE_COLUMNS =
+  'id, company_id, full_name, email, phone, linkedin_url, notes, cv_path, created_at, updated_at'
 const APPLICATION_COLUMNS = 'id, company_id, candidate_id, job_id, stage, position, ai_score, created_at, updated_at'
 const ACTIVITY_COLUMNS = 'id, candidate_id, job_id, type, from_stage, to_stage, actor_name, created_at'
 
@@ -57,26 +59,50 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
   return {
     companies: {
       list: async () => unwrap<Company[]>(await db.from('companies').select('id, name, created_at').order('name')),
+      listWithStats: async () => {
+        const rows = unwrap<
+          (Company & { profiles: { count: number }[]; jobs: { count: number }[]; candidates: { count: number }[] })[]
+        >(
+          await db
+            .from('companies')
+            .select('id, name, created_at, profiles(count), jobs(count), candidates(count)')
+            .order('name'),
+        )
+        return rows.map(({ profiles, jobs, candidates, ...company }) => ({
+          ...company,
+          userCount: profiles[0]?.count ?? 0,
+          jobCount: jobs[0]?.count ?? 0,
+          candidateCount: candidates[0]?.count ?? 0,
+        }))
+      },
       get: async (id) =>
         unwrap<Company | null>(await db.from('companies').select('id, name, created_at').eq('id', id).maybeSingle()),
     },
 
     jobs: {
       list: async (companyId) => {
-        const rows = unwrap<(Job & { applications: { count: number }[] })[]>(
+        // Stegen hämtas per ansökan och räknas här, så att varje jobb kan visa sin process.
+        const rows = unwrap<(Job & { applications: { stage: Stage }[] })[]>(
           await db
             .from('jobs')
-            .select(`${JOB_COLUMNS}, applications(count)`)
+            .select(`${JOB_COLUMNS}, applications(stage)`)
             .eq('company_id', companyId)
             .order('created_at', { ascending: false }),
         )
         return rows.map(({ applications, ...job }): JobWithCount => ({
           ...job,
-          candidateCount: applications[0]?.count ?? 0,
+          candidateCount: applications.length,
+          stageCounts: countStages(applications.map((a) => a.stage)),
         }))
       },
       create: async (companyId, values) =>
-        unwrap<Job>(await db.from('jobs').insert({ ...values, company_id: companyId }).select(JOB_COLUMNS).single()),
+        unwrap<Job>(
+          await db
+            .from('jobs')
+            .insert({ ...values, company_id: companyId })
+            .select(JOB_COLUMNS)
+            .single(),
+        ),
       update: async (id, values) => affected(await db.from('jobs').update(values).eq('id', id).select('id')),
       setStatus: async (id, status) => affected(await db.from('jobs').update({ status }).eq('id', id).select('id')),
     },
@@ -94,7 +120,11 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
         unwrap<Candidate | null>(await db.from('candidates').select(CANDIDATE_COLUMNS).eq('id', id).maybeSingle()),
       create: async (companyId, values) =>
         unwrap<Candidate>(
-          await db.from('candidates').insert({ ...values, company_id: companyId }).select(CANDIDATE_COLUMNS).single(),
+          await db
+            .from('candidates')
+            .insert({ ...values, company_id: companyId })
+            .select(CANDIDATE_COLUMNS)
+            .single(),
         ),
       update: async (id, values) => affected(await db.from('candidates').update(values).eq('id', id).select('id')),
       remove: async (id) => affected(await db.from('candidates').delete().eq('id', id).select('id')),
@@ -145,7 +175,9 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
           await db.from('applications').select(APPLICATION_COLUMNS).eq('candidate_id', candidateId).order('created_at'),
         ),
       create: async ({ companyId, candidateId, jobId }) =>
-        check(await db.from('applications').insert({ company_id: companyId, candidate_id: candidateId, job_id: jobId })),
+        check(
+          await db.from('applications').insert({ company_id: companyId, candidate_id: candidateId, job_id: jobId }),
+        ),
       // Stegbyte från kandidatpanelen lägger kortet sist i den nya kolumnen, precis som på tavlan.
       setStage: async (id, stage) =>
         check(await db.rpc('move_application', { p_id: id, p_stage: stage, p_index: MAX_COLUMN_INDEX })),

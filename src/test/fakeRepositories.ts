@@ -1,6 +1,7 @@
 import { vi } from 'vitest'
 import type { CandidateListItem, JobWithCount, Repositories } from '@/data/repositories'
 import type { BoardCard } from '@/domain/board'
+import { countStages } from '@/domain/overview'
 import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany } from '@/lib/types'
 
 // Minnesbaserade repositories för komponenttester. Varje metod är en vi.fn så att
@@ -40,7 +41,9 @@ export function makeCandidate(overrides: Partial<Candidate> = {}): Candidate {
   }
 }
 
-export function makeApplication(overrides: Partial<Application> & Pick<Application, 'candidate_id' | 'job_id'>): Application {
+export function makeApplication(
+  overrides: Partial<Application> & Pick<Application, 'candidate_id' | 'job_id'>,
+): Application {
   return {
     id: nextId('app'),
     company_id: COMPANY.id,
@@ -82,7 +85,10 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
       list: vi.fn(async (companyId: string): Promise<JobWithCount[]> =>
         data.jobs
           .filter((j) => j.company_id === companyId)
-          .map((j) => ({ ...j, candidateCount: data.applications.filter((a) => a.job_id === j.id).length })),
+          .map((j) => {
+            const stages = data.applications.filter((a) => a.job_id === j.id).map((a) => a.stage)
+            return { ...j, candidateCount: stages.length, stageCounts: countStages(stages) }
+          }),
       ),
       create: vi.fn(async (companyId, values) => {
         const job = makeJob({ ...values, company_id: companyId })
@@ -90,7 +96,10 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
         return job
       }),
       update: vi.fn(async (id, values) => {
-        Object.assign(data.jobs.find((j) => j.id === id)!, values)
+        Object.assign(
+          data.jobs.find((j) => j.id === id)!,
+          values,
+        )
       }),
       setStatus: vi.fn(async (id, status) => {
         data.jobs.find((j) => j.id === id)!.status = status
@@ -114,7 +123,10 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
         return candidate
       }),
       update: vi.fn(async (id, values) => {
-        Object.assign(data.candidates.find((c) => c.id === id)!, values)
+        Object.assign(
+          data.candidates.find((c) => c.id === id)!,
+          values,
+        )
       }),
       remove: vi.fn(async (id) => {
         data.candidates = data.candidates.filter((c) => c.id !== id)
@@ -166,6 +178,14 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
     },
     companies: {
       list: vi.fn(async () => data.companies),
+      listWithStats: vi.fn(async () =>
+        data.companies.map((c) => ({
+          ...c,
+          userCount: data.users.filter((u) => u.company_id === c.id).length,
+          jobCount: data.jobs.filter((j) => j.company_id === c.id).length,
+          candidateCount: data.candidates.filter((x) => x.company_id === c.id).length,
+        })),
+      ),
       get: vi.fn(async (id) => data.companies.find((c) => c.id === id) ?? null),
     },
     admin: {

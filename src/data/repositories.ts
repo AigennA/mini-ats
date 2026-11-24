@@ -4,6 +4,7 @@
 
 import type { BoardCard } from '@/domain/board'
 import type { CandidateValues } from '@/domain/candidates'
+import type { StageCounts } from '@/domain/overview'
 import type { JobValues } from '@/domain/jobs'
 import type {
   Activity,
@@ -19,7 +20,9 @@ import type {
 
 export class RepositoryError extends Error {}
 
-export type JobWithCount = Job & { candidateCount: number }
+export type JobWithCount = Job & { candidateCount: number; stageCounts: StageCounts }
+
+export type CompanyWithStats = Company & { userCount: number; jobCount: number; candidateCount: number }
 
 export type CandidateListItem = Candidate & {
   applications: { job_id: string; stage: Stage; updated_at: string }[]
@@ -70,6 +73,8 @@ export type CreateUserInput = {
 
 export interface CompaniesRepository {
   list(): Promise<Company[]>
+  /** För administrationen: antal användare, jobb och kandidater per kund. */
+  listWithStats(): Promise<CompanyWithStats[]>
   get(id: string): Promise<Company | null>
 }
 

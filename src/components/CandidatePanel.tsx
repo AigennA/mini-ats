@@ -95,7 +95,13 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
       const now = new Date()
       downloadJson(
         exportFileName(c.full_name, now),
-        buildCandidateExport({ candidate: c, applications: allApplications, activities: allActivities, jobTitles, exportedAt: now }),
+        buildCandidateExport({
+          candidate: c,
+          applications: allApplications,
+          activities: allActivities,
+          jobTitles,
+          exportedAt: now,
+        }),
       )
       setStatus(t.privacy.exported(c.full_name))
     } catch {
@@ -166,7 +172,12 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
                   <>
                     <dt className="text-fg-muted">{t.candidates.fields.linkedin}</dt>
                     <dd>
-                      <a href={c.linkedin_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                      <a
+                        href={c.linkedin_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline underline-offset-2"
+                      >
                         {t.panel.linkedinOpen}
                       </a>
                     </dd>
@@ -224,7 +235,10 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
                             <Button onClick={() => setConfirm(null)}>{t.app.cancel}</Button>
                           </div>
                         ) : (
-                          <Button onClick={() => setConfirm({ kind: 'application', id: a.id })} aria-label={`${t.panel.removeFromJob}: ${title}`}>
+                          <Button
+                            onClick={() => setConfirm({ kind: 'application', id: a.id })}
+                            aria-label={`${t.panel.removeFromJob}: ${title}`}
+                          >
                             {t.panel.removeFromJob}
                           </Button>
                         )}
@@ -238,10 +252,15 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
             {availableJobs.length > 0 && (
               <div className="flex flex-wrap items-end gap-2">
                 <div className="min-w-40 flex-1">
-                  <Field label={t.panel.chooseJob}>
+                  <Field label={(applications.data ?? []).length > 0 ? t.panel.chooseAnotherJob : t.panel.chooseJob}>
                     {(p) => (
-                      <select {...p} value={newJobId} onChange={(e) => setNewJobId(e.target.value)} className={controlClass}>
-                        <option value="">{t.panel.chooseJob}</option>
+                      <select
+                        {...p}
+                        value={newJobId}
+                        onChange={(e) => setNewJobId(e.target.value)}
+                        className={controlClass}
+                      >
+                        <option value="">{t.panel.chooseJobPlaceholder}</option>
                         {availableJobs.map((j) => (
                           <option key={j.id} value={j.id}>
                             {j.title}
@@ -270,7 +289,8 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
                   <li key={act.id}>
                     <p>{describeActivity(act, jobTitles)}</p>
                     <p className="text-xs text-fg-muted">
-                      {act.actor_name ?? t.panel.unknownActor} · <time dateTime={act.created_at}>{formatDateTime(act.created_at)}</time>
+                      {act.actor_name ?? t.panel.unknownActor} ·{' '}
+                      <time dateTime={act.created_at}>{formatDateTime(act.created_at)}</time>
                     </p>
                   </li>
                 ))}

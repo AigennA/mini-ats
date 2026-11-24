@@ -27,7 +27,8 @@ export default function Drawer({
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null
-    const first = bodyRef.current?.querySelector<HTMLElement>(FOCUSABLE) ?? panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)
+    const first =
+      bodyRef.current?.querySelector<HTMLElement>(FOCUSABLE) ?? panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)
     first?.focus()
 
     const previousOverflow = document.body.style.overflow
@@ -61,7 +62,11 @@ export default function Drawer({
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
-      <div className="absolute inset-0 hidden bg-backdrop/50 sm:block" aria-hidden="true" onClick={() => onCloseRef.current()} />
+      <div
+        className="absolute inset-0 hidden bg-backdrop/50 sm:block"
+        aria-hidden="true"
+        onClick={() => onCloseRef.current()}
+      />
       <div
         ref={panelRef}
         role="dialog"
@@ -80,7 +85,15 @@ export default function Drawer({
             aria-label={t.app.close}
             className="rounded-md p-2 text-fg-muted hover:bg-subtle"
           >
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
               <path d="M5 5l10 10M15 5L5 15" />
             </svg>
           </button>

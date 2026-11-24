@@ -57,9 +57,7 @@ export default function CreateUserForm({
   }
 
   return (
-    <form onSubmit={submit} className="h-fit space-y-4 rounded-lg border border-line bg-surface p-4 sm:p-5">
-      <h2 className="font-medium">{a.createTitle}</h2>
-
+    <form onSubmit={submit} className="space-y-4">
       <fieldset className="space-y-1">
         <legend className="text-sm font-medium">{a.role}</legend>
         <div className="flex gap-4 text-sm">
@@ -89,17 +87,42 @@ export default function CreateUserForm({
 
       {role === 'customer' && isNewCompany && (
         <Field label={a.companyName}>
-          {(p) => <input {...p} required value={fields.newCompanyName} onChange={set('newCompanyName')} className={controlClass} />}
+          {(p) => (
+            <input
+              {...p}
+              required
+              value={fields.newCompanyName}
+              onChange={set('newCompanyName')}
+              className={controlClass}
+            />
+          )}
         </Field>
       )}
 
       <Field label={a.name}>
-        {(p) => <input {...p} required autoComplete="off" value={fields.fullName} onChange={set('fullName')} className={controlClass} />}
+        {(p) => (
+          <input
+            {...p}
+            required
+            autoComplete="off"
+            value={fields.fullName}
+            onChange={set('fullName')}
+            className={controlClass}
+          />
+        )}
       </Field>
 
       <Field label={a.email}>
         {(p) => (
-          <input {...p} type="email" required autoComplete="off" value={fields.email} onChange={set('email')} className={controlClass} />
+          <input
+            {...p}
+            type="email"
+            required
+            autoComplete="off"
+            value={fields.email}
+            onChange={set('email')}
+            className={controlClass}
+          />
         )}
       </Field>
 

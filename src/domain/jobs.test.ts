@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterJobs, nextStatus, validateJob } from './jobs'
+import { filterJobs, nextStatus, searchJobs, validateJob } from './jobs'
 import { t } from '@/i18n/sv'
 
 const job = (id: string, status: 'open' | 'closed') => ({ id, status })
@@ -17,6 +17,23 @@ describe('filterJobs', () => {
 
   it('visar alla jobb med filtret all', () => {
     expect(filterJobs(jobs, 'all')).toHaveLength(3)
+  })
+})
+
+describe('searchJobs', () => {
+  const jobs = [
+    { title: 'Data Scientist', location: 'Stockholm' },
+    { title: 'UX-designer', location: 'Malmö' },
+    { title: 'Säljare', location: null },
+  ]
+
+  it('söker på titel och ort oavsett versaler', () => {
+    expect(searchJobs(jobs, 'data').map((j) => j.title)).toEqual(['Data Scientist'])
+    expect(searchJobs(jobs, ' MALMÖ ').map((j) => j.title)).toEqual(['UX-designer'])
+  })
+
+  it('returnerar alla utan sökord', () => {
+    expect(searchJobs(jobs, '')).toHaveLength(3)
   })
 })
 

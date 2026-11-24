@@ -1,16 +1,40 @@
 import { useCallback, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { t } from '@/i18n/sv'
-import { QUERY, ROUTES } from '@/config'
+import { JOBS_VIEW_STORAGE_KEY, QUERY } from '@/config'
 import { useRepositories } from '@/data/RepositoriesContext'
 import { useCurrentCompany } from '@/lib/company'
 import { useAsync } from '@/lib/useAsync'
-import { formatDate } from '@/lib/format'
-import { DEFAULT_JOB_FILTER, JOB_FILTERS, filterJobs, nextStatus, type JobFilter, type JobValues } from '@/domain/jobs'
+import { jobsSummary } from '@/domain/overview'
+import {
+  DEFAULT_JOBS_VIEW,
+  DEFAULT_JOB_FILTER,
+  JOB_FILTERS,
+  JOB_VIEWS,
+  filterJobs,
+  nextStatus,
+  searchJobs,
+  type JobFilter,
+  type JobValues,
+  type JobsView,
+} from '@/domain/jobs'
 import type { Job } from '@/lib/types'
+import type { JobWithCount } from '@/data/repositories'
 import Drawer from '@/components/Drawer'
+import JobCard from '@/components/JobCard'
+import JobsTable from '@/components/JobsTable'
 import JobForm from '@/components/JobForm'
-import { Button, EmptyState, ErrorText, StatusMessage } from '@/components/ui'
+import JobDetails from '@/components/JobDetails'
+import { Button, EmptyState, ErrorText, Field, StatusMessage, ToggleGroup, controlClass } from '@/components/ui'
+
+function readView(): JobsView {
+  try {
+    const stored = localStorage.getItem(JOBS_VIEW_STORAGE_KEY)
+    return JOB_VIEWS.includes(stored as JobsView) ? (stored as JobsView) : DEFAULT_JOBS_VIEW
+  } catch {
+    return DEFAULT_JOBS_VIEW
+  }
+}
 
 export default function JobsPage() {
   const company = useCurrentCompany()
@@ -36,8 +60,14 @@ export default function JobsPage() {
       { replace: value !== 'new' },
     )
   }
+  const [viewing, setViewing] = useState<JobWithCount | null>(null)
   const [status, setStatus] = useState('')
   const [actionError, setActionError] = useState<string | null>(null)
+
+  const editFromDetails = (job: Job) => {
+    setViewing(null)
+    setEditing(job)
+  }
 
   const save = async (values: JobValues) => {
     if (editing === 'new') await repo.create(company.id, values)
@@ -57,31 +87,83 @@ export default function JobsPage() {
     }
   }
 
-  const visible = filterJobs(jobs ?? [], filter)
+  const [query, setQuery] = useState('')
+  const [view, setView] = useState<JobsView>(readView)
+  const changeView = (next: JobsView) => {
+    setView(next)
+    try {
+      localStorage.setItem(JOBS_VIEW_STORAGE_KEY, next)
+    } catch {
+      // privat läge: valet gäller bara den här sessionen
+    }
+  }
+
+  const actionsFor = (job: JobWithCount) => ({
+    onOpen: () => setViewing(job),
+    onEdit: () => setEditing(job),
+    onToggleStatus: () => toggleStatus(job),
+  })
+
+  const visible = searchJobs(filterJobs(jobs ?? [], filter), query)
+  const summary = jobsSummary(jobs ?? [])
+  // Räknas vid varje rendering, så att åldern stämmer även efter att nya jobb lagts till.
+  const now = new Date()
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">{t.jobs.title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t.jobs.title}</h1>
         <Button variant="primary" onClick={() => setEditing('new')}>
           {t.jobs.new}
         </Button>
       </div>
 
-      <div role="group" aria-label={t.jobs.filterLabel} className="flex gap-1 rounded-lg bg-subtle p-1 text-sm sm:w-fit">
-        {JOB_FILTERS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
-            className={`min-h-9 flex-1 rounded-md px-3 sm:flex-none ${
-              filter === value ? 'bg-surface font-medium shadow-sm' : 'text-fg-muted hover:text-fg'
-            }`}
-          >
-            {t.jobs.filters[value]}
-          </button>
-        ))}
+      {jobs && jobs.length > 0 && (
+        <dl aria-label={t.jobs.stats.label} className="grid grid-cols-3 gap-3">
+          {(
+            [
+              [t.jobs.stats.open, summary.openJobs],
+              [t.jobs.stats.inProcess, summary.inProcess],
+              [t.jobs.stats.hired, summary.hired],
+            ] as const
+          ).map(([label, value]) => (
+            <div key={label} className="rounded-xl border border-line bg-surface px-4 py-3 shadow-sm">
+              <dt className="text-xs font-medium text-fg-muted">{label}</dt>
+              <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="w-full sm:w-64">
+          <Field label={t.jobs.search} hideLabel>
+            {(p) => (
+              <input
+                {...p}
+                type="search"
+                placeholder={t.jobs.search}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className={controlClass}
+              />
+            )}
+          </Field>
+        </div>
+        <ToggleGroup
+          label={t.jobs.filterLabel}
+          options={JOB_FILTERS.map((value) => ({ value, label: t.jobs.filters[value] }))}
+          value={filter}
+          onChange={setFilter}
+        />
+        <div className="sm:ml-auto">
+          <ToggleGroup
+            label={t.jobs.viewLabel}
+            options={JOB_VIEWS.map((value) => ({ value, label: t.jobs.views[value] }))}
+            value={view}
+            onChange={changeView}
+          />
+        </div>
       </div>
 
       <StatusMessage>{status}</StatusMessage>
@@ -90,39 +172,23 @@ export default function JobsPage() {
       {loading ? (
         <p className="text-sm text-fg-muted">{t.app.loading}</p>
       ) : visible.length === 0 ? (
-        loadError ? null : <EmptyState>{jobs?.length ? t.jobs.emptyFiltered : t.jobs.empty}</EmptyState>
+        loadError ? null : (
+          <EmptyState>{jobs?.length ? t.jobs.emptyFiltered : t.jobs.empty}</EmptyState>
+        )
+      ) : view === 'list' ? (
+        <JobsTable jobs={visible} now={now} actionsFor={actionsFor} />
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {visible.map((job) => (
-            <li key={job.id} className="flex flex-col rounded-lg border border-line bg-surface p-4">
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="font-medium break-words">{job.title}</h2>
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
-                    job.status === 'open' ? 'bg-success-soft text-success' : 'bg-subtle text-fg-muted'
-                  }`}
-                >
-                  {t.jobs.status[job.status]}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-fg-muted">
-                {[job.location, t.jobs.created(formatDate(job.created_at))].filter(Boolean).join(' · ')}
-              </p>
-              <Link
-                to={`${ROUTES.candidates}?${QUERY.job}=${job.id}`}
-                className="mt-3 w-fit text-sm text-fg underline underline-offset-2 hover:no-underline"
-              >
-                {t.jobs.candidateCount(job.candidateCount)}
-              </Link>
-              <div className="mt-auto flex flex-wrap gap-2 pt-4">
-                <Button onClick={() => setEditing(job)} aria-label={`${t.app.edit}: ${job.title}`}>
-                  {t.app.edit}
-                </Button>
-                <Button onClick={() => toggleStatus(job)}>{job.status === 'open' ? t.jobs.close : t.jobs.reopen}</Button>
-              </div>
-            </li>
+            <JobCard key={job.id} job={job} now={now} {...actionsFor(job)} />
           ))}
         </ul>
+      )}
+
+      {viewing && (
+        <Drawer title={viewing.title} onClose={() => setViewing(null)}>
+          <JobDetails job={viewing} onEdit={() => editFromDetails(viewing)} />
+        </Drawer>
       )}
 
       {editing && (
