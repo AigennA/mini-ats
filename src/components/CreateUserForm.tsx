@@ -57,9 +57,7 @@ export default function CreateUserForm({
   }
 
   return (
-    <form onSubmit={submit} className="h-fit space-y-4 rounded-lg border border-line bg-surface p-4 sm:p-5">
-      <h2 className="font-medium">{a.createTitle}</h2>
-
+    <form onSubmit={submit} className="space-y-4">
       <fieldset className="space-y-1">
         <legend className="text-sm font-medium">{a.role}</legend>
         <div className="flex gap-4 text-sm">

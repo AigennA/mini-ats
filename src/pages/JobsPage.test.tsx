@@ -3,8 +3,9 @@ import { screen, waitFor, within } from '@testing-library/react'
 import JobsPage from './JobsPage'
 import { renderWithProviders } from '@/test/render'
 import { axeViolations } from '@/test/axe'
-import { COMPANY, createFakeRepositories, makeJob } from '@/test/fakeRepositories'
+import { COMPANY, createFakeRepositories, makeApplication, makeCandidate, makeJob } from '@/test/fakeRepositories'
 import { t } from '@/i18n/sv'
+import { JOBS_VIEW_STORAGE_KEY } from '@/config'
 
 function setup() {
   const fake = createFakeRepositories({
@@ -60,6 +61,49 @@ describe('JobsPage', () => {
     await user.click(within(card).getByRole('button', { name: t.jobs.close }))
     expect(repos.jobs.setStatus).toHaveBeenCalledWith('j1', 'closed')
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'Frontendutvecklare' })).not.toBeInTheDocument())
+  })
+
+  it('sammanfattar jobben och visar processen per jobb', async () => {
+    const fake = createFakeRepositories({
+      jobs: [makeJob({ id: 'j1', title: 'Data Scientist' })],
+      candidates: [makeCandidate({ id: 'c1' }), makeCandidate({ id: 'c2' }), makeCandidate({ id: 'c3' })],
+      applications: [
+        makeApplication({ candidate_id: 'c1', job_id: 'j1', stage: 'new' }),
+        makeApplication({ candidate_id: 'c2', job_id: 'j1', stage: 'interview' }),
+        makeApplication({ candidate_id: 'c3', job_id: 'j1', stage: 'hired' }),
+      ],
+    })
+    const { container } = renderWithProviders(<JobsPage />, { repos: fake.repos })
+    expect(await screen.findByText(t.jobs.stats.open)).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: t.jobs.pipelineLabel('Ny 1, Intervju 1, Anställd 1') })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: t.jobs.showBoardFor('Data Scientist') })).toHaveAttribute(
+      'href',
+      '/board?job=j1',
+    )
+    expect(await axeViolations(container)).toEqual([])
+  })
+
+  it('söker bland jobben', async () => {
+    const { user } = setup()
+    await screen.findByRole('heading', { name: 'Frontendutvecklare' })
+    await user.click(screen.getByRole('button', { name: t.jobs.filters.all }))
+    await user.type(screen.getByLabelText(t.jobs.search), 'sälj')
+    expect(screen.queryByRole('heading', { name: 'Frontendutvecklare' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Säljare' })).toBeInTheDocument()
+  })
+
+  it('växlar till listvy och kommer ihåg valet', async () => {
+    const { user, unmount } = setup()
+    await screen.findByRole('heading', { name: 'Frontendutvecklare' })
+    await user.click(screen.getByRole('button', { name: t.jobs.views.list }))
+    const table = screen.getByRole('table', { name: t.jobs.title })
+    expect(within(table).getByRole('button', { name: 'Frontendutvecklare' })).toBeInTheDocument()
+    expect(localStorage.getItem(JOBS_VIEW_STORAGE_KEY)).toBe('list')
+
+    unmount()
+    setup()
+    expect(await screen.findByRole('table', { name: t.jobs.title })).toBeInTheDocument()
+    localStorage.clear()
   })
 
   it('visar jobbets beskrivning med radbrytningar när man klickar på titeln', async () => {

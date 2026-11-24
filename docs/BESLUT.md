@@ -115,3 +115,13 @@ Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
 - **Underbiträden:** Supabase (databas och inloggning, EU) och Vercel (levererar sidans kod, kan logga IP-adresser för drift)
 
 **Antagande:** Integritetstexten är en mall för den första kunden och ska granskas av jurist. Automatisk radering valdes bort: att ta bort kandidater är ett beslut för kunden, så tjänsten flaggar i stället.
+
+---
+
+## 2026-11-26 – Processraden räknas i klienten
+
+**Beslut:** Jobbsidan hämtar steget för varje ansökan (`applications(stage)`) och räknar per jobb i webbläsaren.
+
+**Varför:** Enkelt och utan ny databasfunktion. För en första kund med tiotals jobb och några hundra kandidater är datamängden liten.
+
+**När det ska ändras:** Vid tusentals ansökningar per kund. Då räknas stegen i databasen (en vy eller RPC grupperad på jobb och steg) så att bara antalen skickas.

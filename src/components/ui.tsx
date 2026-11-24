@@ -96,6 +96,37 @@ export function StatusMessage({ children, visuallyHidden = false }: { children: 
   )
 }
 
+/** Segmenterad knappgrupp där ett alternativ är valt (aria-pressed). */
+export function ToggleGroup<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string
+  options: { value: T; label: string }[]
+  value: T
+  onChange: (value: T) => void
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex gap-1 rounded-lg bg-subtle p-1 text-sm">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+          className={`min-h-9 flex-1 rounded-md px-3 sm:flex-none ${
+            value === option.value ? 'bg-surface font-semibold shadow-sm' : 'text-fg-muted hover:text-fg'
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
     <div className="rounded-lg border border-dashed border-control bg-surface p-8 text-center text-sm text-fg-muted">
