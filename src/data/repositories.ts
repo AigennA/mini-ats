@@ -67,6 +67,7 @@ export interface CompaniesRepository {
 export interface AdminRepository {
   listUsers(): Promise<ProfileWithCompany[]>
   createUser(input: CreateUserInput): Promise<void>
+  setPassword(userId: string, password: string): Promise<void>
 }
 
 export type Repositories = {

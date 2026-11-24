@@ -137,6 +137,7 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
     admin: {
       listUsers: vi.fn(async () => data.users),
       createUser: vi.fn(async () => {}),
+      setPassword: vi.fn(async () => {}),
     },
   }
 

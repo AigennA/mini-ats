@@ -2,44 +2,14 @@
 // Roll och företag läggs i app_metadata, som bara service role kan skriva,
 // och triggern handle_new_user skapar profilen utifrån det.
 
-import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
+import { corsHeaders, json, readJson } from '../_shared/http.ts'
+import { requireAdmin, serviceClient } from '../_shared/admin.ts'
 import { validateCreateUser, type CompanyChoice } from './validate.ts'
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
-
-function json(status: number, body: unknown) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  })
-}
-
-type Admin = SupabaseClient
-
-async function isAdmin(admin: Admin, token: string): Promise<Response | null> {
-  const { data: caller, error: callerError } = await admin.auth.getUser(token)
-  if (callerError || !caller.user) return json(401, { error: 'Ogiltig session' })
-
-  const { data: profile, error } = await admin
-    .from('profiles')
-    .select('role')
-    .eq('id', caller.user.id)
-    .maybeSingle()
-  if (error) {
-    console.error('Kunde inte läsa anroparens profil', error)
-    return json(500, { error: 'Kunde inte kontrollera behörighet' })
-  }
-  if (profile?.role !== 'admin') return json(403, { error: 'Bara admin får skapa konton' })
-  return null
-}
 
 // Returnerar företagets id och om det skapades nu (för städning vid fel).
 async function resolveCompany(
-  admin: Admin,
+  admin: SupabaseClient,
   choice: CompanyChoice,
 ): Promise<{ id: string | null; created: boolean } | Response> {
   if (!choice) return { id: null, created: false }
@@ -66,22 +36,12 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json(405, { error: 'Endast POST' })
 
-  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
-    auth: { persistSession: false },
-  })
+  const admin = serviceClient()
+  const caller = await requireAdmin(admin, req)
+  if (caller instanceof Response) return caller
 
-  const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '')
-  if (!token) return json(401, { error: 'Inte inloggad' })
-
-  const denied = await isAdmin(admin, token)
-  if (denied) return denied
-
-  let body: unknown
-  try {
-    body = await req.json()
-  } catch {
-    return json(400, { error: 'Ogiltig JSON' })
-  }
+  const body = await readJson(req)
+  if (body instanceof Response) return body
 
   const validation = validateCreateUser(body)
   if (!validation.ok) return json(400, { error: validation.error })

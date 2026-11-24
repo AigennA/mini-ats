@@ -3,6 +3,7 @@ import { t } from '@/i18n/sv'
 import { MIN_PASSWORD_LENGTH } from '@/config'
 import { RepositoryError, type CreateUserInput } from '@/data/repositories'
 import type { Company, Role } from '@/lib/types'
+import PasswordInput from './PasswordInput'
 import { Button, ErrorText, Field, StatusMessage, controlClass } from './ui'
 
 const a = t.admin
@@ -20,7 +21,6 @@ export default function CreateUserForm({
   const [role, setRole] = useState<Role>('customer')
   const [companyId, setCompanyId] = useState('')
   const [fields, setFields] = useState(EMPTY)
-  const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -105,26 +105,14 @@ export default function CreateUserForm({
 
       <Field label={a.tempPassword} hint={a.tempPasswordHint(MIN_PASSWORD_LENGTH)}>
         {(p) => (
-          <div className="flex gap-2">
-            <input
-              {...p}
-              type={showPassword ? 'text' : 'password'}
-              required
-              minLength={MIN_PASSWORD_LENGTH}
-              autoComplete="new-password"
-              value={fields.password}
-              onChange={set('password')}
-              className={controlClass}
-            />
-            <Button
-              onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? a.hidePassword : a.showPassword}
-              aria-pressed={showPassword}
-              className="shrink-0"
-            >
-              {showPassword ? a.hide : a.show}
-            </Button>
-          </div>
+          <PasswordInput
+            controlProps={p}
+            required
+            minLength={MIN_PASSWORD_LENGTH}
+            autoComplete="new-password"
+            value={fields.password}
+            onChange={set('password')}
+          />
         )}
       </Field>
 

@@ -126,6 +126,10 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
         const { error } = await db.functions.invoke('create-user', { body: input })
         if (error) throw await functionError(error)
       },
+      setPassword: async (userId, password) => {
+        const { error } = await db.functions.invoke('set-password', { body: { user_id: userId, password } })
+        if (error) throw await functionError(error)
+      },
     },
   }
 }
