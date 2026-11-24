@@ -54,15 +54,23 @@ Varje punkt i uppdragsmejlet, var den finns och hur den är verifierad.
 
 ## Plan framåt
 
-| Dag                 | Innehåll                                                        | Release |
-| ------------------- | --------------------------------------------------------------- | ------- |
-| Tor 26 – fre 27 nov | Automatisk utloggning vid inaktivitet, demodata och demo-admin  | v0.3.x  |
-| Lör 28 – sön 29 nov | AI-bedömning av CV (kräver API-nyckel)                          | v0.4.0  |
-| Mån 30 nov          | Finputs, README, mejl med antaganden, inspelning av demo        | v1.0.0  |
-| Tis 1 dec           | Leverans: göra repot publikt, skicka mejl, video och inloggning |         |
+| Prioritet | Innehåll                                                                                          | Release |
+| --------- | ------------------------------------------------------------------------------------------------- | ------- |
+| P0 (krav) | AI-bedömning av CV (kräver API-nyckel), betygsmärke på korten                                     | v0.5.0  |
+| P0 (krav) | Konton för Jonas Claes: admin och kund **Devotion Ventures AB**, demodata                         | –       |
+| P0 (krav) | README, mejl med antaganden, demomanus och inspelning, repot publikt                              | v1.0.0  |
+| P1        | Flikar i kandidatpanelen, kommentarer, intervjudatum på kortet (spec först)                       | v0.6.0  |
+| P2        | Stora skärmar (32", 2560–3440 px): bredare innehåll, fler kolumner, max bredd på tavlans kolumner |         |
+| P2        | Professionell logotyp-typografi för "Mini-ATS" (jämför alternativ)                                |         |
+| P2        | Cookies och lagring på integritetssidan, Kontakt i sidfoten (adress via inställning)              |         |
+| P2        | Mitt konto (eget namn och lösenord), 404- och felsida                                             |         |
+| P2        | Användarvillkor, PUB-avtal, tillgänglighetsredogörelse                                            |         |
+| P2        | Automatisk utloggning vid inaktivitet                                                             |         |
+
+Leverans tisdag 1 december: repot publikt, mejl, video och inloggning till Jonas.
 
 ## Idéer om tid finns
 
 - Dra in ett CV direkt på tavlan → AI fyller i kandidaten
 - Egna steg per kund
-- Inbjudan via e-post i stället för tillfälligt lösenord (kräver egen SMTP)
+- Inbjudan och glömt lösenord via e-post (kräver egen SMTP)
