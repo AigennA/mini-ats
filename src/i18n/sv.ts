@@ -1,3 +1,5 @@
+import { RETENTION_MONTHS } from '@/config'
+
 // Alla texter i gränssnittet. Komponenter hämtar härifrån i stället för att skriva text direkt,
 // så att språk och formuleringar ändras på ett ställe.
 
@@ -25,6 +27,62 @@ export const sv = {
     admin: 'Administration',
     signOut: 'Logga ut',
     adminBadge: 'Admin',
+  },
+  privacy: {
+    title: 'Integritet och personuppgifter',
+    link: 'Integritet',
+    back: 'Tillbaka',
+    updated: 'Senast uppdaterad 26 november 2026',
+    draftNote:
+      'Mall för den första kunden. Texten ska granskas av jurist och kompletteras med kundens kontaktuppgifter innan skarp användning.',
+    export: 'Exportera data (JSON)',
+    exported: (name: string) => `Data för ${name} har laddats ner.`,
+    exportFailed: 'Kunde inte hämta all data om kandidaten. Inget har laddats ner, försök igen.',
+    exporting: 'Exporterar…',
+    retentionBadge: `Inaktiv i över ${RETENTION_MONTHS} månader`,
+    retentionHint: `Kandidater som varit inaktiva i över ${RETENTION_MONTHS} månader bör tas bort om de inte samtyckt till längre lagring.`,
+    sections: [
+      {
+        heading: 'Vem ansvarar för uppgifterna?',
+        body: [
+          'Företaget som rekryterar (kunden) är personuppgiftsansvarig för uppgifterna om kandidaterna. Mini-ATS är personuppgiftsbiträde och behandlar uppgifterna bara för kundens räkning.',
+          'Som kandidat vänder du dig i första hand till företaget du sökt jobb hos.',
+        ],
+      },
+      {
+        heading: 'Vilka uppgifter sparas?',
+        body: [
+          'Om kandidater: namn, e-post, telefon, LinkedIn-länk, anteckningar, vilka jobb kandidaten är aktuell för, steg i processen och en historik över ändringar.',
+          'Om användare av tjänsten: namn, e-postadress och roll.',
+        ],
+      },
+      {
+        heading: 'Varför och med vilken rättslig grund?',
+        body: [
+          'Uppgifterna används enbart för att hantera rekrytering. Rättslig grund är berättigat intresse (art. 6.1 f) när en kandidat söker en tjänst eller kontaktas om en, eller samtycke när kandidaten lämnat det.',
+        ],
+      },
+      {
+        heading: 'Var lagras uppgifterna?',
+        body: [
+          'Databasen och inloggningen ligger hos Supabase i Stockholm (EU). Själva webbsidan (koden, inga kandidatuppgifter) levereras av Vercel, som kan logga IP-adresser för drift och säkerhet. Båda är underbiträden. Varje kund ser bara sina egna uppgifter, vilket kontrolleras i databasen och testas automatiskt.',
+          'Tjänsten använder inga cookies för spårning eller annonser och laddar inga typsnitt eller skript från tredje part. Webbläsarens lagring används bara för inloggningen och val av färgtema.',
+        ],
+      },
+      {
+        heading: 'Hur länge sparas uppgifterna?',
+        body: [
+          `Kandidater som inte haft någon aktivitet på ${RETENTION_MONTHS} månader markeras i tjänsten så att kunden kan ta bort dem. När en kandidat tas bort raderas även historiken.`,
+        ],
+      },
+      {
+        heading: 'Dina rättigheter',
+        body: [
+          'Du har rätt att få veta vilka uppgifter som finns om dig, att få dem rättade eller raderade, och att få ut dem i ett maskinläsbart format. Kunden kan exportera alla uppgifter om en kandidat direkt i tjänsten.',
+          'Du har också rätt att klaga hos Integritetsskyddsmyndigheten (IMY).',
+        ],
+      },
+    ],
   },
   theme: {
     label: 'Färgtema',

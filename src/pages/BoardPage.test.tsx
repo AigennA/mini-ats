@@ -105,6 +105,13 @@ describe('BoardPage', () => {
     await waitFor(() => expect(within(column(t.stages.offer)).getByText('Anna Andersson')).toBeInTheDocument())
   })
 
+  it('visar vägen vidare när tavlan är tom (heuristik: hjälp användaren att komma igång)', async () => {
+    const fake = createFakeRepositories()
+    renderWithProviders(<BoardPage />, { repos: fake.repos, route: '/board' })
+    expect(await screen.findByRole('link', { name: t.jobs.new })).toHaveAttribute('href', '/jobs?new=1')
+    expect(screen.getByRole('link', { name: t.candidates.new })).toHaveAttribute('href', '/candidates?new=1')
+  })
+
   it('öppnar kandidatpanelen från kortet', async () => {
     const { user } = setup()
     await user.click(await screen.findByRole('button', { name: b.openCard('Anna Andersson', 'Frontend') }))

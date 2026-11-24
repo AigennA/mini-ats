@@ -41,6 +41,7 @@ export type Candidate = {
   notes: string | null
   cv_path: string | null
   created_at: string
+  updated_at: string
 }
 
 export const STAGES = ['new', 'contacted', 'interview', 'offer', 'hired', 'rejected'] as const

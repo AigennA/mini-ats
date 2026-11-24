@@ -9,7 +9,9 @@ import ThemeSwitcher from '@/theme/ThemeSwitcher'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `block rounded-md px-3 py-2 sm:px-0 sm:py-1 ${
-    isActive ? 'font-medium text-fg underline underline-offset-8 decoration-2' : 'text-fg-muted hover:text-fg'
+    isActive
+      ? 'font-medium text-fg underline decoration-primary decoration-2 underline-offset-8'
+      : 'text-fg-muted hover:text-fg'
   }`
 
 export default function AppLayout() {
@@ -139,6 +141,12 @@ export default function AppLayout() {
       <main id="main" tabIndex={-1} className="flex-1 p-4 outline-none sm:p-6">
         <Outlet />
       </main>
+
+      <footer className="border-t border-line px-4 py-3 text-sm sm:px-6">
+        <Link to={ROUTES.privacy} className="text-fg-muted underline underline-offset-2 hover:text-fg">
+          {t.privacy.link}
+        </Link>
+      </footer>
     </div>
   )
 }
