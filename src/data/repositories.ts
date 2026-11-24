@@ -2,6 +2,7 @@
 // de här interfacen; Supabase-implementationen finns i ./supabase och kan bytas mot
 // fejkade i tester.
 
+import type { BoardCard } from '@/domain/board'
 import type { CandidateValues } from '@/domain/candidates'
 import type { JobValues } from '@/domain/jobs'
 import type {
@@ -40,6 +41,11 @@ export interface CandidatesRepository {
 }
 
 export interface ApplicationsRepository {
+  listForBoard(companyId: string): Promise<BoardCard[]>
+  /** Lägger kortet på plats `index` i kolumnen `stage`; databasen numrerar om kolumnen. */
+  move(id: string, stage: Stage, index: number): Promise<void>
+  /** Anropar onChange när ansökningar för företaget ändras av någon. Returnerar avregistrering. */
+  subscribe(companyId: string, onChange: () => void): () => void
   listForCandidate(candidateId: string): Promise<Application[]>
   create(input: { companyId: string; candidateId: string; jobId: string }): Promise<void>
   setStage(id: string, stage: Stage): Promise<void>

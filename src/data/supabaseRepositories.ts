@@ -1,6 +1,7 @@
 import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js'
 import { ACTIVITY_LIMIT } from '@/config'
 import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany } from '@/lib/types'
+import type { BoardCard } from '@/domain/board'
 import { RepositoryError, type CandidateListItem, type JobWithCount, type Repositories } from './repositories'
 
 // Supabase-implementationen av repositories. Behörighet avgörs av RLS i databasen;
@@ -12,6 +13,15 @@ const APPLICATION_COLUMNS = 'id, company_id, candidate_id, job_id, stage, positi
 const ACTIVITY_COLUMNS = 'id, candidate_id, job_id, type, from_stage, to_stage, actor_name, created_at'
 
 type Result<T> = { data: T | null; error: { message: string } | null }
+
+/** Största värdet för Postgres integer; move_application begränsar ändå till kolumnens längd. */
+const MAX_COLUMN_INDEX = 2_147_483_647
+const clampIndex = (index: number) => Math.max(0, Math.min(Math.trunc(index), MAX_COLUMN_INDEX))
+
+type BoardRow = Pick<BoardCard, 'id' | 'candidate_id' | 'job_id' | 'stage' | 'position'> & {
+  candidate: { full_name: string } | null
+  job: { title: string } | null
+}
 
 function unwrap<T>({ data, error }: Result<T>): T {
   if (error) throw new RepositoryError(error.message)
@@ -91,13 +101,54 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
     },
 
     applications: {
+      listForBoard: async (companyId) => {
+        const result = await db
+          .from('applications')
+          .select('id, candidate_id, job_id, stage, position, candidate:candidates(full_name), job:jobs(title)')
+          .eq('company_id', companyId)
+        // candidate och job är många-till-en; utan genererade typer tror PostgREST att de är listor.
+        const rows = unwrap(result) as unknown as BoardRow[]
+        return rows.map(({ candidate, job, ...card }): BoardCard => ({
+          ...card,
+          candidate_name: candidate?.full_name ?? '',
+          job_title: job?.title ?? '',
+        }))
+      },
+      move: async (id, stage, index) =>
+        check(await db.rpc('move_application', { p_id: id, p_stage: stage, p_index: clampIndex(index) })),
+      subscribe: (companyId, onChange) => {
+        // RLS gäller även realtid: en användare får bara INSERT/UPDATE för rader den får läsa.
+        // Varje prenumeration får ett eget ämne, så att en ny inte krockar med en som håller på
+        // att stängas (t.ex. i StrictMode eller vid snabb navigering).
+        // Filter tillämpas inte på DELETE, och raderade rader har bara sitt id, så DELETE lyssnas
+        // på separat och utan filter. Det avslöjar inget om andra kunder (bara ett slumpat id).
+        const channel = db
+          .channel(`applications:${companyId}:${crypto.randomUUID()}`)
+          .on(
+            'postgres_changes',
+            { event: 'INSERT', schema: 'public', table: 'applications', filter: `company_id=eq.${companyId}` },
+            () => onChange(),
+          )
+          .on(
+            'postgres_changes',
+            { event: 'UPDATE', schema: 'public', table: 'applications', filter: `company_id=eq.${companyId}` },
+            () => onChange(),
+          )
+          .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'applications' }, () => onChange())
+          .subscribe()
+        return () => {
+          db.removeChannel(channel)
+        }
+      },
       listForCandidate: async (candidateId) =>
         unwrap<Application[]>(
           await db.from('applications').select(APPLICATION_COLUMNS).eq('candidate_id', candidateId).order('created_at'),
         ),
       create: async ({ companyId, candidateId, jobId }) =>
         check(await db.from('applications').insert({ company_id: companyId, candidate_id: candidateId, job_id: jobId })),
-      setStage: async (id, stage) => affected(await db.from('applications').update({ stage }).eq('id', id).select('id')),
+      // Stegbyte från kandidatpanelen lägger kortet sist i den nya kolumnen, precis som på tavlan.
+      setStage: async (id, stage) =>
+        check(await db.rpc('move_application', { p_id: id, p_stage: stage, p_index: MAX_COLUMN_INDEX })),
       remove: async (id) => affected(await db.from('applications').delete().eq('id', id).select('id')),
     },
 
