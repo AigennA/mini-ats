@@ -2,6 +2,9 @@
 
 export const LOCALE = 'sv-SE'
 
+/** Supportadress från miljön (VITE_SUPPORT_EMAIL); null om den inte är satt. */
+export const SUPPORT_EMAIL: string | null = import.meta.env.VITE_SUPPORT_EMAIL?.trim() || null
+
 /** GDPR (art. 5, lagringsminimering): kandidater utan aktivitet så här länge flaggas för radering. */
 export const RETENTION_MONTHS = 12
 
@@ -23,6 +26,7 @@ export { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../supabase/functions/
 export const ROUTES = {
   login: '/login',
   privacy: '/integritet',
+  contact: '/kontakt',
   board: '/board',
   jobs: '/jobs',
   candidates: '/candidates',
