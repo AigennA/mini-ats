@@ -3,7 +3,7 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   closestCorners,
   useDroppable,
@@ -40,8 +40,10 @@ type Props = {
 // knappar för att flytta ett steg utan att dra (WCAG 2.2, 2.5.7).
 export default function KanbanBoard({ columns, onMove, onOpen }: Props) {
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
+  // Mus och touch hålls isär (inte PointerSensor), annars tar pekaren touch-dragningen
+  // innan tryck-och-håll hinner gälla och sidan blir svår att scrolla på mobil.
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: POINTER_DISTANCE } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: POINTER_DISTANCE } }),
     useSensor(TouchSensor, { activationConstraint: { delay: TOUCH_DELAY_MS, tolerance: TOUCH_TOLERANCE } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )

@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(32);
+select plan(40);
 
 -- Testdata (skapas som postgres) ---------------------------------------------------------------
 
@@ -197,6 +197,56 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-11111111111c","role":"authenticated"}', true);
 set local role authenticated;
 select is((select count(*)::int from public.jobs), 0, 'inloggad användare utan profil ser ingenting');
+reset role;
+
+-- Flytta kort på tavlan -------------------------------------------------------------------
+
+-- Tre kort i samma kolumn, alla med position 0 (som gamla rader).
+insert into public.candidates (id, company_id, full_name) values
+  ('33333333-3333-3333-3333-3333333333b1', '00000000-0000-0000-0000-00000000000a', 'Kort 1'),
+  ('33333333-3333-3333-3333-3333333333b2', '00000000-0000-0000-0000-00000000000a', 'Kort 2'),
+  ('33333333-3333-3333-3333-3333333333b3', '00000000-0000-0000-0000-00000000000a', 'Kort 3');
+insert into public.applications (id, company_id, candidate_id, job_id, stage, position) values
+  ('66666666-6666-6666-6666-6666666666b1', '00000000-0000-0000-0000-00000000000a', '33333333-3333-3333-3333-3333333333b1', '22222222-2222-2222-2222-22222222222a', 'offer', 0),
+  ('66666666-6666-6666-6666-6666666666b2', '00000000-0000-0000-0000-00000000000a', '33333333-3333-3333-3333-3333333333b2', '22222222-2222-2222-2222-22222222222a', 'offer', 0),
+  ('66666666-6666-6666-6666-6666666666b3', '00000000-0000-0000-0000-00000000000a', '33333333-3333-3333-3333-3333333333b3', '22222222-2222-2222-2222-22222222222a', 'offer', 0);
+
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-11111111111a","role":"authenticated"}', true);
+set local role authenticated;
+
+select lives_ok($$select public.move_application('66666666-6666-6666-6666-6666666666b3', 'offer', 0)$$,
+  'kund A kan flytta sitt eget kort');
+select results_eq(
+  $$select candidate_id::text from public.applications where stage = 'offer' order by position$$,
+  $$values ('33333333-3333-3333-3333-3333333333b3'::text), ('33333333-3333-3333-3333-3333333333b1'), ('33333333-3333-3333-3333-3333333333b2')$$,
+  'flytt inom en kolumn fungerar även när alla positioner var lika');
+
+select public.move_application('66666666-6666-6666-6666-6666666666b3', 'hired', 2147483647);
+select is((select stage from public.applications where id = '66666666-6666-6666-6666-6666666666b3'), 'hired',
+  'flytt till en annan kolumn byter steg');
+select is(
+  (select count(*)::int from public.activities
+   where candidate_id = '33333333-3333-3333-3333-3333333333b3' and type = 'stage_changed'), 1,
+  'stegbytet loggas exakt en gång trots omnumreringen');
+
+select throws_ok(
+  $$select public.move_application('66666666-6666-6666-6666-6666666666b1', 'påhittat', 0)$$,
+  '23514', null, 'okänt steg avvisas');
+
+reset role;
+
+-- Kund B kan inte flytta kund A:s kort.
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-11111111111b","role":"authenticated"}', true);
+set local role authenticated;
+select throws_ok($$select public.move_application('66666666-6666-6666-6666-6666666666b1', 'hired', 0)$$,
+  'P0002', null, 'kund B kan inte flytta kund A:s kort');
+reset role;
+select is((select stage from public.applications where id = '66666666-6666-6666-6666-6666666666b1'), 'offer',
+  'kund A:s kort ligger kvar efter kund B:s försök');
+
+set local role anon;
+select throws_ok($$select public.move_application('66666666-6666-6666-6666-6666666666b1', 'hired', 0)$$,
+  '42501', null, 'utloggade kan inte flytta kort');
 reset role;
 
 -- Realtid ---------------------------------------------------------------------------------

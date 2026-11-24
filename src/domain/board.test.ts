@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterCards, groupByStage, moveCard, positionBetween, stepStage } from './board'
+import { filterCards, groupByStage, moveCard, positionBetween, serverIndex, stepStage } from './board'
 import type { BoardCard } from './board'
 
 const card = (id: string, stage: BoardCard['stage'], position: number, extra: Partial<BoardCard> = {}): BoardCard => ({
@@ -91,6 +91,36 @@ describe('moveCard', () => {
 
   it('returnerar null för ett okänt kort', () => {
     expect(moveCard(cards, 'x', 'new', 0)).toBeNull()
+  })
+})
+
+describe('serverIndex', () => {
+  // Kolumnen i databasen: x (dold av filter), a, y (dold), b. Det flyttade kortet m kommer från en annan kolumn.
+  const all = [
+    card('x', 'offer', 1),
+    card('a', 'offer', 2),
+    card('y', 'offer', 3),
+    card('b', 'offer', 4),
+    card('m', 'new', 1),
+  ]
+  const visible = all.filter((c) => !['x', 'y'].includes(c.id))
+
+  it('lägger kortet före det synliga kort det släpptes på', () => {
+    expect(serverIndex(all, visible, 'm', 'offer', 0)).toBe(1)
+    expect(serverIndex(all, visible, 'm', 'offer', 1)).toBe(3)
+  })
+
+  it('lägger kortet direkt efter sista synliga kortet', () => {
+    expect(serverIndex(all, visible, 'm', 'offer', 2)).toBe(4)
+  })
+
+  it('lägger kortet sist när inget syns i kolumnen', () => {
+    expect(serverIndex(all, [all[4]], 'm', 'offer', 0)).toBe(4)
+  })
+
+  it('räknar utan det flyttade kortet inom samma kolumn', () => {
+    // a flyttas efter b: i kolumnen utan a är b på index 2, så a hamnar på 3.
+    expect(serverIndex(all, visible, 'a', 'offer', 1)).toBe(3)
   })
 })
 

@@ -53,7 +53,8 @@ describe('BoardPage', () => {
     const { user, repos } = setup()
     await user.click(await screen.findByRole('button', { name: b.moveNext('Anna Andersson', t.stages.contacted) }))
 
-    expect(repos.applications.move).toHaveBeenCalledWith('a1', 'contacted', expect.any(Number))
+    // Tom kolumn: kortet läggs på plats 0.
+    expect(repos.applications.move).toHaveBeenCalledWith('a1', 'contacted', 0)
     expect(within(column(t.stages.contacted)).getByText('Anna Andersson')).toBeInTheDocument()
     // dnd-kit har en egen live region, så vår statusrad hittas på texten.
     expect(await screen.findByText(b.moved('Anna Andersson', t.stages.contacted))).toHaveAttribute('role', 'status')
@@ -66,6 +67,26 @@ describe('BoardPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(b.moveFailed)
     expect(within(column(t.stages.new)).getByText('Anna Andersson')).toBeInTheDocument()
+  })
+
+  it('behåller tavlan om en omladdning i bakgrunden misslyckas', async () => {
+    const { fake } = setup()
+    await screen.findByText('Anna Andersson')
+    fake.repos.applications.listForBoard = async () => Promise.reject(new Error('nät'))
+    await act(async () => fake.emitChange())
+    expect(await screen.findByRole('alert')).toHaveTextContent(b.loadFailed)
+    expect(screen.getByText('Anna Andersson')).toBeInTheDocument()
+  })
+
+  it('visar inte ett gammalt lyckat meddelande bredvid ett nytt fel', async () => {
+    const { user, fake } = setup()
+    await user.click(await screen.findByRole('button', { name: b.moveNext('Anna Andersson', t.stages.contacted) }))
+    await screen.findByText(b.moved('Anna Andersson', t.stages.contacted))
+
+    fake.repos.applications.move = async () => Promise.reject(new Error('nät'))
+    await user.click(screen.getByRole('button', { name: b.moveNext('Björn Berg', t.stages.offer) }))
+    await screen.findByRole('alert')
+    expect(screen.queryByText(b.moved('Anna Andersson', t.stages.contacted))).not.toBeInTheDocument()
   })
 
   it('har ingen knapp för föregående steg i första kolumnen', async () => {

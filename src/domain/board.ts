@@ -69,6 +69,29 @@ export function moveCard(
   return { stage: toStage, position: positionBetween(target[index - 1]?.position, target[index]?.position) }
 }
 
+/**
+ * Översätter en plats bland de synliga korten (filtret kan dölja kort) till en plats i hela
+ * kolumnen, som databasen numrerar om. Kortet hamnar före det synliga kort det släpptes på,
+ * eller direkt efter det sista synliga kortet.
+ */
+export function serverIndex(
+  all: BoardCard[],
+  visible: BoardCard[],
+  cardId: string,
+  toStage: Stage,
+  toIndex: number,
+): number {
+  const inColumn = (c: BoardCard) => c.stage === toStage && c.id !== cardId
+  const column = all.filter(inColumn).sort(byPosition)
+  const visibleColumn = visible.filter(inColumn).sort(byPosition)
+
+  const anchor = visibleColumn[Math.max(0, toIndex)]
+  if (anchor) return column.findIndex((c) => c.id === anchor.id)
+
+  const last = visibleColumn.at(-1)
+  return last ? column.findIndex((c) => c.id === last.id) + 1 : column.length
+}
+
 /** Nästa eller föregående steg, eller null vid kanten. */
 export function stepStage(stage: Stage, direction: 1 | -1): Stage | null {
   return STAGES[STAGES.indexOf(stage) + direction] ?? null

@@ -5,14 +5,18 @@ import { QUERY } from '@/config'
 import { useRepositories } from '@/data/RepositoriesContext'
 import { useCurrentCompany } from '@/lib/company'
 import { useAsync } from '@/lib/useAsync'
-import { filterCards, groupByStage, moveCard, type BoardCard } from '@/domain/board'
+import { filterCards, groupByStage, moveCard, serverIndex, type BoardCard } from '@/domain/board'
 import { stageLabel } from '@/domain/stages'
 import type { Stage } from '@/lib/types'
 import KanbanBoard from '@/components/KanbanBoard'
 import CandidatePanel from '@/components/CandidatePanel'
 import { EmptyState, ErrorText, Field, StatusMessage, controlClass } from '@/components/ui'
 
-type Override = { stage: Stage; position: number }
+// En flytt som visas direkt medan den sparas. `token` identifierar flytten, så att en äldre
+// flytt inte tar bort en nyare. När den sparats gäller den bara tills datan visar samma steg.
+type Override = { stage: Stage; position: number; token: number; saved: boolean }
+
+let nextToken = 0
 
 export default function BoardPage() {
   const company = useCurrentCompany()
@@ -38,7 +42,12 @@ export default function BoardPage() {
   const openCandidateId = params.get(QUERY.candidate)
 
   const cards = useMemo(
-    () => (board.data ?? []).map((c) => ({ ...c, ...overrides.get(c.id) })),
+    () =>
+      (board.data ?? []).map((c) => {
+        const o = overrides.get(c.id)
+        const active = o && (!o.saved || c.stage !== o.stage)
+        return active ? { ...c, stage: o.stage, position: o.position } : c
+      }),
     [board.data, overrides],
   )
   const visible = filterCards(cards, { query, jobId })
@@ -55,30 +64,37 @@ export default function BoardPage() {
       { replace: key === QUERY.job },
     )
 
-  const withOverride = (id: string, value: Override | null) =>
+  // Ändrar bara överskrivningen om den fortfarande hör till samma flytt.
+  const updateOverride = (id: string, token: number, change: (o: Override) => Override | null) =>
     setOverrides((prev) => {
+      const current = prev.get(id)
+      if (!current || current.token !== token) return prev
       const next = new Map(prev)
+      const value = change(current)
       if (value) next.set(id, value)
       else next.delete(id)
       return next
     })
 
   const move = async (cardId: string, toStage: Stage, toIndex: number) => {
-    // Positionen räknas bland de synliga korten, så att ordningen blir den användaren ser.
+    // Visas direkt bland de synliga korten; databasen får platsen i hela kolumnen.
     const target = moveCard(visible, cardId, toStage, toIndex)
     const card = cards.find((c) => c.id === cardId)
     if (!target || !card) return
+    const index = serverIndex(cards, visible, cardId, toStage, toIndex)
 
+    const token = ++nextToken
+    setStatus('')
     setMoveError(null)
-    withOverride(cardId, target)
+    setOverrides((prev) => new Map(prev).set(cardId, { ...target, token, saved: false }))
     try {
-      await repos.applications.move(cardId, target.stage, target.position)
+      await repos.applications.move(cardId, target.stage, index)
+      updateOverride(cardId, token, (o) => ({ ...o, saved: true }))
       setStatus(t.board.moved(card.candidate_name, stageLabel(target.stage)))
       await reload()
     } catch {
+      updateOverride(cardId, token, () => null)
       setMoveError(t.board.moveFailed)
-    } finally {
-      withOverride(cardId, null)
     }
   }
 
@@ -121,9 +137,10 @@ export default function BoardPage() {
       <StatusMessage>{status}</StatusMessage>
       <ErrorText>{board.error ? t.board.loadFailed : moveError}</ErrorText>
 
+      {/* Tavlan ligger kvar om en omladdning i bakgrunden misslyckas; felet visas ovanför. */}
       {board.loading ? (
         <p className="text-sm text-fg-muted">{t.app.loading}</p>
-      ) : board.error ? null : cards.length === 0 ? (
+      ) : !board.data ? null : cards.length === 0 ? (
         <EmptyState>{t.board.empty}</EmptyState>
       ) : (
         <KanbanBoard columns={columns} onMove={move} onOpen={open} />

@@ -42,8 +42,8 @@ export interface CandidatesRepository {
 
 export interface ApplicationsRepository {
   listForBoard(companyId: string): Promise<BoardCard[]>
-  /** Flyttar ett kort till ett steg och en position (bara det kortet sparas). */
-  move(id: string, stage: Stage, position: number): Promise<void>
+  /** Lägger kortet på plats `index` i kolumnen `stage`; databasen numrerar om kolumnen. */
+  move(id: string, stage: Stage, index: number): Promise<void>
   /** Anropar onChange när ansökningar för företaget ändras av någon. Returnerar avregistrering. */
   subscribe(companyId: string, onChange: () => void): () => void
   listForCandidate(candidateId: string): Promise<Application[]>

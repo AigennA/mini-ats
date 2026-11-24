@@ -134,8 +134,15 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
             job_title: data.jobs.find((j) => j.id === a.job_id)?.title ?? '',
           })),
       ),
-      move: vi.fn(async (id, stage, position) => {
-        Object.assign(data.applications.find((a) => a.id === id)!, { stage, position })
+      // Samma beteende som move_application i databasen: lägg kortet på plats och numrera om.
+      move: vi.fn(async (id, stage, index) => {
+        const moving = data.applications.find((a) => a.id === id)!
+        const column = data.applications
+          .filter((a) => a.company_id === moving.company_id && a.stage === stage && a.id !== id)
+          .sort((a, b) => a.position - b.position)
+        column.splice(Math.max(0, Math.min(index, column.length)), 0, moving)
+        moving.stage = stage
+        column.forEach((a, i) => (a.position = i + 1))
       }),
       subscribe: vi.fn((_companyId: string, onChange: () => void) => {
         listeners.add(onChange)
