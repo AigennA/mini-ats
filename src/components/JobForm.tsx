@@ -50,15 +50,25 @@ export default function JobForm({
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <Field label={f.title} error={errors.title}>
-        {(p) => <input {...p} ref={titleRef} required value={input.title} onChange={set('title')} className={controlClass} />}
+        {(p) => (
+          <input {...p} ref={titleRef} required value={input.title} onChange={set('title')} className={controlClass} />
+        )}
       </Field>
       <Field label={f.location}>
         {(p) => (
-          <input {...p} value={input.location} onChange={set('location')} placeholder={f.locationPlaceholder} className={controlClass} />
+          <input
+            {...p}
+            value={input.location}
+            onChange={set('location')}
+            placeholder={f.locationPlaceholder}
+            className={controlClass}
+          />
         )}
       </Field>
       <Field label={f.description} hint={f.descriptionHint}>
-        {(p) => <textarea {...p} rows={8} value={input.description} onChange={set('description')} className={controlClass} />}
+        {(p) => (
+          <textarea {...p} rows={8} value={input.description} onChange={set('description')} className={controlClass} />
+        )}
       </Field>
       <ErrorText>{failed && t.jobs.saveFailed}</ErrorText>
       <Button type="submit" variant="primary" disabled={saving} className="w-full sm:w-auto">

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { MIN_PASSWORD_LENGTH, validateCreateUser } from './validate'
 
-const valid = { email: 'Ny@Kund.se ', password: 'langtlosen', full_name: ' Ny Kund ', role: 'customer', company_name: ' Bolaget ' }
+const valid = {
+  email: 'Ny@Kund.se ',
+  password: 'langtlosen',
+  full_name: ' Ny Kund ',
+  role: 'customer',
+  company_name: ' Bolaget ',
+}
 
 describe('validateCreateUser', () => {
   it('normaliserar ett giltigt kundkonto med nytt företag', () => {

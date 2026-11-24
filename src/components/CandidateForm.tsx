@@ -80,11 +80,11 @@ export default function CandidateForm({
         </Field>
       </div>
       <Field label={f.linkedin} error={errors.linkedin_url}>
-        {(p) => <input {...p} {...bind('linkedin_url')} type="url" inputMode="url" placeholder={f.linkedinPlaceholder} />}
+        {(p) => (
+          <input {...p} {...bind('linkedin_url')} type="url" inputMode="url" placeholder={f.linkedinPlaceholder} />
+        )}
       </Field>
-      <Field label={f.notes}>
-        {(p) => <textarea {...p} {...bind('notes')} rows={4} />}
-      </Field>
+      <Field label={f.notes}>{(p) => <textarea {...p} {...bind('notes')} rows={4} />}</Field>
       {showJobPicker && (
         <Field label={f.job}>
           {(p) => (

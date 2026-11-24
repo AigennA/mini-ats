@@ -1,8 +1,7 @@
 // Små, rena hjälpare för formulärvalidering. Används av flera domänmoduler.
 
 export type Validation<T, K extends string = string> =
-  | { ok: true; values: T }
-  | { ok: false; errors: Partial<Record<K, string>> }
+  { ok: true; values: T } | { ok: false; errors: Partial<Record<K, string>> }
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

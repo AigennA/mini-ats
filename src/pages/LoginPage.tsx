@@ -33,7 +33,10 @@ export default function LoginPage() {
       <div className="absolute top-4 right-4">
         <ThemeSwitcher />
       </div>
-      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-xl border border-line bg-surface p-6 shadow-sm sm:p-8">
+      <form
+        onSubmit={onSubmit}
+        className="w-full max-w-sm space-y-4 rounded-xl border border-line bg-surface p-6 shadow-sm sm:p-8"
+      >
         <div className="space-y-3">
           <h1>
             <Logo />
@@ -43,7 +46,15 @@ export default function LoginPage() {
 
         <Field label={l.email}>
           {(p) => (
-            <input {...p} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={controlClass} />
+            <input
+              {...p}
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={controlClass}
+            />
           )}
         </Field>
 

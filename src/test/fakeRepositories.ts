@@ -40,7 +40,9 @@ export function makeCandidate(overrides: Partial<Candidate> = {}): Candidate {
   }
 }
 
-export function makeApplication(overrides: Partial<Application> & Pick<Application, 'candidate_id' | 'job_id'>): Application {
+export function makeApplication(
+  overrides: Partial<Application> & Pick<Application, 'candidate_id' | 'job_id'>,
+): Application {
   return {
     id: nextId('app'),
     company_id: COMPANY.id,
@@ -90,7 +92,10 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
         return job
       }),
       update: vi.fn(async (id, values) => {
-        Object.assign(data.jobs.find((j) => j.id === id)!, values)
+        Object.assign(
+          data.jobs.find((j) => j.id === id)!,
+          values,
+        )
       }),
       setStatus: vi.fn(async (id, status) => {
         data.jobs.find((j) => j.id === id)!.status = status
@@ -114,7 +119,10 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
         return candidate
       }),
       update: vi.fn(async (id, values) => {
-        Object.assign(data.candidates.find((c) => c.id === id)!, values)
+        Object.assign(
+          data.candidates.find((c) => c.id === id)!,
+          values,
+        )
       }),
       remove: vi.fn(async (id) => {
         data.candidates = data.candidates.filter((c) => c.id !== id)

@@ -59,9 +59,7 @@ describe('JobsPage', () => {
     const card = (await screen.findByRole('heading', { name: 'Frontendutvecklare' })).closest('li')!
     await user.click(within(card).getByRole('button', { name: t.jobs.close }))
     expect(repos.jobs.setStatus).toHaveBeenCalledWith('j1', 'closed')
-    await waitFor(() =>
-      expect(screen.queryByRole('heading', { name: 'Frontendutvecklare' })).not.toBeInTheDocument(),
-    )
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Frontendutvecklare' })).not.toBeInTheDocument())
   })
 
   it('öppnar formuläret för nytt jobb direkt från en länk', async () => {

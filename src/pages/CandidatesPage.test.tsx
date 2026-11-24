@@ -120,7 +120,10 @@ describe('CandidatesPage', () => {
     await user.selectOptions(within(dialog).getByLabelText(t.candidates.fields.job), 'j1')
     await user.click(within(dialog).getByRole('button', { name: t.app.save }))
 
-    expect(repos.candidates.create).toHaveBeenCalledWith(COMPANY.id, expect.objectContaining({ full_name: 'Cecilia Ek' }))
+    expect(repos.candidates.create).toHaveBeenCalledWith(
+      COMPANY.id,
+      expect.objectContaining({ full_name: 'Cecilia Ek' }),
+    )
     expect(repos.applications.create).toHaveBeenCalledWith(
       expect.objectContaining({ companyId: COMPANY.id, jobId: 'j1' }),
     )
@@ -135,7 +138,10 @@ describe('CandidatesPage', () => {
         'href',
         'https://linkedin.com/in/anna',
       )
-      expect(within(panel).getByRole('link', { name: t.panel.linkedinOpen })).toHaveAttribute('rel', 'noopener noreferrer')
+      expect(within(panel).getByRole('link', { name: t.panel.linkedinOpen })).toHaveAttribute(
+        'rel',
+        'noopener noreferrer',
+      )
       expect(await within(panel).findByText('Frontend: Ny → Intervju')).toBeInTheDocument()
     })
 

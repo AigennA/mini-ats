@@ -21,11 +21,7 @@ export async function requireAdmin(
   const { data: caller, error: callerError } = await admin.auth.getUser(token)
   if (callerError || !caller.user) return json(401, { error: 'Ogiltig session' })
 
-  const { data: profile, error } = await admin
-    .from('profiles')
-    .select('role')
-    .eq('id', caller.user.id)
-    .maybeSingle()
+  const { data: profile, error } = await admin.from('profiles').select('role').eq('id', caller.user.id).maybeSingle()
   if (error) {
     console.error('Kunde inte läsa anroparens profil', error)
     return json(500, { error: 'Kunde inte kontrollera behörighet' })

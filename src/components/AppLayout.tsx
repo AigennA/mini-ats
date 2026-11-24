@@ -59,7 +59,9 @@ export default function AppLayout() {
   const userLabel = (
     <>
       {profile?.full_name ?? profile?.email}
-      {isAdmin && <span className="ml-2 rounded bg-primary px-1.5 py-0.5 text-xs text-on-primary">{t.nav.adminBadge}</span>}
+      {isAdmin && (
+        <span className="ml-2 rounded bg-primary px-1.5 py-0.5 text-xs text-on-primary">{t.nav.adminBadge}</span>
+      )}
     </>
   )
 
@@ -118,7 +120,15 @@ export default function AppLayout() {
             aria-label={t.nav.menu}
             className="rounded-md p-2 text-fg hover:bg-subtle sm:hidden"
           >
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
               {menuOpen ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
             </svg>
           </button>

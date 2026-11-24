@@ -14,7 +14,12 @@ import {
   type DragStartEvent,
   type UniqueIdentifier,
 } from '@dnd-kit/core'
-import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { t } from '@/i18n/sv'
 import { stageLabel } from '@/domain/stages'
@@ -132,9 +137,7 @@ function Column({ column, onMove, onOpen }: { column: BoardColumn } & Pick<Props
           {column.cards.length === 0 ? (
             <li className="px-1 py-3 text-center text-xs text-fg-muted">{b.emptyColumn}</li>
           ) : (
-            column.cards.map((card) => (
-              <SortableCard key={card.id} card={card} onMove={onMove} onOpen={onOpen} />
-            ))
+            column.cards.map((card) => <SortableCard key={card.id} card={card} onMove={onMove} onOpen={onOpen} />)
           )}
         </ul>
       </SortableContext>
@@ -167,9 +170,12 @@ function SortableCard({ card, onMove, onOpen }: { card: BoardCard } & Pick<Props
             className="flex h-7 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-fg-muted hover:bg-subtle active:cursor-grabbing"
           >
             <svg aria-hidden="true" width="12" height="16" viewBox="0 0 12 16" fill="currentColor">
-              <circle cx="3" cy="3" r="1.3" /><circle cx="9" cy="3" r="1.3" />
-              <circle cx="3" cy="8" r="1.3" /><circle cx="9" cy="8" r="1.3" />
-              <circle cx="3" cy="13" r="1.3" /><circle cx="9" cy="13" r="1.3" />
+              <circle cx="3" cy="3" r="1.3" />
+              <circle cx="9" cy="3" r="1.3" />
+              <circle cx="3" cy="8" r="1.3" />
+              <circle cx="9" cy="8" r="1.3" />
+              <circle cx="3" cy="13" r="1.3" />
+              <circle cx="9" cy="13" r="1.3" />
             </svg>
           </button>
         }
@@ -206,7 +212,15 @@ function StepButton({ label, direction, onClick }: { label: string; direction: 1
       title={label}
       className="flex h-7 w-7 items-center justify-center rounded text-fg-muted hover:bg-subtle hover:text-fg"
     >
-      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg
+        aria-hidden="true"
+        width="14"
+        height="14"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
         <path d={direction === 1 ? 'M7 4l6 6-6 6' : 'M13 4l-6 6 6 6'} />
       </svg>
     </button>
