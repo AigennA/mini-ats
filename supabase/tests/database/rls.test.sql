@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(23);
 
 -- Testdata (skapas som postgres) ---------------------------------------------------------------
 
@@ -150,6 +150,9 @@ select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-1111111
 set local role authenticated;
 select throws_ok('truncate public.candidates cascade', '42501', null,
   'inloggade kan inte tömma tabeller med TRUNCATE (går förbi RLS)');
+select throws_ok(
+  $$update public.candidates set linkedin_url = 'javascript:alert(1)' where id = '33333333-3333-3333-3333-33333333333a'$$,
+  '23514', null, 'databasen avvisar länkar som inte är http eller https');
 reset role;
 
 -- Inloggad utan profil --------------------------------------------------------------------
