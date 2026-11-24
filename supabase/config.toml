@@ -400,6 +400,11 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# Sessionen kontrolleras i funktionen med auth.getUser(), så att den fungerar
+# med både gamla JWT-nycklar och de nya asymmetriska.
+[functions.create-user]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

@@ -73,3 +73,21 @@ Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
 **Beslut:** Supabase-projektet skapades utan automatisk API-åtkomst till nya tabeller. I stället ger migrationen `authenticated` rättigheter på de fem tabellerna. Ingen åtkomst alls för `anon`. Automatisk RLS på nya tabeller är påslaget som skyddsnät.
 
 **Varför:** Vem som når vilken tabell syns i koden i stället för att bero på en inställning i dashboarden. Projektet ligger i `eu-north-1` (Stockholm) så att kandidatdata stannar i Sverige.
+
+---
+
+## 2026-11-24 – Konton skapas via Edge Function `create-user`
+
+**Beslut:** Admin skapar konton i appen. Anropet går till en Edge Function som kontrollerar att anroparen är admin och sedan skapar användaren med service role, med roll och företag i `app_metadata`. Ett kundkonto kan kopplas till en befintlig kund eller skapa en ny i samma steg.
+
+**Varför:** Service role-nyckeln får aldrig finnas i webbläsaren. Öppen registrering passar inte heller, eftersom kunder läggs upp av oss.
+
+**Antagande:** Admin sätter ett tillfälligt lösenord och lämnar över det. Inbjudan via e-post kräver egen SMTP och får vänta.
+
+---
+
+## 2026-11-24 – "Agera som kund" är ett val i UI:t, inte en ny session
+
+**Beslut:** En admin väljer en kund och ser sedan appen precis som kunden gör, med en gul banner överst. Valet sparas i `sessionStorage` per flik. Admin loggas inte in som kunden.
+
+**Varför:** RLS ger redan admin åtkomst till alla kunders data, så det enda som behövs är att filtrera på rätt `company_id`. Det som görs syns som admin i `created_by`, vilket är ärligare än att låna kundens konto.
