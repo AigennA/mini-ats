@@ -65,3 +65,11 @@ Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
 **Varför:** Lättare att ändra än en Postgres-enum, och översättning hålls i frontenden.
 
 **Antagande:** Samma steg för alla kunder i första versionen. Anpassningsbara pipelines per kund är ett naturligt nästa steg.
+
+---
+
+## 2026-11-24 – Explicita `grant` i migrationen, region Stockholm
+
+**Beslut:** Supabase-projektet skapades utan automatisk API-åtkomst till nya tabeller. I stället ger migrationen `authenticated` rättigheter på de fem tabellerna. Ingen åtkomst alls för `anon`. Automatisk RLS på nya tabeller är påslaget som skyddsnät.
+
+**Varför:** Vem som når vilken tabell syns i koden i stället för att bero på en inställning i dashboarden. Projektet ligger i `eu-north-1` (Stockholm) så att kandidatdata stannar i Sverige.

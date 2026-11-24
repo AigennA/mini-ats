@@ -141,6 +141,10 @@ create trigger applications_touch_updated_at
   for each row execute function public.touch_updated_at();
 
 
+grant select, insert, update, delete
+  on public.companies, public.profiles, public.jobs, public.candidates, public.applications
+  to authenticated;
+
 alter table public.companies    enable row level security;
 alter table public.profiles     enable row level security;
 alter table public.jobs         enable row level security;
