@@ -42,6 +42,14 @@ const pairs: [fg: string, bg: string, min: number][] = [
   // Den gula "agera som kund"-bannern har egen fokusfärg (on-warning).
   ['on-warning', 'warning', UI],
   ['line', 'subtle', 1.1],
+  // Avatarer: vita initialer på färgad cirkel.
+  ...[1, 2, 3, 4, 5, 6].map((n): [string, string, number] => ['on-avatar', `avatar-${n}`, TEXT]),
+  // Stegfärger (prick och kant). Steget står alltid också i text, men färgen ska synas.
+  ...['new', 'contacted', 'interview', 'offer', 'hired', 'rejected'].map((s): [string, string, number] => [
+    `stage-${s}`,
+    'surface',
+    UI,
+  ]),
 ]
 
 describe('contrastRatio', () => {

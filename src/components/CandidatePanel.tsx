@@ -260,7 +260,7 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
                         onChange={(e) => setNewJobId(e.target.value)}
                         className={controlClass}
                       >
-                        <option value="">{t.panel.chooseJob}</option>
+                        <option value="">{t.panel.chooseJobPlaceholder}</option>
                         {availableJobs.map((j) => (
                           <option key={j.id} value={j.id}>
                             {j.title}

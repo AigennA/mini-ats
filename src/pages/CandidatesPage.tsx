@@ -12,6 +12,7 @@ import { stageLabel } from '@/domain/stages'
 import Drawer from '@/components/Drawer'
 import CandidateForm from '@/components/CandidateForm'
 import CandidatePanel from '@/components/CandidatePanel'
+import Avatar from '@/components/Avatar'
 import { Button, EmptyState, ErrorText, Field, StatusMessage, controlClass } from '@/components/ui'
 
 export default function CandidatesPage() {
@@ -143,7 +144,8 @@ export default function CandidatesPage() {
                   className="grid w-full gap-1 px-4 py-3 text-left hover:bg-subtle md:grid-cols-[1fr_2fr_auto] md:items-center md:gap-4"
                 >
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{c.full_name}</span>
+                    <Avatar name={c.full_name} />
+                    <span className="font-semibold">{c.full_name}</span>
                     {due && (
                       <span className="rounded-full border border-control px-2 py-0.5 text-xs text-fg-muted">
                         {t.privacy.retentionBadge}
