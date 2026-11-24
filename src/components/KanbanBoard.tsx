@@ -1,0 +1,247 @@
+import { useState, type CSSProperties, type ReactNode } from 'react'
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  closestCorners,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragEndEvent,
+  type DragStartEvent,
+  type UniqueIdentifier,
+} from '@dnd-kit/core'
+import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { t } from '@/i18n/sv'
+import { stageLabel } from '@/domain/stages'
+import { stepStage, type BoardCard, type BoardColumn } from '@/domain/board'
+import type { Stage } from '@/lib/types'
+
+const b = t.board
+const COLUMN_PREFIX = 'column:'
+
+/** Hur långt pekaren måste röra sig innan en dragning startar, så att klick fungerar. */
+const POINTER_DISTANCE = 6
+/** Tryck och håll på touch innan dragning, så att sidan går att scrolla. */
+const TOUCH_DELAY_MS = 200
+const TOUCH_TOLERANCE = 8
+
+type Props = {
+  columns: BoardColumn[]
+  onMove: (cardId: string, toStage: Stage, toIndex: number) => void
+  onOpen: (card: BoardCard) => void
+}
+
+// Kanban med dnd-kit. Fungerar med mus, touch och tangentbord, och varje kort har dessutom
+// knappar för att flytta ett steg utan att dra (WCAG 2.2, 2.5.7).
+export default function KanbanBoard({ columns, onMove, onOpen }: Props) {
+  const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: POINTER_DISTANCE } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: TOUCH_DELAY_MS, tolerance: TOUCH_TOLERANCE } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
+  const cards = columns.flatMap((c) => c.cards)
+  const cardById = (id: UniqueIdentifier | undefined) => cards.find((c) => c.id === id)
+  const stageOf = (id: UniqueIdentifier): Stage | undefined =>
+    String(id).startsWith(COLUMN_PREFIX) ? (String(id).slice(COLUMN_PREFIX.length) as Stage) : cardById(id)?.stage
+  const nameOf = (id: UniqueIdentifier) => cardById(id)?.candidate_name ?? ''
+
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => b.dnd.pickedUp(nameOf(active.id)),
+    onDragOver: ({ active, over }) => {
+      const stage = over && stageOf(over.id)
+      return stage ? b.dnd.over(nameOf(active.id), stageLabel(stage)) : b.dnd.notOver(nameOf(active.id))
+    },
+    onDragEnd: ({ active, over }) => {
+      const stage = over && stageOf(over.id)
+      return stage ? b.dnd.dropped(nameOf(active.id), stageLabel(stage)) : b.dnd.cancelled(nameOf(active.id))
+    },
+    onDragCancel: ({ active }) => b.dnd.cancelled(nameOf(active.id)),
+  }
+
+  const onDragStart = ({ active }: DragStartEvent) => setActiveId(active.id)
+
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    setActiveId(null)
+    if (!over) return
+    const toStage = stageOf(over.id)
+    if (!toStage) return
+    const column = columns.find((c) => c.stage === toStage)!.cards
+
+    let toIndex: number
+    if (String(over.id).startsWith(COLUMN_PREFIX)) {
+      toIndex = column.filter((c) => c.id !== active.id).length
+    } else {
+      // Inom samma kolumn hamnar kortet där det släpps (som arrayMove);
+      // i en annan kolumn läggs det före kortet det släpps på.
+      toIndex = column.findIndex((c) => c.id === over.id)
+    }
+    onMove(String(active.id), toStage, toIndex)
+  }
+
+  const active = cardById(activeId ?? undefined)
+
+  return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCorners}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onDragCancel={() => setActiveId(null)}
+      accessibility={{ announcements, screenReaderInstructions: { draggable: b.dnd.instructions } }}
+    >
+      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-6 lg:overflow-visible lg:px-0">
+        {columns.map((column) => (
+          <Column key={column.stage} column={column} onMove={onMove} onOpen={onOpen} />
+        ))}
+      </div>
+      <DragOverlay>{active ? <CardView card={active} overlay /> : null}</DragOverlay>
+    </DndContext>
+  )
+}
+
+function Column({ column, onMove, onOpen }: { column: BoardColumn } & Pick<Props, 'onMove' | 'onOpen'>) {
+  const { setNodeRef, isOver } = useDroppable({ id: `${COLUMN_PREFIX}${column.stage}` })
+  const label = stageLabel(column.stage)
+
+  return (
+    <section
+      ref={setNodeRef}
+      aria-label={b.columnLabel(label, column.cards.length)}
+      className={`flex w-64 shrink-0 snap-start flex-col rounded-lg bg-subtle p-2 lg:w-auto ${
+        isOver ? 'ring-2 ring-focus' : ''
+      }`}
+    >
+      <h2 className="flex items-center justify-between px-1 pb-2 text-sm font-medium">
+        <span className="truncate">{label}</span>
+        {/* Antalet ingår redan i kolumnens namn för skärmläsare. */}
+        <span aria-hidden="true" className="rounded-full bg-surface px-2 text-xs text-fg-muted">
+          {column.cards.length}
+        </span>
+      </h2>
+      <SortableContext id={column.stage} items={column.cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
+        <ul className="flex min-h-16 flex-1 flex-col gap-2">
+          {column.cards.length === 0 ? (
+            <li className="px-1 py-3 text-center text-xs text-fg-muted">{b.emptyColumn}</li>
+          ) : (
+            column.cards.map((card) => (
+              <SortableCard key={card.id} card={card} onMove={onMove} onOpen={onOpen} />
+            ))
+          )}
+        </ul>
+      </SortableContext>
+    </section>
+  )
+}
+
+// Läggs sist i målkolumnen; moveCard begränsar indexet till kolumnens längd.
+const END_OF_COLUMN = Number.MAX_SAFE_INTEGER
+
+function SortableCard({ card, onMove, onOpen }: { card: BoardCard } & Pick<Props, 'onMove' | 'onOpen'>) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id: card.id,
+  })
+  const style: CSSProperties = { transform: CSS.Transform.toString(transform), transition }
+  const previous = stepStage(card.stage, -1)
+  const next = stepStage(card.stage, 1)
+
+  return (
+    <li ref={setNodeRef} style={style} className={isDragging ? 'opacity-40' : undefined}>
+      <CardView
+        card={card}
+        handle={
+          <button
+            type="button"
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+            aria-label={b.dragHandle(card.candidate_name)}
+            className="flex h-7 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded text-fg-muted hover:bg-subtle active:cursor-grabbing"
+          >
+            <svg aria-hidden="true" width="12" height="16" viewBox="0 0 12 16" fill="currentColor">
+              <circle cx="3" cy="3" r="1.3" /><circle cx="9" cy="3" r="1.3" />
+              <circle cx="3" cy="8" r="1.3" /><circle cx="9" cy="8" r="1.3" />
+              <circle cx="3" cy="13" r="1.3" /><circle cx="9" cy="13" r="1.3" />
+            </svg>
+          </button>
+        }
+        actions={
+          <>
+            {previous && (
+              <StepButton
+                label={b.movePrevious(card.candidate_name, stageLabel(previous))}
+                direction={-1}
+                onClick={() => onMove(card.id, previous, END_OF_COLUMN)}
+              />
+            )}
+            {next && (
+              <StepButton
+                label={b.moveNext(card.candidate_name, stageLabel(next))}
+                direction={1}
+                onClick={() => onMove(card.id, next, END_OF_COLUMN)}
+              />
+            )}
+          </>
+        }
+        onOpen={() => onOpen(card)}
+      />
+    </li>
+  )
+}
+
+function StepButton({ label, direction, onClick }: { label: string; direction: 1 | -1; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="flex h-7 w-7 items-center justify-center rounded text-fg-muted hover:bg-subtle hover:text-fg"
+    >
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d={direction === 1 ? 'M7 4l6 6-6 6' : 'M13 4l-6 6 6 6'} />
+      </svg>
+    </button>
+  )
+}
+
+function CardView({
+  card,
+  handle,
+  actions,
+  onOpen,
+  overlay = false,
+}: {
+  card: BoardCard
+  handle?: ReactNode
+  actions?: ReactNode
+  onOpen?: () => void
+  overlay?: boolean
+}) {
+  return (
+    <div
+      className={`flex items-start gap-1 rounded-md border border-line bg-surface p-1.5 text-sm ${
+        overlay ? 'shadow-lg ring-2 ring-focus' : 'shadow-sm'
+      }`}
+    >
+      {handle}
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={b.openCard(card.candidate_name, card.job_title)}
+        className="min-w-0 flex-1 rounded px-1 py-0.5 text-left hover:bg-subtle"
+        tabIndex={overlay ? -1 : undefined}
+      >
+        <span className="block truncate font-medium">{card.candidate_name}</span>
+        <span className="block truncate text-xs text-fg-muted">{card.job_title}</span>
+      </button>
+      {actions && <div className="flex shrink-0">{actions}</div>}
+    </div>
+  )
+}

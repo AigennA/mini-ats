@@ -1,6 +1,7 @@
 import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js'
 import { ACTIVITY_LIMIT } from '@/config'
 import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany } from '@/lib/types'
+import type { BoardCard } from '@/domain/board'
 import { RepositoryError, type CandidateListItem, type JobWithCount, type Repositories } from './repositories'
 
 // Supabase-implementationen av repositories. Behörighet avgörs av RLS i databasen;
@@ -12,6 +13,11 @@ const APPLICATION_COLUMNS = 'id, company_id, candidate_id, job_id, stage, positi
 const ACTIVITY_COLUMNS = 'id, candidate_id, job_id, type, from_stage, to_stage, actor_name, created_at'
 
 type Result<T> = { data: T | null; error: { message: string } | null }
+
+type BoardRow = Pick<BoardCard, 'id' | 'candidate_id' | 'job_id' | 'stage' | 'position'> & {
+  candidate: { full_name: string } | null
+  job: { title: string } | null
+}
 
 function unwrap<T>({ data, error }: Result<T>): T {
   if (error) throw new RepositoryError(error.message)
@@ -91,6 +97,35 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
     },
 
     applications: {
+      listForBoard: async (companyId) => {
+        const result = await db
+          .from('applications')
+          .select('id, candidate_id, job_id, stage, position, candidate:candidates(full_name), job:jobs(title)')
+          .eq('company_id', companyId)
+        // candidate och job är många-till-en; utan genererade typer tror PostgREST att de är listor.
+        const rows = unwrap(result) as unknown as BoardRow[]
+        return rows.map(({ candidate, job, ...card }): BoardCard => ({
+          ...card,
+          candidate_name: candidate?.full_name ?? '',
+          job_title: job?.title ?? '',
+        }))
+      },
+      move: async (id, stage, position) =>
+        affected(await db.from('applications').update({ stage, position }).eq('id', id).select('id')),
+      subscribe: (companyId, onChange) => {
+        // RLS gäller även realtid: en användare får bara händelser för rader den får läsa.
+        const channel = db
+          .channel(`applications:${companyId}`)
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'applications', filter: `company_id=eq.${companyId}` },
+            () => onChange(),
+          )
+          .subscribe()
+        return () => {
+          db.removeChannel(channel)
+        }
+      },
       listForCandidate: async (candidateId) =>
         unwrap<Application[]>(
           await db.from('applications').select(APPLICATION_COLUMNS).eq('candidate_id', candidateId).order('created_at'),

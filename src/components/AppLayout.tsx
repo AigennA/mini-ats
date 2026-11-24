@@ -33,6 +33,9 @@ export default function AppLayout() {
     <>
       {company && (
         <>
+          <NavLink to={ROUTES.board} className={navClass}>
+            {t.nav.board}
+          </NavLink>
           <NavLink to={ROUTES.candidates} className={navClass}>
             {t.nav.candidates}
           </NavLink>

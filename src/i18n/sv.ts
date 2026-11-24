@@ -19,6 +19,7 @@ export const sv = {
   nav: {
     main: 'Huvudmeny',
     menu: 'Meny',
+    board: 'Tavla',
     jobs: 'Jobb',
     candidates: 'Kandidater',
     admin: 'Administration',
@@ -75,6 +76,30 @@ export const sv = {
     setPassword: 'Spara lösenord',
     passwordLength: (min: number, max: number) => `Lösenordet måste vara ${min}–${max} tecken.`,
     passwordSet: (email: string) => `Lösenordet för ${email} är bytt.`,
+  },
+  board: {
+    title: 'Tavla',
+    hint: 'Dra korten mellan stegen med mus, finger eller tangentbord, eller använd pilknapparna på korten.',
+    columnLabel: (stage: string, n: number) => `${stage}, ${n} ${n === 1 ? 'kandidat' : 'kandidater'}`,
+    emptyColumn: 'Inga kandidater',
+    empty: 'Inga kandidater är kopplade till något jobb ännu. Lägg till kandidater och välj jobb för att fylla tavlan.',
+    loadFailed: 'Kunde inte hämta tavlan.',
+    openCard: (name: string, job: string) => `Öppna ${name}, ${job}`,
+    dragHandle: (name: string) => `Flytta ${name}`,
+    moveNext: (name: string, stage: string) => `Flytta ${name} till ${stage}`,
+    movePrevious: (name: string, stage: string) => `Flytta ${name} tillbaka till ${stage}`,
+    movePreviousPrefix: (name: string) => `Flytta ${name} tillbaka`,
+    moved: (name: string, stage: string) => `${name} flyttad till ${stage}.`,
+    moveFailed: 'Kunde inte flytta kortet. Det har lagts tillbaka.',
+    dnd: {
+      instructions:
+        'Tryck mellanslag eller Enter för att ta upp kortet. Flytta med piltangenterna och släpp med mellanslag eller Enter. Escape avbryter.',
+      pickedUp: (name: string) => `Tog upp ${name}.`,
+      over: (name: string, stage: string) => `${name} är över ${stage}.`,
+      notOver: (name: string) => `${name} är inte över någon kolumn.`,
+      dropped: (name: string, stage: string) => `${name} släpptes i ${stage}.`,
+      cancelled: (name: string) => `Flytten avbröts. ${name} ligger kvar.`,
+    },
   },
   jobs: {
     title: 'Jobb',

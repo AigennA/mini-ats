@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(32);
 
 -- Testdata (skapas som postgres) ---------------------------------------------------------------
 
@@ -198,6 +198,13 @@ select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-1111111
 set local role authenticated;
 select is((select count(*)::int from public.jobs), 0, 'inloggad användare utan profil ser ingenting');
 reset role;
+
+-- Realtid ---------------------------------------------------------------------------------
+
+select is(
+  (select count(*)::int from pg_publication_tables
+   where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'applications'),
+  1, 'ändringar i ansökningar skickas i realtid till tavlan');
 
 -- Utloggning vid nytt lösenord (som service_role, likt Edge Functionen) -------------------
 

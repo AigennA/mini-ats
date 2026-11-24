@@ -34,7 +34,7 @@ export default function AdminPage() {
 
   const onActAs = (company: Company) => {
     actAs(company)
-    navigate(ROUTES.candidates)
+    navigate(ROUTES.board)
   }
 
   const createUser = async (input: CreateUserInput) => {
