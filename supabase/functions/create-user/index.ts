@@ -68,5 +68,19 @@ Deno.serve(async (req) => {
     })
   }
 
+  // Kontrollera att triggern verkligen skapade profilen. Utan den kan kontot inte användas,
+  // och det felet ska synas direkt för admin i stället för att upptäckas av kunden.
+  const { data: profile, error: profileError } = await admin
+    .from('profiles')
+    .select('id')
+    .eq('id', created.user.id)
+    .maybeSingle()
+  if (profileError || !profile) {
+    console.error('Profilen skapades inte', { user: created.user.id, profileError })
+    await admin.auth.admin.deleteUser(created.user.id)
+    if (company.created) await admin.from('companies').delete().eq('id', company.id)
+    return json(500, { error: 'Kontot kunde inte aktiveras. Inget har sparats, försök igen.' })
+  }
+
   return json(201, { id: created.user.id, email: input.email, role: input.role, company_id: company.id })
 })
