@@ -10,7 +10,11 @@ export function serviceClient(): SupabaseClient {
 }
 
 /** Returnerar anroparens id om den är admin, annars ett färdigt felsvar. */
-export async function requireAdmin(admin: SupabaseClient, req: Request): Promise<{ userId: string } | Response> {
+export async function requireAdmin(
+  admin: SupabaseClient,
+  req: Request,
+  forbiddenMessage: string,
+): Promise<{ userId: string } | Response> {
   const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '')
   if (!token) return json(401, { error: 'Inte inloggad' })
 
@@ -26,6 +30,6 @@ export async function requireAdmin(admin: SupabaseClient, req: Request): Promise
     console.error('Kunde inte läsa anroparens profil', error)
     return json(500, { error: 'Kunde inte kontrollera behörighet' })
   }
-  if (profile?.role !== 'admin') return json(403, { error: 'Bara admin får göra det här' })
+  if (profile?.role !== 'admin') return json(403, { error: forbiddenMessage })
   return { userId: caller.user.id }
 }

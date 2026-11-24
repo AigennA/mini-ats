@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(23);
+select plan(26);
 
 -- Testdata (skapas som postgres) ---------------------------------------------------------------
 
@@ -151,6 +151,9 @@ set local role authenticated;
 select throws_ok('truncate public.candidates cascade', '42501', null,
   'inloggade kan inte tömma tabeller med TRUNCATE (går förbi RLS)');
 select throws_ok(
+  $$select public.revoke_user_sessions('11111111-1111-1111-1111-11111111111b')$$,
+  '42501', null, 'inloggade kan inte logga ut andra användare');
+select throws_ok(
   $$update public.candidates set linkedin_url = 'javascript:alert(1)' where id = '33333333-3333-3333-3333-33333333333a'$$,
   '23514', null, 'databasen avvisar länkar som inte är http eller https');
 reset role;
@@ -161,6 +164,17 @@ select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-1111111
 set local role authenticated;
 select is((select count(*)::int from public.jobs), 0, 'inloggad användare utan profil ser ingenting');
 reset role;
+
+-- Utloggning vid nytt lösenord (som service_role, likt Edge Functionen) -------------------
+
+insert into auth.sessions (id, user_id) values
+  ('55555555-5555-5555-5555-55555555555a', '11111111-1111-1111-1111-11111111111a');
+set local role service_role;
+select lives_ok($$select public.revoke_user_sessions('11111111-1111-1111-1111-11111111111a')$$,
+  'service_role kan logga ut en användare');
+reset role;
+select is((select count(*)::int from auth.sessions where user_id = '11111111-1111-1111-1111-11111111111a'), 0,
+  'användarens sessioner är borttagna');
 
 select * from finish();
 rollback;

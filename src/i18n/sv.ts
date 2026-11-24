@@ -73,7 +73,7 @@ export const sv = {
     setPasswordIntro: (email: string) => `Det nya lösenordet gäller direkt för ${email}. Skicka det på säkert sätt.`,
     newPassword: 'Nytt lösenord',
     setPassword: 'Spara lösenord',
-    passwordTooShort: (min: number) => `Lösenordet måste vara minst ${min} tecken.`,
+    passwordLength: (min: number, max: number) => `Lösenordet måste vara ${min}–${max} tecken.`,
     passwordSet: (email: string) => `Lösenordet för ${email} är bytt.`,
   },
   jobs: {

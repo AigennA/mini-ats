@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json(405, { error: 'Endast POST' })
 
   const admin = serviceClient()
-  const caller = await requireAdmin(admin, req)
+  const caller = await requireAdmin(admin, req, 'Bara admin får skapa konton')
   if (caller instanceof Response) return caller
 
   const body = await readJson(req)

@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import SetPasswordForm from './SetPasswordForm'
 import { axeViolations } from '@/test/axe'
 import { RepositoryError } from '@/data/repositories'
-import { MIN_PASSWORD_LENGTH } from '@/config'
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@/config'
 import { t } from '@/i18n/sv'
 
 const a = t.admin
@@ -28,8 +28,19 @@ describe('SetPasswordForm', () => {
     await user.click(screen.getByRole('button', { name: a.setPassword }))
     expect(onSubmit).not.toHaveBeenCalled()
     expect(screen.getByLabelText(a.newPassword)).toHaveAccessibleDescription(
-      expect.stringContaining(a.passwordTooShort(MIN_PASSWORD_LENGTH)),
+      expect.stringContaining(a.passwordLength(MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH)),
     )
+  })
+
+  it('tar bort felet när användaren börjar skriva igen', async () => {
+    const user = userEvent.setup()
+    render(<SetPasswordForm email="kund@x.se" onSubmit={vi.fn()} />)
+    const field = screen.getByLabelText(a.newPassword)
+    await user.type(field, 'kort')
+    await user.click(screen.getByRole('button', { name: a.setPassword }))
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    await user.type(field, 'x')
+    expect(field).not.toHaveAttribute('aria-invalid')
   })
 
   it('skickar lösenordet och bekräftar för vem det sattes', async () => {

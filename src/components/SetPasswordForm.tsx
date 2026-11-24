@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { t } from '@/i18n/sv'
-import { MIN_PASSWORD_LENGTH } from '@/config'
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@/config'
 import { RepositoryError } from '@/data/repositories'
 import PasswordInput from './PasswordInput'
 import { Button, ErrorText, Field, StatusMessage } from './ui'
@@ -25,8 +25,8 @@ export default function SetPasswordForm({
     e.preventDefault()
     setError(null)
     setSuccess('')
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setFieldError(a.passwordTooShort(MIN_PASSWORD_LENGTH))
+    if (password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
+      setFieldError(a.passwordLength(MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH))
       inputRef.current?.focus()
       return
     }
@@ -53,9 +53,13 @@ export default function SetPasswordForm({
             ref={inputRef}
             required
             minLength={MIN_PASSWORD_LENGTH}
+            maxLength={MAX_PASSWORD_LENGTH}
             autoComplete="new-password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value)
+              setFieldError(undefined)
+            }}
           />
         )}
       </Field>
