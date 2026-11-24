@@ -22,7 +22,7 @@ export class RepositoryError extends Error {}
 export type JobWithCount = Job & { candidateCount: number }
 
 export type CandidateListItem = Candidate & {
-  applications: { job_id: string; stage: Stage }[]
+  applications: { job_id: string; stage: Stage; updated_at: string }[]
 }
 
 export interface JobsRepository {

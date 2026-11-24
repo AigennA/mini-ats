@@ -7,6 +7,8 @@ import { formatDateTime } from '@/lib/format'
 import { describeActivity } from '@/domain/activity'
 import { STAGES, stageLabel } from '@/domain/stages'
 import type { CandidateValues } from '@/domain/candidates'
+import { buildCandidateExport, exportFileName } from '@/domain/privacy'
+import { downloadJson } from '@/lib/download'
 import type { Job, Stage } from '@/lib/types'
 import Drawer from './Drawer'
 import CandidateForm from './CandidateForm'
@@ -74,6 +76,23 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
       await repos.applications.remove(id)
       setConfirm(null)
     })
+
+  // GDPR art. 15 och 20: allt om kandidaten som en fil, skapad i webbläsaren.
+  const exportData = () => {
+    if (!candidate.data) return
+    const now = new Date()
+    downloadJson(
+      exportFileName(candidate.data.full_name, now),
+      buildCandidateExport({
+        candidate: candidate.data,
+        applications: applications.data ?? [],
+        activities: activities.data ?? [],
+        jobTitles,
+        exportedAt: now,
+      }),
+    )
+    setStatus(t.privacy.exported(candidate.data.full_name))
+  }
 
   const deleteCandidate = async () => {
     setError(null)
@@ -260,9 +279,12 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
                 </div>
               </div>
             ) : (
-              <Button variant="danger" onClick={() => setConfirm({ kind: 'candidate' })}>
-                {t.panel.deleteCandidate}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={exportData}>{t.privacy.export}</Button>
+                <Button variant="danger" onClick={() => setConfirm({ kind: 'candidate' })}>
+                  {t.panel.deleteCandidate}
+                </Button>
+              </div>
             )}
           </section>
         </div>

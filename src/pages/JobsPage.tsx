@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { t } from '@/i18n/sv'
 import { QUERY, ROUTES } from '@/config'
 import { useRepositories } from '@/data/RepositoriesContext'
@@ -19,7 +19,9 @@ export default function JobsPage() {
   const { data: jobs, error: loadError, loading, reload } = useAsync(load)
 
   const [filter, setFilter] = useState<JobFilter>(DEFAULT_JOB_FILTER)
-  const [editing, setEditing] = useState<Job | 'new' | null>(null)
+  // ?new=1 öppnar formuläret direkt, t.ex. från tavlans tomma läge.
+  const [params] = useSearchParams()
+  const [editing, setEditing] = useState<Job | 'new' | null>(() => (params.has(QUERY.create) ? 'new' : null))
   const [status, setStatus] = useState('')
   const [actionError, setActionError] = useState<string | null>(null)
 

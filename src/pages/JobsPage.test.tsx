@@ -64,6 +64,12 @@ describe('JobsPage', () => {
     )
   })
 
+  it('öppnar formuläret för nytt jobb direkt från en länk', async () => {
+    const fake = createFakeRepositories()
+    renderWithProviders(<JobsPage />, { repos: fake.repos, route: '/jobs?new=1' })
+    expect(await screen.findByRole('dialog', { name: t.jobs.newTitle })).toBeInTheDocument()
+  })
+
   it('visar ett fel om jobben inte kan hämtas', async () => {
     const fake = createFakeRepositories()
     fake.repos.jobs.list = async () => Promise.reject(new Error('nät'))

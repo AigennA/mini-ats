@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/lib/download', () => ({ downloadJson: vi.fn() }))
+import { downloadJson } from '@/lib/download'
 import { screen, waitFor, within } from '@testing-library/react'
 import CandidatesPage from './CandidatesPage'
 import { renderWithProviders } from '@/test/render'
@@ -59,6 +62,26 @@ describe('CandidatesPage', () => {
     expect(await screen.findByRole('button', { name: t.candidates.open('Björn Berg') })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: t.candidates.open('Anna Andersson') })).not.toBeInTheDocument()
     expect(screen.getByLabelText(t.candidates.jobFilter)).toHaveValue('j2')
+  })
+
+  it('markerar kandidater som passerat lagringstiden (GDPR art. 5)', async () => {
+    const fake = createFakeRepositories({
+      candidates: [
+        makeCandidate({ id: 'old', full_name: 'Gammal Kandidat', created_at: '2020-01-01T00:00:00Z' }),
+        makeCandidate({ id: 'new', full_name: 'Ny Kandidat', created_at: new Date().toISOString() }),
+      ],
+    })
+    renderWithProviders(<CandidatesPage />, { repos: fake.repos, route: '/candidates' })
+    const old = await screen.findByRole('button', { name: new RegExp(t.candidates.open('Gammal Kandidat')) })
+    expect(old).toHaveAccessibleName(expect.stringContaining(t.privacy.retentionBadge))
+    expect(screen.getByRole('button', { name: new RegExp(t.candidates.open('Ny Kandidat')) })).not.toHaveAccessibleName(
+      expect.stringContaining(t.privacy.retentionBadge),
+    )
+  })
+
+  it('öppnar formuläret för ny kandidat direkt från en länk', async () => {
+    setup('/candidates?new=1')
+    expect(await screen.findByRole('dialog', { name: t.candidates.newTitle })).toBeInTheDocument()
   })
 
   it('ignorerar ett jobbfilter i adressen som inte finns bland jobben', async () => {
@@ -130,6 +153,16 @@ describe('CandidatesPage', () => {
       await user.selectOptions(picker, 'j2')
       await user.click(within(panel).getByRole('button', { name: t.panel.add }))
       expect(repos.applications.create).toHaveBeenCalledWith({ companyId: COMPANY.id, candidateId: 'c1', jobId: 'j2' })
+    })
+
+    it('exporterar kandidatens data som JSON (GDPR art. 15 och 20)', async () => {
+      const { user } = setup()
+      const panel = await openCandidate(user, 'Anna Andersson')
+      await user.click(await within(panel).findByRole('button', { name: t.privacy.export }))
+      expect(downloadJson).toHaveBeenCalledWith(
+        expect.stringMatching(/^kandidat-anna-andersson-\d{4}-\d{2}-\d{2}\.json$/),
+        expect.objectContaining({ candidate: expect.objectContaining({ full_name: 'Anna Andersson' }) }),
+      )
     })
 
     it('kräver bekräftelse innan kandidaten tas bort', async () => {

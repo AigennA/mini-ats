@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { t } from '@/i18n/sv'
-import { QUERY } from '@/config'
+import { QUERY, ROUTES } from '@/config'
 import { useRepositories } from '@/data/RepositoriesContext'
 import { useCurrentCompany } from '@/lib/company'
 import { useAsync } from '@/lib/useAsync'
@@ -10,7 +10,7 @@ import { stageLabel } from '@/domain/stages'
 import type { Stage } from '@/lib/types'
 import KanbanBoard from '@/components/KanbanBoard'
 import CandidatePanel from '@/components/CandidatePanel'
-import { EmptyState, ErrorText, Field, StatusMessage, controlClass } from '@/components/ui'
+import { EmptyState, ErrorText, Field, StatusMessage, controlClass, linkButtonClass } from '@/components/ui'
 
 // En flytt som visas direkt medan den sparas. `token` identifierar flytten, så att en äldre
 // flytt inte tar bort en nyare. När den sparats gäller den bara tills datan visar samma steg.
@@ -141,7 +141,17 @@ export default function BoardPage() {
       {board.loading ? (
         <p className="text-sm text-fg-muted">{t.app.loading}</p>
       ) : !board.data ? null : cards.length === 0 ? (
-        <EmptyState>{t.board.empty}</EmptyState>
+        <EmptyState>
+          <p>{t.board.empty}</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <Link to={`${ROUTES.jobs}?${QUERY.create}=1`} className={linkButtonClass('secondary')}>
+              {t.jobs.new}
+            </Link>
+            <Link to={`${ROUTES.candidates}?${QUERY.create}=1`} className={linkButtonClass('primary')}>
+              {t.candidates.new}
+            </Link>
+          </div>
+        </EmptyState>
       ) : (
         <KanbanBoard columns={columns} onMove={move} onOpen={open} />
       )}

@@ -14,19 +14,19 @@ const variants: Record<Variant, string> = {
   danger: 'border border-danger bg-surface text-danger hover:bg-danger-soft',
 }
 
+const buttonBase =
+  'inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50'
+
+/** Samma utseende som Button, för länkar som leder till en åtgärd. */
+export const linkButtonClass = (variant: Variant = 'secondary') => `${buttonBase} ${variants[variant]}`
+
 export function Button({
   variant = 'secondary',
   className = '',
   type = 'button',
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  return (
-    <button
-      type={type}
-      className={`inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
-      {...props}
-    />
-  )
+  return <button type={type} className={`${buttonBase} ${variants[variant]} ${className}`} {...props} />
 }
 
 export type ControlProps = {

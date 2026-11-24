@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { t } from '@/i18n/sv'
-import { QUERY } from '@/config'
+import { QUERY, RETENTION_MONTHS } from '@/config'
+import { isRetentionDue, lastActivityAt } from '@/domain/privacy'
 import { useRepositories } from '@/data/RepositoriesContext'
 import { useCurrentCompany } from '@/lib/company'
 import { useAsync } from '@/lib/useAsync'
@@ -18,7 +19,8 @@ export default function CandidatesPage() {
   const repos = useRepositories()
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState('')
-  const [creating, setCreating] = useState(false)
+  // ?new=1 öppnar formuläret direkt, t.ex. från tavlans tomma läge.
+  const [creating, setCreating] = useState(() => params.has(QUERY.create))
   const [actionError, setActionError] = useState<string | null>(null)
 
   const openCandidateId = params.get(QUERY.candidate)
@@ -36,6 +38,9 @@ export default function CandidatesPage() {
   const jobTitles = useMemo(() => new Map((jobs.data ?? []).map((j) => [j.id, j.title])), [jobs.data])
   const all = candidates.data ?? []
   const visible = filterCandidates(all, { query, jobId })
+  const now = useMemo(() => new Date(), [])
+  const retentionDue = (c: (typeof all)[number]) => isRetentionDue(lastActivityAt(c), now, RETENTION_MONTHS)
+  const anyRetentionDue = all.some(retentionDue)
 
   const setParam = (key: string, value: string | null) =>
     setParams(
@@ -101,6 +106,9 @@ export default function CandidatesPage() {
 
       <ErrorText>{candidates.error ? t.candidates.loadFailed : actionError}</ErrorText>
       <StatusMessage visuallyHidden>{candidates.loading ? '' : t.candidates.count(visible.length, all.length)}</StatusMessage>
+      {anyRetentionDue && (
+        <p className="rounded-md border border-line bg-subtle px-3 py-2 text-sm">{t.privacy.retentionHint}</p>
+      )}
 
       {candidates.loading ? (
         <p className="text-sm text-fg-muted">{t.app.loading}</p>
@@ -108,15 +116,24 @@ export default function CandidatesPage() {
         candidates.error ? null : <EmptyState>{all.length ? t.candidates.emptyFiltered : t.candidates.empty}</EmptyState>
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
-          {visible.map((c) => (
+          {visible.map((c) => {
+            const due = retentionDue(c)
+            return (
             <li key={c.id}>
               <button
                 type="button"
                 onClick={() => setParam(QUERY.candidate, c.id)}
-                aria-label={t.candidates.open(c.full_name)}
+                aria-label={due ? `${t.candidates.open(c.full_name)}, ${t.privacy.retentionBadge}` : t.candidates.open(c.full_name)}
                 className="grid w-full gap-1 px-4 py-3 text-left hover:bg-subtle md:grid-cols-[1fr_2fr_auto] md:items-center md:gap-4"
               >
-                <span className="font-medium">{c.full_name}</span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="font-medium">{c.full_name}</span>
+                  {due && (
+                    <span className="rounded-full border border-control px-2 py-0.5 text-xs text-fg-muted">
+                      {t.privacy.retentionBadge}
+                    </span>
+                  )}
+                </span>
                 <span className="flex flex-wrap gap-1.5 text-xs">
                   {c.applications.length === 0 ? (
                     <span className="text-fg-muted">{t.candidates.noJobs}</span>
@@ -131,7 +148,8 @@ export default function CandidatesPage() {
                 <span className="text-xs text-fg-muted">{formatDate(c.created_at)}</span>
               </button>
             </li>
-          ))}
+            )
+          })}
         </ul>
       )}
 
