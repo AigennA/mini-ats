@@ -25,3 +25,15 @@ Verkliga problem som uppstod under bygget: vad som inte fungerade, varför, och 
 **Lärdom:** "RLS-bypass" och "tabellrättighet" är två olika lager i Postgres. Att stänga av automatiska grants är säkrare, men då måste varje roll som ska nå tabellerna nämnas uttryckligen.
 
 ---
+
+## 2026-11-25 – Databastesterna hittade rättigheter som bara berodde på en inställning
+
+**Vad hände:** De första RLS-testerna (pgTAP) mot en lokal Supabase gav fyra fel. Utloggade kunde läsa `jobs`, och inloggade kunde köra `DELETE`/`UPDATE` mot `activities` utan fel.
+
+**Varför:** Lokala Supabase ger nya tabeller rättigheter automatiskt, produktionsprojektet gör det inte. Våra migrationer förutsatte produktionens inställning. Säkerheten berodde alltså på en kryssruta i dashboarden. Bland de automatiska rättigheterna fanns `TRUNCATE`, som går förbi RLS helt och hade kunnat tömma en hel tabell för alla kunder.
+
+**Lösning:** Migrationen `lock_down_grants` tar uttryckligen bort allt som inte behövs (`anon` får ingenting, `TRUNCATE` tas bort, historiken är skrivskyddad) och stänger av automatiska rättigheter för framtida tabeller. Lokala inställningen ändrades också så att den matchar produktion. Ett av de fyra felen var ett fel i själva testet, som räknade med kund B:s egen historik.
+
+**Lärdom:** Testa behörigheter mot en riktig databas, inte bara genom att läsa policies. Och låt aldrig säkerhet bero på en inställning som inte finns i koden.
+
+---

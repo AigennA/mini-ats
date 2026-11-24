@@ -1,0 +1,105 @@
+import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react'
+
+// Delade byggstenar så att formulär och knappar ser ut och beter sig likadant överallt
+// (heuristik: konsekvens och standarder). Bara semantiska färgtokens från index.css.
+
+export const controlClass =
+  'w-full rounded-md border border-control bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-muted aria-[invalid=true]:border-danger'
+
+type Variant = 'primary' | 'secondary' | 'danger'
+
+const variants: Record<Variant, string> = {
+  primary: 'bg-primary text-on-primary hover:bg-primary-hover',
+  secondary: 'border border-control bg-surface text-fg hover:bg-subtle',
+  danger: 'border border-danger bg-surface text-danger hover:bg-danger-soft',
+}
+
+export function Button({
+  variant = 'secondary',
+  className = '',
+  type = 'button',
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+  return (
+    <button
+      type={type}
+      className={`inline-flex min-h-10 items-center justify-center rounded-md px-3 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
+      {...props}
+    />
+  )
+}
+
+export type ControlProps = {
+  id: string
+  'aria-describedby'?: string
+  'aria-invalid'?: true
+}
+
+// Kopplar etikett, hjälptext och felmeddelande till kontrollen (WCAG 1.3.1, 3.3.1, 3.3.2).
+export function Field({
+  label,
+  hint,
+  error,
+  hideLabel = false,
+  children,
+}: {
+  label: string
+  hint?: string
+  error?: string
+  hideLabel?: boolean
+  children: (props: ControlProps) => ReactNode
+}) {
+  const id = useId()
+  const hintId = `${id}-hint`
+  const errorId = `${id}-error`
+  const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined
+
+  return (
+    <div className="space-y-1">
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'block text-sm font-medium'}>
+        {label}
+      </label>
+      {children({ id, 'aria-describedby': describedBy, ...(error ? { 'aria-invalid': true } : {}) })}
+      {hint && (
+        <p id={hintId} className="text-xs text-fg-muted">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className="text-sm text-danger">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Fel som ska avbryta skärmläsaren direkt. */
+export function ErrorText({ children }: { children: ReactNode }) {
+  if (!children) return null
+  return (
+    <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">
+      {children}
+    </p>
+  )
+}
+
+/**
+ * Lugn statusrad (sparat, antal träffar). Regionen finns alltid i DOM:en så att
+ * skärmläsare läser upp ändringar (WCAG 4.1.3).
+ */
+export function StatusMessage({ children, visuallyHidden = false }: { children: ReactNode; visuallyHidden?: boolean }) {
+  return (
+    <p role="status" className={visuallyHidden ? 'sr-only' : 'min-h-5 text-sm text-success'}>
+      {children}
+    </p>
+  )
+}
+
+export function EmptyState({ children }: { children: ReactNode }) {
+  return (
+    <div className="rounded-lg border border-dashed border-control bg-surface p-8 text-center text-sm text-fg-muted">
+      {children}
+    </div>
+  )
+}

@@ -1,0 +1,145 @@
+import { vi } from 'vitest'
+import type { CandidateListItem, JobWithCount, Repositories } from '@/data/repositories'
+import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany } from '@/lib/types'
+
+// Minnesbaserade repositories för komponenttester. Varje metod är en vi.fn så att
+// testerna kan kontrollera anrop, och datan ligger i vanliga arrayer.
+
+export const COMPANY: Company = { id: 'company-1', name: 'Testbolaget AB', created_at: '2026-11-24T10:00:00Z' }
+
+let counter = 0
+const nextId = (prefix: string) => `${prefix}-${++counter}`
+
+export function makeJob(overrides: Partial<Job> = {}): Job {
+  return {
+    id: nextId('job'),
+    company_id: COMPANY.id,
+    title: 'Utvecklare',
+    description: null,
+    location: null,
+    status: 'open',
+    created_at: '2026-11-25T09:00:00Z',
+    ...overrides,
+  }
+}
+
+export function makeCandidate(overrides: Partial<Candidate> = {}): Candidate {
+  return {
+    id: nextId('cand'),
+    company_id: COMPANY.id,
+    full_name: 'Anna Andersson',
+    email: null,
+    phone: null,
+    linkedin_url: null,
+    notes: null,
+    cv_path: null,
+    created_at: '2026-11-25T09:00:00Z',
+    ...overrides,
+  }
+}
+
+export function makeApplication(overrides: Partial<Application> & Pick<Application, 'candidate_id' | 'job_id'>): Application {
+  return {
+    id: nextId('app'),
+    company_id: COMPANY.id,
+    stage: 'new',
+    position: 0,
+    ai_score: null,
+    created_at: '2026-11-25T09:00:00Z',
+    updated_at: '2026-11-25T09:00:00Z',
+    ...overrides,
+  }
+}
+
+export type FakeData = {
+  jobs: Job[]
+  candidates: Candidate[]
+  applications: Application[]
+  activities: Activity[]
+  companies: Company[]
+  users: ProfileWithCompany[]
+}
+
+export function createFakeRepositories(seed: Partial<FakeData> = {}) {
+  const data: FakeData = {
+    jobs: [],
+    candidates: [],
+    applications: [],
+    activities: [],
+    companies: [COMPANY],
+    users: [],
+    ...seed,
+  }
+
+  const repos: Repositories = {
+    jobs: {
+      list: vi.fn(async (companyId: string): Promise<JobWithCount[]> =>
+        data.jobs
+          .filter((j) => j.company_id === companyId)
+          .map((j) => ({ ...j, candidateCount: data.applications.filter((a) => a.job_id === j.id).length })),
+      ),
+      create: vi.fn(async (companyId, values) => {
+        const job = makeJob({ ...values, company_id: companyId })
+        data.jobs.push(job)
+        return job
+      }),
+      update: vi.fn(async (id, values) => {
+        Object.assign(data.jobs.find((j) => j.id === id)!, values)
+      }),
+      setStatus: vi.fn(async (id, status) => {
+        data.jobs.find((j) => j.id === id)!.status = status
+      }),
+    },
+    candidates: {
+      list: vi.fn(async (companyId: string): Promise<CandidateListItem[]> =>
+        data.candidates
+          .filter((c) => c.company_id === companyId)
+          .map((c) => ({
+            ...c,
+            applications: data.applications
+              .filter((a) => a.candidate_id === c.id)
+              .map(({ job_id, stage }) => ({ job_id, stage })),
+          })),
+      ),
+      get: vi.fn(async (id) => data.candidates.find((c) => c.id === id) ?? null),
+      create: vi.fn(async (companyId, values) => {
+        const candidate = makeCandidate({ ...values, company_id: companyId })
+        data.candidates.push(candidate)
+        return candidate
+      }),
+      update: vi.fn(async (id, values) => {
+        Object.assign(data.candidates.find((c) => c.id === id)!, values)
+      }),
+      remove: vi.fn(async (id) => {
+        data.candidates = data.candidates.filter((c) => c.id !== id)
+        data.applications = data.applications.filter((a) => a.candidate_id !== id)
+      }),
+    },
+    applications: {
+      listForCandidate: vi.fn(async (candidateId) => data.applications.filter((a) => a.candidate_id === candidateId)),
+      create: vi.fn(async ({ companyId, candidateId, jobId }) => {
+        data.applications.push(makeApplication({ company_id: companyId, candidate_id: candidateId, job_id: jobId }))
+      }),
+      setStage: vi.fn(async (id, stage) => {
+        data.applications.find((a) => a.id === id)!.stage = stage
+      }),
+      remove: vi.fn(async (id) => {
+        data.applications = data.applications.filter((a) => a.id !== id)
+      }),
+    },
+    activities: {
+      listForCandidate: vi.fn(async (candidateId) => data.activities.filter((a) => a.candidate_id === candidateId)),
+    },
+    companies: {
+      list: vi.fn(async () => data.companies),
+      get: vi.fn(async (id) => data.companies.find((c) => c.id === id) ?? null),
+    },
+    admin: {
+      listUsers: vi.fn(async () => data.users),
+      createUser: vi.fn(async () => {}),
+      setPassword: vi.fn(async () => {}),
+    },
+  }
+
+  return { repos, data }
+}
