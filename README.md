@@ -11,5 +11,6 @@ npm run dev
 
 ## Dokumentation
 
+- [Uppdrag och plan](docs/PLAN.md)
 - [Beslutslogg](docs/BESLUT.md)
 - [Problemlogg](docs/PROBLEM.md)
