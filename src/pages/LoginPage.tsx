@@ -10,6 +10,8 @@ import Logo from '@/components/Logo'
 
 const l = t.login
 
+// Två delar: till vänster en varumärkesyta som berättar vad tjänsten är, till höger formuläret.
+// På mobil krymper varumärkesytan till ett band överst.
 export default function LoginPage() {
   const { session } = useAuth()
   const [email, setEmail] = useState('')
@@ -29,61 +31,110 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-full items-center justify-center px-4 pt-16 pb-8">
-      <div className="absolute top-4 right-4">
-        <ThemeSwitcher />
-      </div>
-      <form
-        onSubmit={onSubmit}
-        className="w-full max-w-sm space-y-4 rounded-xl border border-line bg-surface p-6 shadow-sm sm:p-8"
-      >
-        <div className="space-y-3">
-          <h1>
-            <Logo />
-          </h1>
-          <p className="text-sm text-fg-muted">{l.subtitle}</p>
+    <div className="grid min-h-full lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <aside className="flex flex-col gap-8 bg-brand px-6 py-8 text-on-brand sm:px-10 lg:justify-between lg:px-14 lg:py-14">
+        <Logo tone="onBrand" />
+        <div className="space-y-6">
+          <p className="font-brand text-2xl font-bold tracking-tight sm:text-4xl">{l.tagline}</p>
+          <ul className="hidden space-y-3 text-on-brand-muted sm:block">
+            {l.features.map((feature) => (
+              <li key={feature} className="flex items-center gap-3">
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  className="shrink-0 text-on-brand"
+                >
+                  <path d="M4 10.5l4 4 8-9" />
+                </svg>
+                {feature}
+              </li>
+            ))}
+          </ul>
         </div>
+        <MiniBoard />
+      </aside>
 
-        <Field label={l.email}>
-          {(p) => (
-            <input
-              {...p}
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={controlClass}
-            />
-          )}
-        </Field>
+      <main className="relative flex items-center justify-center px-4 py-12 sm:px-8">
+        <div className="absolute top-4 right-4">
+          <ThemeSwitcher />
+        </div>
+        <form onSubmit={onSubmit} className="w-full max-w-sm space-y-5">
+          <div className="space-y-1">
+            <h1 className="font-brand text-2xl font-bold tracking-tight">{l.title}</h1>
+            <p className="text-sm text-fg-muted">{l.subtitle}</p>
+          </div>
 
-        <Field label={l.password}>
-          {(p) => (
-            <input
-              {...p}
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={controlClass}
-            />
-          )}
-        </Field>
+          <Field label={l.email}>
+            {(p) => (
+              <input
+                {...p}
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className={controlClass}
+              />
+            )}
+          </Field>
 
-        <ErrorText>{error}</ErrorText>
+          <Field label={l.password}>
+            {(p) => (
+              <input
+                {...p}
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={controlClass}
+              />
+            )}
+          </Field>
 
-        <Button type="submit" variant="primary" disabled={submitting} className="w-full">
-          {submitting ? l.submitting : l.submit}
-        </Button>
+          <ErrorText>{error}</ErrorText>
 
-        <p className="text-center text-sm">
-          <Link to={ROUTES.privacy} className="text-fg-muted underline underline-offset-2 hover:text-fg">
-            {t.privacy.link}
-          </Link>
-        </p>
-      </form>
-    </main>
+          <Button type="submit" variant="primary" disabled={submitting} className="w-full">
+            {submitting ? l.submitting : l.submit}
+          </Button>
+
+          <p className="text-center text-sm">
+            <Link to={ROUTES.privacy} className="text-fg-muted underline underline-offset-2 hover:text-fg">
+              {t.privacy.link}
+            </Link>
+          </p>
+        </form>
+      </main>
+    </div>
+  )
+}
+
+// Dekorativ miniatyr av tavlan, ritad med samma stegfärger som appen. Inga bilder behövs.
+const MINI_COLUMNS = [
+  { dot: 'bg-stage-new', cards: 3 },
+  { dot: 'bg-stage-interview', cards: 2 },
+  { dot: 'bg-stage-hired', cards: 1 },
+]
+
+function MiniBoard() {
+  return (
+    <div aria-hidden="true" className="hidden gap-3 lg:grid lg:grid-cols-3">
+      {MINI_COLUMNS.map((column) => (
+        <div key={column.dot} className="space-y-2 rounded-xl bg-on-brand/10 p-3">
+          <span className={`block h-2 w-2 rounded-full ${column.dot}`} />
+          {Array.from({ length: column.cards }, (_, i) => (
+            <div key={i} className="flex items-center gap-2 rounded-lg bg-on-brand/15 p-2">
+              <span className="h-5 w-5 shrink-0 rounded-full bg-on-brand/40" />
+              <span className="h-2 flex-1 rounded-full bg-on-brand/40" />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
   )
 }

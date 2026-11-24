@@ -5,6 +5,7 @@ import { ROUTES } from '@/config'
 import { useRepositories } from '@/data/RepositoriesContext'
 import type { CompanyWithStats, CreateUserInput } from '@/data/repositories'
 import { useCompany } from '@/lib/company'
+import { useAuth } from '@/lib/auth'
 import { useAsync } from '@/lib/useAsync'
 import { formatDate } from '@/lib/format'
 import { filterCompanies, filterUsers, type RoleFilter } from '@/domain/overview'
@@ -26,6 +27,7 @@ const ROLE_BADGE: Record<Role, string> = {
 export default function AdminPage() {
   const repos = useRepositories()
   const { actAs } = useCompany()
+  const { profile } = useAuth()
   const navigate = useNavigate()
 
   const loadCompanies = useCallback(() => repos.companies.listWithStats(), [repos])
@@ -54,11 +56,15 @@ export default function AdminPage() {
     await Promise.all([companies.reload(), users.reload()])
   }
 
-  const passwordButton = (user: ProfileWithCompany) => (
-    <Button onClick={() => setPasswordFor(user)} aria-label={a.setPasswordFor(userName(user))}>
-      {a.setPasswordShort}
-    </Button>
-  )
+  // Samma regel som i Edge Functionen: kunder och en själv, inte andra admins.
+  const canSetPassword = (user: ProfileWithCompany) => user.role === 'customer' || user.id === profile?.id
+
+  const passwordButton = (user: ProfileWithCompany) =>
+    canSetPassword(user) ? (
+      <Button onClick={() => setPasswordFor(user)} aria-label={a.setPasswordFor(userName(user))}>
+        {a.setPasswordShort}
+      </Button>
+    ) : null
 
   const roleBadge = (role: Role) => (
     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${ROLE_BADGE[role]}`}>{t.roles[role]}</span>

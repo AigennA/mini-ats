@@ -6,6 +6,8 @@ import { RETENTION_MONTHS } from '@/config'
 export const sv = {
   app: {
     name: 'Mini-ATS',
+    /** Ordmärket i två delar; den andra visas i accentfärgen. */
+    nameParts: ['Mini-', 'ATS'],
     skipToContent: 'Hoppa till innehåll',
     loading: 'Laddar…',
     genericError: 'Något gick fel. Försök igen.',
@@ -98,7 +100,14 @@ export const sv = {
     stop: 'Avsluta',
   },
   login: {
-    subtitle: 'Logga in för att fortsätta',
+    title: 'Logga in',
+    subtitle: 'Välkommen tillbaka. Logga in med kontot du fått av oss.',
+    tagline: 'Rekrytering med överblick.',
+    features: [
+      'Hela processen på en kanban-tavla',
+      'Kandidatdata i EU, GDPR från början',
+      'Byggt för rekryterande team',
+    ],
     email: 'E-post',
     password: 'Lösenord',
     submit: 'Logga in',
