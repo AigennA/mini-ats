@@ -17,6 +17,7 @@ import JobsPage from '@/pages/JobsPage'
 import CandidatesPage from '@/pages/CandidatesPage'
 import BoardPage from '@/pages/BoardPage'
 import PrivacyPage from '@/pages/PrivacyPage'
+import ContactPage from '@/pages/ContactPage'
 
 const repositories = createSupabaseRepositories(supabase)
 
@@ -51,6 +52,7 @@ function AppRoutes() {
     <Routes>
       <Route path={ROUTES.login} element={<LoginPage />} />
       <Route path={ROUTES.privacy} element={<PrivacyPage />} />
+      <Route path={ROUTES.contact} element={<ContactPage />} />
       <Route
         element={
           <RequireAuth>

@@ -39,6 +39,10 @@ export const sv = {
     placeholderNote: '(exempeladress)',
     heading: 'Kontakta oss',
     body: 'Frågor om tjänsten eller om dina uppgifter? Mejla oss.',
+    emailLabel: 'E-post',
+    copy: 'Kopiera adress',
+    copied: 'Adressen är kopierad.',
+    copyFailed: 'Kunde inte kopiera. Markera adressen och kopiera den själv.',
   },
   privacy: {
     title: 'Integritet och personuppgifter',

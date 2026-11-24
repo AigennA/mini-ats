@@ -26,6 +26,7 @@ export { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../supabase/functions/
 export const ROUTES = {
   login: '/login',
   privacy: '/integritet',
+  contact: '/kontakt',
   board: '/board',
   jobs: '/jobs',
   candidates: '/candidates',

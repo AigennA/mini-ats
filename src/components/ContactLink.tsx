@@ -1,15 +1,13 @@
+import { Link } from 'react-router-dom'
 import { t } from '@/i18n/sv'
-import { SUPPORT_EMAIL } from '@/config'
+import { ROUTES, SUPPORT_EMAIL } from '@/config'
 
-const linkClass = 'text-fg-muted underline underline-offset-2 hover:text-fg'
-
-/** "Kontakt"-länk till supporten. Utan inställd adress pekar den på en tydligt markerad exempeladress. */
+/** "Kontakt"-länk till kontaktsidan (fungerar även utan e-postprogram, till skillnad från mailto). */
 export function ContactLink() {
-  const email = SUPPORT_EMAIL ?? t.contact.placeholderEmail
   return (
-    <a href={`mailto:${email}`} className={linkClass}>
+    <Link to={ROUTES.contact} className="text-fg-muted underline underline-offset-2 hover:text-fg">
       {t.contact.link}
-    </a>
+    </Link>
   )
 }
 

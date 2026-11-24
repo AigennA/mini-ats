@@ -23,10 +23,8 @@ describe('AppLayout', () => {
       'href',
       '/integritet#cookies',
     )
-    expect(within(footer).getByRole('link', { name: t.contact.link })).toHaveAttribute(
-      'href',
-      expect.stringMatching(/^mailto:/),
-    )
+    // En egen sida i stället för mailto:, som inte gör något utan inställt e-postprogram.
+    expect(within(footer).getByRole('link', { name: t.contact.link })).toHaveAttribute('href', '/kontakt')
   })
 
   it('mobilmenyns knapp anger om menyn är öppen', async () => {
