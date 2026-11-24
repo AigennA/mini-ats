@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import Logo from './Logo'
+import { ContactLink } from './ContactLink'
 import { t } from '@/i18n/sv'
 import { ROUTES } from '@/config'
 import { useAuth } from '@/lib/auth'
@@ -155,10 +156,14 @@ export default function AppLayout() {
           <Outlet />
         </div>
 
-        <footer className="border-t border-line px-4 py-3 text-sm sm:px-6">
+        <footer className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line px-4 py-3 text-sm sm:px-6">
           <Link to={ROUTES.privacy} className="text-fg-muted underline underline-offset-2 hover:text-fg">
             {t.privacy.link}
           </Link>
+          <Link to={`${ROUTES.privacy}#cookies`} className="text-fg-muted underline underline-offset-2 hover:text-fg">
+            {t.privacy.cookiesLink}
+          </Link>
+          <ContactLink />
         </footer>
       </main>
     </div>

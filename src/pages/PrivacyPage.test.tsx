@@ -26,6 +26,13 @@ describe('PrivacyPage', () => {
     expect(await axeViolations(container)).toEqual([])
   })
 
+  it('listar allt som sparas i webbläsaren under en länkbar rubrik', () => {
+    renderPage()
+    const heading = screen.getByRole('heading', { level: 2, name: t.privacy.cookies.heading })
+    expect(heading.closest('section')).toHaveAttribute('id', 'cookies')
+    for (const item of t.privacy.cookies.items) expect(screen.getByText(item.purpose)).toBeInTheDocument()
+  })
+
   it('anger lagringstiden från inställningarna', () => {
     renderPage()
     expect(screen.getByText(new RegExp(`${RETENTION_MONTHS} månader`))).toBeInTheDocument()

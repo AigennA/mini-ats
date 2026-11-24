@@ -2,6 +2,9 @@
 
 export const LOCALE = 'sv-SE'
 
+/** Supportadress från miljön (VITE_SUPPORT_EMAIL); null om den inte är satt. */
+export const SUPPORT_EMAIL: string | null = import.meta.env.VITE_SUPPORT_EMAIL?.trim() || null
+
 /** GDPR (art. 5, lagringsminimering): kandidater utan aktivitet så här länge flaggas för radering. */
 export const RETENTION_MONTHS = 12
 

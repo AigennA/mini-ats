@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import AppLayout from './AppLayout'
 import { renderWithProviders } from '@/test/render'
 import { COMPANY } from '@/test/fakeRepositories'
@@ -13,6 +13,20 @@ describe('AppLayout', () => {
     expect(skip).toHaveFocus()
     expect(skip).toHaveAttribute('href', '#main')
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main')
+  })
+
+  it('har integritet, cookies och kontakt i sidfoten', () => {
+    renderWithProviders(<AppLayout />)
+    const footer = screen.getByRole('contentinfo')
+    expect(within(footer).getByRole('link', { name: t.privacy.link })).toHaveAttribute('href', '/integritet')
+    expect(within(footer).getByRole('link', { name: t.privacy.cookiesLink })).toHaveAttribute(
+      'href',
+      '/integritet#cookies',
+    )
+    expect(within(footer).getByRole('link', { name: t.contact.link })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^mailto:/),
+    )
   })
 
   it('mobilmenyns knapp anger om menyn är öppen', async () => {
