@@ -18,8 +18,8 @@ jobs:
     name: Lint, typer, tester och bygge
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -37,18 +37,23 @@ jobs:
     name: Databas och RLS (pgTAP)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Fast version: "latest" slår upp GitHub-API:t vid varje körning och kan nå rate limit.
+          version: 3.3.0
       - run: supabase db start
       - run: supabase test db
 
   secrets:
     name: Sök efter läckta nycklar
     runs-on: ubuntu-latest
+    # gitleaks läser PR:ens commits via API:t.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - uses: gitleaks/gitleaks-action@v2
