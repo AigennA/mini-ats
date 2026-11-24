@@ -35,7 +35,7 @@ export default function AdminPage() {
   const companies = useAsync(loadCompanies)
   const users = useAsync(loadUsers)
 
-  const [creating, setCreating] = useState(false)
+  const [creating, setCreating] = useState<{ companyId?: string } | null>(null)
   const [passwordFor, setPasswordFor] = useState<ProfileWithCompany | null>(null)
   const [companyQuery, setCompanyQuery] = useState('')
   const [userQuery, setUserQuery] = useState('')
@@ -77,7 +77,7 @@ export default function AdminPage() {
           <h1 className="text-2xl font-semibold tracking-tight">{a.title}</h1>
           <p className="text-sm text-fg-muted">{a.intro}</p>
         </div>
-        <Button variant="primary" onClick={() => setCreating(true)}>
+        <Button variant="primary" onClick={() => setCreating({})}>
           {a.createButton}
         </Button>
       </div>
@@ -126,13 +126,14 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <p className="text-sm">{a.companyStats(company.userCount, company.jobCount, company.candidateCount)}</p>
-                <Button
-                  onClick={() => onActAs(company)}
-                  aria-label={a.actAsLabel(company.name)}
-                  className="mt-auto self-start"
-                >
-                  {a.actAsArrow}
-                </Button>
+                <div className="mt-auto flex flex-wrap gap-2">
+                  <Button onClick={() => onActAs(company)} aria-label={a.actAsLabel(company.name)}>
+                    {a.actAsArrow}
+                  </Button>
+                  <Button onClick={() => setCreating({ companyId: company.id })} aria-label={a.addUserTo(company.name)}>
+                    {a.addUser}
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
@@ -244,8 +245,12 @@ export default function AdminPage() {
       </section>
 
       {creating && (
-        <Drawer title={a.createTitle} onClose={() => setCreating(false)}>
-          <CreateUserForm companies={companies.data ?? []} onSubmit={createUser} />
+        <Drawer title={a.createTitle} onClose={() => setCreating(null)}>
+          <CreateUserForm
+            companies={companies.data ?? []}
+            onSubmit={createUser}
+            initialCompanyId={creating.companyId}
+          />
         </Drawer>
       )}
 
