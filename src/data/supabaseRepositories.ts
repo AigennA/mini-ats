@@ -1,7 +1,8 @@
 import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js'
 import { ACTIVITY_LIMIT } from '@/config'
-import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany } from '@/lib/types'
+import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany, Stage } from '@/lib/types'
 import type { BoardCard } from '@/domain/board'
+import { countStages } from '@/domain/overview'
 import { RepositoryError, type CandidateListItem, type JobWithCount, type Repositories } from './repositories'
 
 // Supabase-implementationen av repositories. Behörighet avgörs av RLS i databasen;
@@ -58,22 +59,40 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
   return {
     companies: {
       list: async () => unwrap<Company[]>(await db.from('companies').select('id, name, created_at').order('name')),
+      listWithStats: async () => {
+        const rows = unwrap<
+          (Company & { profiles: { count: number }[]; jobs: { count: number }[]; candidates: { count: number }[] })[]
+        >(
+          await db
+            .from('companies')
+            .select('id, name, created_at, profiles(count), jobs(count), candidates(count)')
+            .order('name'),
+        )
+        return rows.map(({ profiles, jobs, candidates, ...company }) => ({
+          ...company,
+          userCount: profiles[0]?.count ?? 0,
+          jobCount: jobs[0]?.count ?? 0,
+          candidateCount: candidates[0]?.count ?? 0,
+        }))
+      },
       get: async (id) =>
         unwrap<Company | null>(await db.from('companies').select('id, name, created_at').eq('id', id).maybeSingle()),
     },
 
     jobs: {
       list: async (companyId) => {
-        const rows = unwrap<(Job & { applications: { count: number }[] })[]>(
+        // Stegen hämtas per ansökan och räknas här, så att varje jobb kan visa sin process.
+        const rows = unwrap<(Job & { applications: { stage: Stage }[] })[]>(
           await db
             .from('jobs')
-            .select(`${JOB_COLUMNS}, applications(count)`)
+            .select(`${JOB_COLUMNS}, applications(stage)`)
             .eq('company_id', companyId)
             .order('created_at', { ascending: false }),
         )
         return rows.map(({ applications, ...job }): JobWithCount => ({
           ...job,
-          candidateCount: applications[0]?.count ?? 0,
+          candidateCount: applications.length,
+          stageCounts: countStages(applications.map((a) => a.stage)),
         }))
       },
       create: async (companyId, values) =>

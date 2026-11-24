@@ -102,6 +102,17 @@ body {
   @apply bg-canvas text-fg antialiased;
 }
 
+/* Tailwind v4 ger knappar vanlig pil som muspekare. Allt klickbart ska visa handen. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary,
+  label:has(input[type='radio'], input[type='checkbox']) {
+    cursor: pointer;
+  }
+}
+
 /* Synlig fokus för tangentbord överallt (WCAG 2.4.7, 2.4.11). */
 :focus-visible {
   outline: 2px solid var(--color-focus);

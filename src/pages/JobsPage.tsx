@@ -1,11 +1,12 @@
-import { useCallback, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useCallback, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { t } from '@/i18n/sv'
-import { QUERY, ROUTES } from '@/config'
+import { QUERY } from '@/config'
 import { useRepositories } from '@/data/RepositoriesContext'
 import { useCurrentCompany } from '@/lib/company'
 import { useAsync } from '@/lib/useAsync'
-import { formatDate } from '@/lib/format'
+import { jobsSummary } from '@/domain/overview'
+import JobCard from '@/components/JobCard'
 import { DEFAULT_JOB_FILTER, JOB_FILTERS, filterJobs, nextStatus, type JobFilter, type JobValues } from '@/domain/jobs'
 import type { Job } from '@/lib/types'
 import Drawer from '@/components/Drawer'
@@ -66,15 +67,34 @@ export default function JobsPage() {
   }
 
   const visible = filterJobs(jobs ?? [], filter)
+  const summary = jobsSummary(jobs ?? [])
+  const now = useMemo(() => new Date(), [])
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">{t.jobs.title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t.jobs.title}</h1>
         <Button variant="primary" onClick={() => setEditing('new')}>
           {t.jobs.new}
         </Button>
       </div>
+
+      {jobs && jobs.length > 0 && (
+        <dl aria-label={t.jobs.stats.label} className="grid grid-cols-3 gap-3">
+          {(
+            [
+              [t.jobs.stats.open, summary.openJobs],
+              [t.jobs.stats.inProcess, summary.inProcess],
+              [t.jobs.stats.hired, summary.hired],
+            ] as const
+          ).map(([label, value]) => (
+            <div key={label} className="rounded-xl border border-line bg-surface px-4 py-3 shadow-sm">
+              <dt className="text-xs font-medium text-fg-muted">{label}</dt>
+              <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       <div
         role="group"
@@ -106,48 +126,16 @@ export default function JobsPage() {
           <EmptyState>{jobs?.length ? t.jobs.emptyFiltered : t.jobs.empty}</EmptyState>
         )
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((job) => (
-            <li
+            <JobCard
               key={job.id}
-              className="flex flex-col rounded-xl border border-line bg-surface p-4 shadow-sm transition duration-150 hover:shadow-md"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="font-semibold wrap-break-word">
-                  <button
-                    type="button"
-                    onClick={() => setViewing(job)}
-                    className="text-left underline-offset-2 hover:underline"
-                  >
-                    {job.title}
-                  </button>
-                </h2>
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
-                    job.status === 'open' ? 'bg-success-soft text-success' : 'bg-subtle text-fg-muted'
-                  }`}
-                >
-                  {t.jobs.status[job.status]}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-fg-muted">
-                {[job.location, t.jobs.created(formatDate(job.created_at))].filter(Boolean).join(' · ')}
-              </p>
-              <Link
-                to={`${ROUTES.candidates}?${QUERY.job}=${job.id}`}
-                className="mt-3 w-fit text-sm text-fg underline underline-offset-2 hover:no-underline"
-              >
-                {t.jobs.candidateCount(job.candidateCount)}
-              </Link>
-              <div className="mt-auto flex flex-wrap gap-2 pt-4">
-                <Button onClick={() => setEditing(job)} aria-label={`${t.app.edit}: ${job.title}`}>
-                  {t.app.edit}
-                </Button>
-                <Button onClick={() => toggleStatus(job)}>
-                  {job.status === 'open' ? t.jobs.close : t.jobs.reopen}
-                </Button>
-              </div>
-            </li>
+              job={job}
+              now={now}
+              onOpen={() => setViewing(job)}
+              onEdit={() => setEditing(job)}
+              onToggleStatus={() => toggleStatus(job)}
+            />
           ))}
         </ul>
       )}
