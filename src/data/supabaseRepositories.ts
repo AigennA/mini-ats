@@ -8,7 +8,7 @@ import { RepositoryError, type CandidateListItem, type JobWithCount, type Reposi
 // company_id skickas med uttryckligen så att en admin som agerar som kund skriver till rätt kund.
 
 const JOB_COLUMNS = 'id, company_id, title, description, location, status, created_at'
-const CANDIDATE_COLUMNS = 'id, company_id, full_name, email, phone, linkedin_url, notes, cv_path, created_at'
+const CANDIDATE_COLUMNS = 'id, company_id, full_name, email, phone, linkedin_url, notes, cv_path, created_at, updated_at'
 const APPLICATION_COLUMNS = 'id, company_id, candidate_id, job_id, stage, position, ai_score, created_at, updated_at'
 const ACTIVITY_COLUMNS = 'id, candidate_id, job_id, type, from_stage, to_stage, actor_name, created_at'
 
@@ -86,7 +86,7 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
         unwrap<CandidateListItem[]>(
           await db
             .from('candidates')
-            .select(`${CANDIDATE_COLUMNS}, applications(job_id, stage)`)
+            .select(`${CANDIDATE_COLUMNS}, applications(job_id, stage, updated_at)`)
             .eq('company_id', companyId)
             .order('created_at', { ascending: false }),
         ),
@@ -161,6 +161,14 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
             .eq('candidate_id', candidateId)
             .order('created_at', { ascending: false })
             .limit(ACTIVITY_LIMIT),
+        ),
+      listAllForCandidate: async (candidateId) =>
+        unwrap<Activity[]>(
+          await db
+            .from('activities')
+            .select(ACTIVITY_COLUMNS)
+            .eq('candidate_id', candidateId)
+            .order('created_at', { ascending: true }),
         ),
     },
 

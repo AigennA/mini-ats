@@ -2,6 +2,9 @@
 
 export const LOCALE = 'sv-SE'
 
+/** GDPR (art. 5, lagringsminimering): kandidater utan aktivitet så här länge flaggas för radering. */
+export const RETENTION_MONTHS = 12
+
 /** Hur många historikrader som hämtas per kandidat. */
 export const ACTIVITY_LIMIT = 50
 
@@ -16,6 +19,7 @@ export { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../supabase/functions/
 
 export const ROUTES = {
   login: '/login',
+  privacy: '/integritet',
   board: '/board',
   jobs: '/jobs',
   candidates: '/candidates',
@@ -26,4 +30,6 @@ export const ROUTES = {
 export const QUERY = {
   job: 'job',
   candidate: 'candidate',
+  /** Öppnar formuläret för att skapa något nytt direkt (t.ex. från tavlans tomma läge). */
+  create: 'new',
 } as const

@@ -22,7 +22,7 @@ export class RepositoryError extends Error {}
 export type JobWithCount = Job & { candidateCount: number }
 
 export type CandidateListItem = Candidate & {
-  applications: { job_id: string; stage: Stage }[]
+  applications: { job_id: string; stage: Stage; updated_at: string }[]
 }
 
 export interface JobsRepository {
@@ -53,7 +53,10 @@ export interface ApplicationsRepository {
 }
 
 export interface ActivitiesRepository {
+  /** Senaste händelserna, för visning (begränsat antal). */
   listForCandidate(candidateId: string): Promise<Activity[]>
+  /** Hela historiken i tidsordning, för export (GDPR art. 15). */
+  listAllForCandidate(candidateId: string): Promise<Activity[]>
 }
 
 export type CreateUserInput = {

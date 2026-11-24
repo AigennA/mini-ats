@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(40);
+select plan(41);
 
 -- Testdata (skapas som postgres) ---------------------------------------------------------------
 
@@ -248,6 +248,11 @@ set local role anon;
 select throws_ok($$select public.move_application('66666666-6666-6666-6666-6666666666b1', 'hired', 0)$$,
   '42501', null, 'utloggade kan inte flytta kort');
 reset role;
+
+-- Lagringsminimering ----------------------------------------------------------------------
+
+select has_trigger('public', 'candidates', 'candidates_touch_updated_at',
+  'kandidatens senaste ändring sparas (underlag för lagringstiden)');
 
 -- Realtid ---------------------------------------------------------------------------------
 

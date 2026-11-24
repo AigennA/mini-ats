@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { t } from '@/i18n/sv'
 import { QUERY, ROUTES } from '@/config'
 import { useRepositories } from '@/data/RepositoriesContext'
@@ -19,7 +19,23 @@ export default function JobsPage() {
   const { data: jobs, error: loadError, loading, reload } = useAsync(load)
 
   const [filter, setFilter] = useState<JobFilter>(DEFAULT_JOB_FILTER)
-  const [editing, setEditing] = useState<Job | 'new' | null>(null)
+  // "Nytt jobb" styrs av ?new=1, så att det kan öppnas med en länk (t.ex. från tavlans
+  // tomma läge) och parametern försvinner när formuläret stängs.
+  const [params, setParams] = useSearchParams()
+  const [editingJob, setEditingJob] = useState<Job | null>(null)
+  const editing: Job | 'new' | null = params.has(QUERY.create) ? 'new' : editingJob
+  const setEditing = (value: Job | 'new' | null) => {
+    setEditingJob(value === 'new' ? null : value)
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (value === 'new') next.set(QUERY.create, '1')
+        else next.delete(QUERY.create)
+        return next
+      },
+      { replace: value !== 'new' },
+    )
+  }
   const [status, setStatus] = useState('')
   const [actionError, setActionError] = useState<string | null>(null)
 

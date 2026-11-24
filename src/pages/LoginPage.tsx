@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
+import { ROUTES } from '@/config'
 import { t } from '@/i18n/sv'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
@@ -65,6 +66,12 @@ export default function LoginPage() {
         <Button type="submit" variant="primary" disabled={submitting} className="w-full">
           {submitting ? l.submitting : l.submit}
         </Button>
+
+        <p className="text-center text-sm">
+          <Link to={ROUTES.privacy} className="text-fg-muted underline underline-offset-2 hover:text-fg">
+            {t.privacy.link}
+          </Link>
+        </p>
       </form>
     </main>
   )

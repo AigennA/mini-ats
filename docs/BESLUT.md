@@ -91,3 +91,27 @@ Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
 **Beslut:** En admin väljer en kund och ser sedan appen precis som kunden gör, med en gul banner överst. Valet sparas i `sessionStorage` per flik. Admin loggas inte in som kunden.
 
 **Varför:** RLS ger redan admin åtkomst till alla kunders data, så det enda som behövs är att filtrera på rätt `company_id`. Det som görs syns som admin i `created_by`, vilket är ärligare än att låna kundens konto.
+
+---
+
+## 2026-11-26 – Tailwind CSS, inte Sass
+
+**Beslut:** Stilen byggs med Tailwind CSS v4 och designtokens i `src/index.css`. Sass används inte. Beslutet togs tillsammans med projektägaren efter en jämförelse.
+
+**Varför:** Tailwind v4 har en egen kompilator och avråder från att kombineras med Sass. Det Sass hade gett (variabler, en källa för färger) ges av `@theme`-tokens. Inga råa färger finns i komponenterna, så utseendet och mörkt läge ändras på ett ställe.
+
+**Alternativ:** Sass med CSS-moduler: fungerar, men hade krävt att alla komponenter skrevs om utan att ge något nytt.
+
+---
+
+## 2026-11-26 – GDPR i grunden
+
+**Beslut:** Kunden är personuppgiftsansvarig för kandidaterna, Mini-ATS är personuppgiftsbiträde. Tjänsten har:
+
+- **Integritetssida** (`/integritet`, kräver ingen inloggning) med ändamål, rättslig grund, lagring och rättigheter
+- **Export** av all data om en kandidat som JSON (art. 15 och 20), skapad i webbläsaren
+- **Lagringsminimering** (art. 5): kandidater utan aktivitet på 12 månader (`RETENTION_MONTHS`) markeras så att kunden kan ta bort dem
+- **Inga tredjepartsanrop från webbläsaren:** typsnittet ligger i appens eget paket, inga cookies för spårning. Webbläsaren pratar bara med Supabase i Stockholm
+- **Underbiträden:** Supabase (databas och inloggning, EU) och Vercel (levererar sidans kod, kan logga IP-adresser för drift)
+
+**Antagande:** Integritetstexten är en mall för den första kunden och ska granskas av jurist. Automatisk radering valdes bort: att ta bort kandidater är ett beslut för kunden, så tjänsten flaggar i stället.
