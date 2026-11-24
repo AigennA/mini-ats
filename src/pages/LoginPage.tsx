@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth'
 import { Button, ErrorText, Field, controlClass } from '@/components/ui'
 import ThemeSwitcher from '@/theme/ThemeSwitcher'
 import Logo from '@/components/Logo'
+import { ContactLink } from '@/components/ContactLink'
 
 const l = t.login
 
@@ -103,10 +104,11 @@ export default function LoginPage() {
             {submitting ? l.submitting : l.submit}
           </Button>
 
-          <p className="text-center text-sm">
+          <p className="flex justify-center gap-5 text-sm">
             <Link to={ROUTES.privacy} className="text-fg-muted underline underline-offset-2 hover:text-fg">
               {t.privacy.link}
             </Link>
+            <ContactLink />
           </p>
         </form>
       </main>

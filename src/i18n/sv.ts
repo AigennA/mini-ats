@@ -32,9 +32,46 @@ export const sv = {
     signOut: 'Logga ut',
     adminBadge: 'Admin',
   },
+  contact: {
+    link: 'Kontakt',
+    /** Visas när ingen riktig supportadress är satt, så att ingen tror att den fungerar. */
+    placeholderEmail: 'support@example.com',
+    placeholderNote: '(exempeladress)',
+    heading: 'Kontakta oss',
+    body: 'Frågor om tjänsten eller om dina uppgifter? Mejla oss.',
+    emailLabel: 'E-post',
+    copy: 'Kopiera adress',
+    copied: 'Adressen är kopierad.',
+    copyFailed: 'Kunde inte kopiera. Markera adressen och kopiera den själv.',
+  },
   privacy: {
     title: 'Integritet och personuppgifter',
     link: 'Integritet',
+    cookiesLink: 'Cookies',
+    cookies: {
+      heading: 'Cookies och lagring i webbläsaren',
+      intro:
+        'Tjänsten använder inga cookies. Webbläsarens lagring används bara för det som behövs för att tjänsten ska fungera, så inget samtycke krävs och ingen cookie-banner visas.',
+      columns: { name: 'Namn', purpose: 'Syfte', duration: 'Hur länge' },
+      items: [
+        {
+          name: 'sb-…-auth-token',
+          purpose: 'Håller dig inloggad',
+          duration: 'Tills du loggar ut',
+        },
+        {
+          name: 'mini-ats:theme',
+          purpose: 'Kommer ihåg ljust eller mörkt tema',
+          duration: 'Tills du rensar webbläsaren',
+        },
+        {
+          name: 'mini-ats:jobs-view',
+          purpose: 'Kommer ihåg kort- eller listvy för jobb',
+          duration: 'Tills du rensar webbläsaren',
+        },
+        { name: 'mini-ats:acting-as', purpose: 'Vilken kund en admin agerar som', duration: 'Tills fliken stängs' },
+      ],
+    },
     back: 'Tillbaka',
     updated: 'Senast uppdaterad 26 november 2026',
     draftNote:
@@ -126,7 +163,26 @@ export const sv = {
     actAs: 'Agera som kund',
     actAsLabel: (company: string) => `Agera som ${company}`,
     users: 'Användare',
-    columns: { name: 'Namn', email: 'E-post', role: 'Roll', company: 'Kund', actions: 'Åtgärder' },
+    columns: { name: 'Namn', email: 'E-post', role: 'Roll', company: 'Företag', actions: 'Åtgärder' },
+    addUserTo: (company: string) => `Lägg till användare hos ${company}`,
+    addUser: '+ Lägg till användare',
+    create: {
+      question: 'Vad vill du skapa?',
+      kinds: {
+        customer: { title: 'Ny kund', description: 'Ett nytt företag och dess första användare.' },
+        user: { title: 'Ny användare', description: 'En användare till hos en befintlig kund.' },
+        admin: { title: 'Ny admin', description: 'Personal som sköter plattformen.' },
+      },
+      company: 'Företag',
+      contactPerson: 'Kontaktperson',
+      adminNote: 'En admin ser alla kunder och användare och kan agera som vilken kund som helst.',
+      submit: { customer: 'Skapa kund', user: 'Lägg till användare', admin: 'Skapa admin' },
+      created: {
+        customer: (company: string, email: string) => `Kunden ${company} är skapad. ${email} kan logga in.`,
+        user: (email: string) => `${email} kan nu logga in.`,
+        admin: (email: string) => `Adminkontot för ${email} är skapat.`,
+      },
+    },
     createTitle: 'Skapa konto',
     createButton: '+ Skapa konto',
     intro: 'Kunder, användare och konton på plattformen.',
@@ -153,7 +209,6 @@ export const sv = {
     hidePassword: 'Dölj lösenord',
     show: 'Visa',
     hide: 'Dölj',
-    create: 'Skapa konto',
     creating: 'Skapar…',
     created: (email: string) => `Kontot för ${email} är skapat.`,
     setPasswordFor: (name: string) => `Nytt lösenord för ${name}`,

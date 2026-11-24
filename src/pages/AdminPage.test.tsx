@@ -52,6 +52,19 @@ describe('AdminPage', () => {
     expect(screen.getByRole('dialog', { name: a.createTitle })).toBeInTheDocument()
   })
 
+  it('lägger till användare direkt från ett kundkort', async () => {
+    const { user: u } = setup()
+    const card = (await screen.findByRole('heading', { name: COMPANY.name })).closest('li')!
+    await u.click(within(card).getByRole('button', { name: a.addUserTo(COMPANY.name) }))
+    const dialog = screen.getByRole('dialog', { name: a.createTitle })
+    expect(within(dialog).getByLabelText(a.create.company)).toHaveValue(COMPANY.id)
+  })
+
+  it('kallar kolumnen för företag Företag, så att den inte blandas ihop med rollen Kund', async () => {
+    setup()
+    expect(await screen.findByRole('columnheader', { name: a.columns.company })).toHaveTextContent('Företag')
+  })
+
   it('söker bland användare och filtrerar på roll', async () => {
     const { user: u } = setup()
     await screen.findAllByText('kim@testbolaget.se')
