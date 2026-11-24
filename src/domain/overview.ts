@@ -38,7 +38,11 @@ export function pipelineSegments(counts: StageCounts): PipelineSegment[] {
   }))
 }
 
-export const daysSince = (iso: string, now: Date) => Math.floor((now.getTime() - new Date(iso).getTime()) / MS_PER_DAY)
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+
+/** Kalenderdagar sedan datumet i lokal tid, aldrig negativt. Avrundning tål sommartid. */
+export const daysSince = (iso: string, now: Date) =>
+  Math.max(0, Math.round((startOfDay(now) - startOfDay(new Date(iso))) / MS_PER_DAY))
 
 export type RoleFilter = Role | 'all'
 

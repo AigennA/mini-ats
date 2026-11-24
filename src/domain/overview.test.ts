@@ -28,9 +28,17 @@ describe('pipelineSegments', () => {
 })
 
 describe('daysSince', () => {
-  it('räknar hela dagar', () => {
-    expect(daysSince('2026-11-14T10:00:00Z', new Date('2026-11-26T09:00:00Z'))).toBe(11)
-    expect(daysSince('2026-11-26T08:00:00Z', new Date('2026-11-26T09:00:00Z'))).toBe(0)
+  const local = (y: number, m: number, d: number, h: number) => new Date(y, m - 1, d, h).toISOString()
+
+  it('räknar kalenderdagar, inte 24-timmarsperioder', () => {
+    expect(daysSince(local(2026, 11, 14, 10), new Date(2026, 10, 26, 9))).toBe(12)
+    expect(daysSince(local(2026, 11, 26, 8), new Date(2026, 10, 26, 9))).toBe(0)
+    // Publicerat sent i går, tittat på tidigt i dag: en dag, inte "i dag".
+    expect(daysSince(local(2026, 11, 25, 23), new Date(2026, 10, 26, 9))).toBe(1)
+  })
+
+  it('blir aldrig negativ (nytt jobb eller klockskillnad mot servern)', () => {
+    expect(daysSince(local(2026, 11, 26, 10), new Date(2026, 10, 26, 9))).toBe(0)
   })
 })
 

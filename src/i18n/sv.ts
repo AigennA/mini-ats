@@ -129,7 +129,8 @@ export const sv = {
     allRoles: 'Alla roller',
     noMatches: 'Inga träffar.',
     companyStats: (users: number, jobs: number, candidates: number) =>
-      `${users} ${users === 1 ? 'användare' : 'användare'} · ${jobs} jobb · ${candidates} ${candidates === 1 ? 'kandidat' : 'kandidater'}`,
+      `${users} användare · ${jobs} jobb · ${candidates} ${candidates === 1 ? 'kandidat' : 'kandidater'}`,
+    actAsArrow: 'Agera som kund →',
     customerSince: (date: string) => `Kund sedan ${date}`,
     role: 'Roll',
     company: 'Kund',
@@ -198,7 +199,7 @@ export const sv = {
     noCandidatesYet: 'Inga kandidater ännu',
     publishedAgo: (days: number) =>
       days === 0 ? 'Publicerat i dag' : `Publicerat för ${days} ${days === 1 ? 'dag' : 'dagar'} sedan`,
-    showBoard: 'Visa tavla',
+    showBoard: 'Visa tavla →',
     showBoardFor: (title: string) => `Visa tavlan för ${title}`,
     noDescription: 'Ingen beskrivning ännu. Lägg till en via Redigera, den används också när AI bedömer CV:n.',
     statusLabel: 'Status',

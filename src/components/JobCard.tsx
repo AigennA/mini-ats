@@ -50,7 +50,12 @@ export default function JobCard({ job, now, onOpen, onEdit, onToggleStatus }: Pr
 
       <div className="space-y-2">
         <div className="flex items-baseline justify-between text-sm">
-          <span className="font-semibold">{t.jobs.candidateCount(job.candidateCount)}</span>
+          <Link
+            to={`${ROUTES.candidates}?${QUERY.job}=${job.id}`}
+            className="relative z-10 font-semibold underline-offset-4 hover:underline"
+          >
+            {t.jobs.candidateCount(job.candidateCount)}
+          </Link>
         </div>
         {segments.length === 0 ? (
           <p className="text-xs text-fg-muted">{t.jobs.noCandidatesYet}</p>
@@ -83,7 +88,7 @@ export default function JobCard({ job, now, onOpen, onEdit, onToggleStatus }: Pr
           aria-label={t.jobs.showBoardFor(job.title)}
           className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
         >
-          {t.jobs.showBoard} →
+          {t.jobs.showBoard}
         </Link>
         <span className="ml-auto flex gap-2">
           <Button onClick={onEdit} aria-label={`${t.app.edit}: ${job.title}`}>

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { t } from '@/i18n/sv'
 import { QUERY } from '@/config'
@@ -68,7 +68,8 @@ export default function JobsPage() {
 
   const visible = filterJobs(jobs ?? [], filter)
   const summary = jobsSummary(jobs ?? [])
-  const now = useMemo(() => new Date(), [])
+  // Räknas vid varje rendering, så att åldern stämmer även efter att nya jobb lagts till.
+  const now = new Date()
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">

@@ -43,8 +43,9 @@ export default function AdminPage() {
   const visibleUsers = filterUsers(users.data ?? [], { query: userQuery, role: roleFilter })
   const userName = (user: ProfileWithCompany) => user.full_name ?? user.email ?? user.id
 
-  const onActAs = (company: CompanyWithStats) => {
-    actAs(company)
+  // Bara företagets grunddata sparas för "agera som", inte nyckeltal som snabbt blir inaktuella.
+  const onActAs = ({ id, name, created_at }: CompanyWithStats) => {
+    actAs({ id, name, created_at })
     navigate(ROUTES.board)
   }
 
@@ -124,7 +125,7 @@ export default function AdminPage() {
                   aria-label={a.actAsLabel(company.name)}
                   className="mt-auto self-start"
                 >
-                  {a.actAs} →
+                  {a.actAsArrow}
                 </Button>
               </li>
             ))}
@@ -173,7 +174,7 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {visibleUsers.length === 0 && !users.loading ? (
+        {users.loading || users.error ? null : (users.data ?? []).length === 0 ? null : visibleUsers.length === 0 ? (
           <p className="text-sm text-fg-muted">{a.noMatches}</p>
         ) : (
           <>
