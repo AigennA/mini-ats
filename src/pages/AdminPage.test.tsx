@@ -64,6 +64,13 @@ describe('AdminPage', () => {
     expect(screen.queryAllByText('ops@x.se')).toHaveLength(0)
   })
 
+  it('erbjuder inte nytt lösenord för andra admins, bara för kunder och en själv', async () => {
+    setup()
+    await screen.findAllByText('ops@x.se')
+    expect(screen.queryAllByRole('button', { name: a.setPasswordFor('ops@x.se') })).toHaveLength(0)
+    expect(screen.getAllByRole('button', { name: a.setPasswordFor('Kim Kund') }).length).toBeGreaterThan(0)
+  })
+
   it('låter admin sätta ett nytt lösenord för en användare', async () => {
     const { user: u, repos } = setup()
     await u.click((await screen.findAllByRole('button', { name: a.setPasswordFor('Kim Kund') }))[0])
