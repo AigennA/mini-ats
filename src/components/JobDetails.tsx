@@ -12,7 +12,7 @@ export default function JobDetails({ job, onEdit }: { job: JobWithCount; onEdit:
     <div className="space-y-6">
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
         <dt className="text-fg-muted">{t.jobs.fields.location}</dt>
-        <dd>{job.location ?? '–'}</dd>
+        <dd>{job.location ?? t.app.none}</dd>
         <dt className="text-fg-muted">{t.jobs.statusLabel}</dt>
         <dd>{t.jobs.status[job.status]}</dd>
         <dt className="text-fg-muted">{t.jobs.createdLabel}</dt>

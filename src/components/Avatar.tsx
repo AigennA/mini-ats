@@ -13,7 +13,7 @@ export default function Avatar({ name, size = 'sm' }: { name: string; size?: key
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-on-avatar ${SIZES[size]} ${COLORS[avatarColorIndex(name)]}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-on-avatar ${SIZES[size]} ${COLORS[avatarColorIndex(name, COLORS.length)]}`}
     >
       {initials(name)}
     </span>

@@ -105,7 +105,8 @@ export default function KanbanBoard({ columns, onMove, onOpen }: Props) {
       onDragCancel={() => setActiveId(null)}
       accessibility={{ announcements, screenReaderInstructions: { draggable: b.dnd.instructions } }}
     >
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-6 lg:overflow-visible lg:px-0">
+      {/* På stora skärmar fyller tavlan sidans återstående höjd och varje kolumn scrollar inuti. */}
+      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:min-h-0 lg:flex-1 lg:snap-none lg:grid-cols-6 lg:overflow-visible lg:px-0">
         {columns.map((column) => (
           <Column key={column.stage} column={column} onMove={onMove} onOpen={onOpen} />
         ))}
@@ -123,7 +124,7 @@ function Column({ column, onMove, onOpen }: { column: BoardColumn } & Pick<Props
     <section
       ref={setNodeRef}
       aria-label={b.columnLabel(label, column.cards.length)}
-      className={`flex w-64 shrink-0 snap-start flex-col rounded-xl border-t-4 bg-subtle p-2 transition-shadow lg:w-auto ${
+      className={`flex w-64 shrink-0 snap-start flex-col rounded-xl border-t-4 bg-subtle p-2 transition-shadow lg:min-h-0 lg:w-auto ${
         STAGE_STYLES[column.stage].topBorder
       } ${isOver ? 'ring-2 ring-focus' : ''}`}
     >
@@ -136,8 +137,9 @@ function Column({ column, onMove, onOpen }: { column: BoardColumn } & Pick<Props
         </span>
       </h2>
       <SortableContext id={column.stage} items={column.cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
-        {/* Kolumnen scrollar inuti när den fylls, så att rubrikerna alltid syns. */}
-        <ul className="flex min-h-16 flex-1 flex-col gap-2 overflow-y-auto p-0.5 lg:max-h-(--board-column-max-height)">
+        {/* Kolumnen scrollar inuti när den fylls, så att rubrikerna alltid syns. Utrymme runt
+            korten så att skugga och lyft vid hover inte klipps av. */}
+        <ul className="flex min-h-16 flex-1 flex-col gap-2 p-1.5 lg:min-h-0 lg:overflow-y-auto">
           {column.cards.length === 0 ? (
             <li className="px-1 py-3 text-center text-xs text-fg-muted">{b.emptyColumn}</li>
           ) : (
@@ -246,7 +248,9 @@ function CardView({
 }) {
   return (
     <div
-      className={`group flex items-center gap-1 rounded-xl border border-line bg-surface p-1.5 text-sm transition duration-150 ${
+      className={`group flex items-center gap-1 rounded-xl border border-l-4 border-line bg-surface p-1.5 text-sm transition duration-150 ${
+        STAGE_STYLES[card.stage].leftBorder
+      } ${
         overlay
           ? 'rotate-1 shadow-xl ring-2 ring-focus'
           : 'shadow-sm hover:shadow-md motion-safe:hover:-translate-y-0.5'

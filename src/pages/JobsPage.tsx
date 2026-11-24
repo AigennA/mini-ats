@@ -117,7 +117,6 @@ export default function JobsPage() {
                   <button
                     type="button"
                     onClick={() => setViewing(job)}
-                    aria-label={t.jobs.showDetails(job.title)}
                     className="text-left underline-offset-2 hover:underline"
                   >
                     {job.title}

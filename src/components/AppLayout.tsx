@@ -66,7 +66,9 @@ export default function AppLayout() {
   )
 
   return (
-    <div className="flex min-h-full flex-col">
+    // Sidhuvudet ligger fast och bara innehållet scrollar, så att sidor (som tavlan) kan fylla
+    // exakt den höjd som blir över, oavsett om "agera som kund"-bannern visas.
+    <div className="flex h-dvh flex-col">
       <a
         href="#main"
         className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -148,15 +150,17 @@ export default function AppLayout() {
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="flex-1 p-4 outline-none sm:p-6">
-        <Outlet />
-      </main>
+      <main id="main" tabIndex={-1} className="flex min-h-0 flex-1 flex-col overflow-y-auto outline-none">
+        <div className="flex flex-1 flex-col p-4 sm:p-6">
+          <Outlet />
+        </div>
 
-      <footer className="border-t border-line px-4 py-3 text-sm sm:px-6">
-        <Link to={ROUTES.privacy} className="text-fg-muted underline underline-offset-2 hover:text-fg">
-          {t.privacy.link}
-        </Link>
-      </footer>
+        <footer className="border-t border-line px-4 py-3 text-sm sm:px-6">
+          <Link to={ROUTES.privacy} className="text-fg-muted underline underline-offset-2 hover:text-fg">
+            {t.privacy.link}
+          </Link>
+        </footer>
+      </main>
     </div>
   )
 }

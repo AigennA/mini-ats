@@ -44,11 +44,12 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['line', 'subtle', 1.1],
   // Avatarer: vita initialer på färgad cirkel.
   ...[1, 2, 3, 4, 5, 6].map((n): [string, string, number] => ['on-avatar', `avatar-${n}`, TEXT]),
-  // Stegfärger (prick och kant). Steget står alltid också i text, men färgen ska synas.
-  ...['new', 'contacted', 'interview', 'offer', 'hired', 'rejected'].map((s): [string, string, number] => [
-    `stage-${s}`,
-    'surface',
-    UI,
+  // Stegfärger: pricken och kortets vänsterkant ligger på kolumnen (subtle), kolumnens kant
+  // mot bakgrunden (canvas), och kortets kant gränsar också till kortet (surface).
+  ...['new', 'contacted', 'interview', 'offer', 'hired', 'rejected'].flatMap((s): [string, string, number][] => [
+    [`stage-${s}`, 'subtle', UI],
+    [`stage-${s}`, 'canvas', UI],
+    [`stage-${s}`, 'surface', UI],
   ]),
 ]
 

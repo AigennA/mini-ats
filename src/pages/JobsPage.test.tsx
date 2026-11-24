@@ -67,7 +67,9 @@ describe('JobsPage', () => {
     const fake = createFakeRepositories({ jobs: [makeJob({ id: 'j1', title: 'Data Scientist', description })] })
     const { user } = renderWithProviders(<JobsPage />, { repos: fake.repos })
 
-    await user.click(await screen.findByRole('button', { name: t.jobs.showDetails('Data Scientist') }))
+    // Rubriken heter bara jobbets titel (inget "Visa" framför) när man bläddrar bland rubriker.
+    expect(await screen.findByRole('heading', { level: 2, name: 'Data Scientist' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Data Scientist' }))
     const dialog = screen.getByRole('dialog', { name: 'Data Scientist' })
     const text = within(dialog).getByText(/Om rollen/)
     expect(text.textContent).toBe(description)
@@ -80,7 +82,7 @@ describe('JobsPage', () => {
   it('säger tydligt när ett jobb saknar beskrivning', async () => {
     const fake = createFakeRepositories({ jobs: [makeJob({ id: 'j1', title: 'Säljare', description: null })] })
     const { user } = renderWithProviders(<JobsPage />, { repos: fake.repos })
-    await user.click(await screen.findByRole('button', { name: t.jobs.showDetails('Säljare') }))
+    await user.click(await screen.findByRole('button', { name: 'Säljare' }))
     expect(within(screen.getByRole('dialog')).getByText(t.jobs.noDescription)).toBeInTheDocument()
   })
 
