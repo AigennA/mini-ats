@@ -45,6 +45,7 @@ Bygg ett mini-ATS (applicant tracking system) som kan vara live hos en första k
 - [x] Inloggningssida och skyddade sidor
 - [x] Edge Function `create-user` och adminsida för kunder och användare
 - [x] "Agera som kund" med banner
+- [x] Live på Vercel: https://mini-ats-kappa.vercel.app (v0.1)
 - [x] Beslutslogg och problemlogg
 
 ## Plan
