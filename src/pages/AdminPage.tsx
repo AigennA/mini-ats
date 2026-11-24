@@ -104,10 +104,10 @@ export default function AdminPage() {
                 <tbody className="divide-y divide-line">
                   {(users.data ?? []).map((user) => (
                     <tr key={user.id}>
-                      <td className="px-4 py-2">{user.full_name ?? '–'}</td>
-                      <td className="px-4 py-2">{user.email}</td>
-                      <td className="px-4 py-2">{t.roles[user.role]}</td>
-                      <td className="px-4 py-2">{user.company?.name ?? '–'}</td>
+                      <td className="px-4 py-2 whitespace-nowrap">{user.full_name ?? '–'}</td>
+                      <td className="px-4 py-2 break-all">{user.email}</td>
+                      <td className="px-4 py-2 whitespace-nowrap">{t.roles[user.role]}</td>
+                      <td className="px-4 py-2 whitespace-nowrap">{user.company?.name ?? '–'}</td>
                       <td className="px-4 py-2 text-right">{passwordButton(user)}</td>
                     </tr>
                   ))}
