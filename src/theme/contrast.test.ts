@@ -42,6 +42,8 @@ const pairs: [fg: string, bg: string, min: number][] = [
   // Den gula "agera som kund"-bannern har egen fokusfärg (on-warning).
   ['on-warning', 'warning', UI],
   ['line', 'subtle', 1.1],
+  ['on-brand', 'brand', TEXT],
+  ['on-brand-muted', 'brand', TEXT],
   // Avatarer: vita initialer på färgad cirkel.
   ...[1, 2, 3, 4, 5, 6].map((n): [string, string, number] => ['on-avatar', `avatar-${n}`, TEXT]),
   // Stegfärger: pricken och kortets vänsterkant ligger på kolumnen (subtle), kolumnens kant

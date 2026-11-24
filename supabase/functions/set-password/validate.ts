@@ -14,3 +14,16 @@ export function validateSetPassword(body: unknown): ValidationResult {
 
   return { ok: true, value: { user_id, password: input.password } }
 }
+
+export type PasswordTarget = { id: string; role: 'admin' | 'customer' }
+export type PermissionResult = { ok: true } | { ok: false; status: 403 | 404 }
+
+/**
+ * En admin får byta lösenord för kunder och för sig själv, men inte för andra admins:
+ * annars kan en admin låsa ute en annan (nytt lösenord loggar också ut överallt).
+ */
+export function canSetPasswordFor(callerId: string, target: PasswordTarget | null): PermissionResult {
+  if (!target) return { ok: false, status: 404 }
+  if (target.role === 'admin' && target.id !== callerId) return { ok: false, status: 403 }
+  return { ok: true }
+}

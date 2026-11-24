@@ -8,6 +8,13 @@
 */
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Logotyp och stora rubriker på inloggningen. */
+  --font-brand: 'Sora Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Varumärkesyta (t.ex. inloggningens vänstra del): samma i båda lägena, alltid ljus text. */
+  --color-brand: #3730a3;
+  --color-on-brand: #ffffff;
+  --color-on-brand-muted: #c7d2fe;
 
   /* Ett steg större än Tailwinds standard (12 → 13 px, 14 → 15 px) för bättre läsbarhet. */
   --text-xs: 0.8125rem;
@@ -72,6 +79,8 @@
   --color-primary-hover: #a5b4fc;
   --color-on-primary: #0f172a;
   --color-focus: #a5b4fc;
+
+  --color-brand: #1e1b4b;
 
   --color-stage-new: #60a5fa;
   --color-stage-contacted: #22d3ee;

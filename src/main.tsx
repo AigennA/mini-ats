@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 // Typsnittet ligger i appens eget paket: inga anrop till Google Fonts (GDPR).
 import '@fontsource-variable/inter'
+import '@fontsource-variable/sora'
 import './index.css'
 import App from './App.tsx'
 

@@ -4,7 +4,7 @@
 
 import { corsHeaders, json, readJson } from '../_shared/http.ts'
 import { requireAdmin, serviceClient } from '../_shared/admin.ts'
-import { validateSetPassword } from './validate.ts'
+import { canSetPasswordFor, validateSetPassword } from './validate.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
@@ -20,6 +20,22 @@ Deno.serve(async (req) => {
   const validation = validateSetPassword(body)
   if (!validation.ok) return json(400, { error: validation.error })
   const { user_id, password } = validation.value
+
+  const { data: target, error: targetError } = await admin
+    .from('profiles')
+    .select('id, role')
+    .eq('id', user_id)
+    .maybeSingle()
+  if (targetError) {
+    console.error('Kunde inte läsa användaren', targetError)
+    return json(500, { error: 'Kunde inte kontrollera användaren' })
+  }
+  const permission = canSetPasswordFor(caller.userId, target)
+  if (!permission.ok) {
+    return json(permission.status, {
+      error: permission.status === 404 ? 'Användaren finns inte' : 'En annan admins lösenord kan inte bytas här',
+    })
+  }
 
   const { error } = await admin.auth.admin.updateUserById(user_id, { password })
   if (error) {
