@@ -68,7 +68,11 @@ export default function JobsPage() {
         </Button>
       </div>
 
-      <div role="group" aria-label={t.jobs.filterLabel} className="flex gap-1 rounded-lg bg-subtle p-1 text-sm sm:w-fit">
+      <div
+        role="group"
+        aria-label={t.jobs.filterLabel}
+        className="flex gap-1 rounded-lg bg-subtle p-1 text-sm sm:w-fit"
+      >
         {JOB_FILTERS.map((value) => (
           <button
             key={value}
@@ -90,7 +94,9 @@ export default function JobsPage() {
       {loading ? (
         <p className="text-sm text-fg-muted">{t.app.loading}</p>
       ) : visible.length === 0 ? (
-        loadError ? null : <EmptyState>{jobs?.length ? t.jobs.emptyFiltered : t.jobs.empty}</EmptyState>
+        loadError ? null : (
+          <EmptyState>{jobs?.length ? t.jobs.emptyFiltered : t.jobs.empty}</EmptyState>
+        )
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((job) => (
@@ -118,7 +124,9 @@ export default function JobsPage() {
                 <Button onClick={() => setEditing(job)} aria-label={`${t.app.edit}: ${job.title}`}>
                   {t.app.edit}
                 </Button>
-                <Button onClick={() => toggleStatus(job)}>{job.status === 'open' ? t.jobs.close : t.jobs.reopen}</Button>
+                <Button onClick={() => toggleStatus(job)}>
+                  {job.status === 'open' ? t.jobs.close : t.jobs.reopen}
+                </Button>
               </div>
             </li>
           ))}

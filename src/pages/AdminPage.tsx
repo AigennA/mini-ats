@@ -62,7 +62,11 @@ export default function AdminPage() {
                 {(companies.data ?? []).map((company) => (
                   <li key={company.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                     <span className="min-w-0 truncate">{company.name}</span>
-                    <Button onClick={() => onActAs(company)} aria-label={a.actAsLabel(company.name)} className="shrink-0">
+                    <Button
+                      onClick={() => onActAs(company)}
+                      aria-label={a.actAsLabel(company.name)}
+                      className="shrink-0"
+                    >
                       {a.actAs}
                     </Button>
                   </li>
@@ -92,10 +96,18 @@ export default function AdminPage() {
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-line text-fg-muted">
                   <tr>
-                    <th scope="col" className="px-4 py-2 font-medium">{a.columns.name}</th>
-                    <th scope="col" className="px-4 py-2 font-medium">{a.columns.email}</th>
-                    <th scope="col" className="px-4 py-2 font-medium">{a.columns.role}</th>
-                    <th scope="col" className="px-4 py-2 font-medium">{a.columns.company}</th>
+                    <th scope="col" className="px-4 py-2 font-medium">
+                      {a.columns.name}
+                    </th>
+                    <th scope="col" className="px-4 py-2 font-medium">
+                      {a.columns.email}
+                    </th>
+                    <th scope="col" className="px-4 py-2 font-medium">
+                      {a.columns.role}
+                    </th>
+                    <th scope="col" className="px-4 py-2 font-medium">
+                      {a.columns.company}
+                    </th>
                     <th scope="col" className="px-4 py-2 font-medium">
                       <span className="sr-only">{a.columns.actions}</span>
                     </th>

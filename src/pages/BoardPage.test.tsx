@@ -92,7 +92,9 @@ describe('BoardPage', () => {
   it('har ingen knapp för föregående steg i första kolumnen', async () => {
     setup()
     await screen.findByText('Anna Andersson')
-    expect(screen.queryByRole('button', { name: new RegExp(b.movePreviousPrefix('Anna Andersson')) })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: new RegExp(b.movePreviousPrefix('Anna Andersson')) }),
+    ).not.toBeInTheDocument()
   })
 
   it('uppdateras när någon annan ändrar tavlan (realtid)', async () => {

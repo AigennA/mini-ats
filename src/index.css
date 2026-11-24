@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /*
   Designtokens. Komponenter använder bara de semantiska namnen nedan (bg-primary, text-fg-muted …),
@@ -7,7 +7,7 @@
   src/theme/contrast.test.ts (WCAG 2.2 AA: text 4.5:1, kontroller och fokus 3:1).
 */
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
   --color-canvas: #f8fafc;
   --color-surface: #ffffff;

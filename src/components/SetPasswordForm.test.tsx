@@ -57,7 +57,10 @@ describe('SetPasswordForm', () => {
   it('visar serverns felmeddelande', async () => {
     const user = userEvent.setup()
     render(
-      <SetPasswordForm email="kund@x.se" onSubmit={vi.fn(async () => Promise.reject(new RepositoryError('Bara admin får byta lösenord')))} />,
+      <SetPasswordForm
+        email="kund@x.se"
+        onSubmit={vi.fn(async () => Promise.reject(new RepositoryError('Bara admin får byta lösenord')))}
+      />,
     )
     await user.type(screen.getByLabelText(a.newPassword), 'ettnyttlosen')
     await user.click(screen.getByRole('button', { name: a.setPassword }))

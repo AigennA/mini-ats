@@ -10,7 +10,7 @@
       Nyckeln måste vara samma som THEME_STORAGE_KEY i src/config.ts.
     -->
     <script>
-      (function () {
+      ;(function () {
         try {
           var p = localStorage.getItem('mini-ats:theme')
           var dark = p === 'dark' || (p !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)

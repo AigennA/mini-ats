@@ -24,7 +24,11 @@ function setup() {
       },
     ],
   })
-  return renderWithProviders(<AdminPage />, { repos: fake.repos, profile: ADMIN, company: { company: null, status: 'none' } })
+  return renderWithProviders(<AdminPage />, {
+    repos: fake.repos,
+    profile: ADMIN,
+    company: { company: null, status: 'none' },
+  })
 }
 
 describe('AdminPage', () => {

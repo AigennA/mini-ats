@@ -89,17 +89,42 @@ export default function CreateUserForm({
 
       {role === 'customer' && isNewCompany && (
         <Field label={a.companyName}>
-          {(p) => <input {...p} required value={fields.newCompanyName} onChange={set('newCompanyName')} className={controlClass} />}
+          {(p) => (
+            <input
+              {...p}
+              required
+              value={fields.newCompanyName}
+              onChange={set('newCompanyName')}
+              className={controlClass}
+            />
+          )}
         </Field>
       )}
 
       <Field label={a.name}>
-        {(p) => <input {...p} required autoComplete="off" value={fields.fullName} onChange={set('fullName')} className={controlClass} />}
+        {(p) => (
+          <input
+            {...p}
+            required
+            autoComplete="off"
+            value={fields.fullName}
+            onChange={set('fullName')}
+            className={controlClass}
+          />
+        )}
       </Field>
 
       <Field label={a.email}>
         {(p) => (
-          <input {...p} type="email" required autoComplete="off" value={fields.email} onChange={set('email')} className={controlClass} />
+          <input
+            {...p}
+            type="email"
+            required
+            autoComplete="off"
+            value={fields.email}
+            onChange={set('email')}
+            className={controlClass}
+          />
         )}
       </Field>
 

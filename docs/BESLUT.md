@@ -24,7 +24,7 @@ Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
 
 ## 2026-11-24 – `applications`-tabell mellan kandidat och jobb
 
-**Beslut:** Ett kanban-kort är en *ansökan* (kandidat + jobb + steg), inte en kandidat.
+**Beslut:** Ett kanban-kort är en _ansökan_ (kandidat + jobb + steg), inte en kandidat.
 
 **Varför:** I verkligheten söker samma person ofta flera tjänster hos samma kund. Med `job_id` direkt på kandidaten skulle man behöva skapa dubbletter av personen.
 
@@ -36,7 +36,7 @@ Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
 
 **Beslut:** `jobs`, `candidates` och `applications` har alla en egen `company_id`, och `applications` har sammansatta foreign keys `(candidate_id, company_id)` och `(job_id, company_id)`.
 
-**Varför:** RLS-policyn blir en enda enkel jämförelse per tabell (`company_id = my_company_id()`), utan joins. De sammansatta nycklarna gör det *omöjligt i databasen* att koppla en kandidat från kund A till ett jobb hos kund B, även om frontenden skulle ha en bugg.
+**Varför:** RLS-policyn blir en enda enkel jämförelse per tabell (`company_id = my_company_id()`), utan joins. De sammansatta nycklarna gör det _omöjligt i databasen_ att koppla en kandidat från kund A till ett jobb hos kund B, även om frontenden skulle ha en bugg.
 
 ---
 

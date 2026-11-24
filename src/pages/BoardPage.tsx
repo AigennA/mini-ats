@@ -112,7 +112,13 @@ export default function BoardPage() {
       <div className="grid gap-3 sm:grid-cols-[1fr_16rem] lg:max-w-3xl">
         <Field label={t.candidates.search}>
           {(p) => (
-            <input {...p} type="search" value={query} onChange={(e) => setQuery(e.target.value)} className={controlClass} />
+            <input
+              {...p}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className={controlClass}
+            />
           )}
         </Field>
         <Field label={t.candidates.jobFilter}>
