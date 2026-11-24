@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import CandidatesPage from './CandidatesPage'
+import { renderWithProviders } from '@/test/render'
+import { axeViolations } from '@/test/axe'
+import { COMPANY, createFakeRepositories, makeApplication, makeCandidate, makeJob } from '@/test/fakeRepositories'
+import { t } from '@/i18n/sv'
+
+function setup(route = '/candidates') {
+  const fake = createFakeRepositories({
+    jobs: [makeJob({ id: 'j1', title: 'Frontend' }), makeJob({ id: 'j2', title: 'Backend' })],
+    candidates: [
+      makeCandidate({ id: 'c1', full_name: 'Anna Andersson', linkedin_url: 'https://linkedin.com/in/anna' }),
+      makeCandidate({ id: 'c2', full_name: 'Björn Berg' }),
+    ],
+    applications: [
+      makeApplication({ id: 'a1', candidate_id: 'c1', job_id: 'j1' }),
+      makeApplication({ id: 'a2', candidate_id: 'c2', job_id: 'j2' }),
+    ],
+    activities: [
+      {
+        id: 'act1',
+        candidate_id: 'c1',
+        job_id: 'j1',
+        type: 'stage_changed',
+        from_stage: 'new',
+        to_stage: 'interview',
+        actor_name: 'Kim Kund',
+        created_at: '2026-11-25T10:00:00Z',
+      },
+    ],
+  })
+  return { ...renderWithProviders(<CandidatesPage />, { repos: fake.repos, route }), data: fake.data }
+}
+
+const openCandidate = async (user: ReturnType<typeof setup>['user'], name: string) => {
+  await user.click(await screen.findByRole('button', { name: t.candidates.open(name) }))
+  return screen.findByRole('dialog', { name })
+}
+
+describe('CandidatesPage', () => {
+  it('listar kandidater utan tillgänglighetsfel', async () => {
+    const { container } = setup()
+    expect(await screen.findByRole('button', { name: t.candidates.open('Anna Andersson') })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: t.candidates.open('Björn Berg') })).toBeInTheDocument()
+    expect(await axeViolations(container)).toEqual([])
+  })
+
+  it('filtrerar på namn och meddelar antalet träffar', async () => {
+    const { user } = setup()
+    await screen.findByRole('button', { name: t.candidates.open('Anna Andersson') })
+    await user.type(screen.getByLabelText(t.candidates.search), 'björn')
+    expect(screen.queryByRole('button', { name: t.candidates.open('Anna Andersson') })).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(t.candidates.count(1, 2))
+  })
+
+  it('läser jobbfiltret från adressen', async () => {
+    setup('/candidates?job=j2')
+    expect(await screen.findByRole('button', { name: t.candidates.open('Björn Berg') })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: t.candidates.open('Anna Andersson') })).not.toBeInTheDocument()
+    expect(screen.getByLabelText(t.candidates.jobFilter)).toHaveValue('j2')
+  })
+
+  it('ignorerar ett jobbfilter i adressen som inte finns bland jobben', async () => {
+    setup('/candidates?job=finns-inte')
+    expect(await screen.findByRole('button', { name: t.candidates.open('Anna Andersson') })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: t.candidates.open('Björn Berg') })).toBeInTheDocument()
+  })
+
+  it('skapar inte en dubblett om kopplingen till jobbet misslyckas', async () => {
+    const { user, repos } = setup()
+    repos.applications.create = async () => Promise.reject(new Error('jobbet stängdes'))
+    await screen.findByRole('button', { name: t.candidates.open('Anna Andersson') })
+
+    await user.click(screen.getByRole('button', { name: t.candidates.new }))
+    const dialog = screen.getByRole('dialog', { name: t.candidates.newTitle })
+    await user.type(within(dialog).getByLabelText(t.candidates.fields.fullName), 'Cecilia Ek')
+    await user.selectOptions(within(dialog).getByLabelText(t.candidates.fields.job), 'j1')
+    await user.click(within(dialog).getByRole('button', { name: t.app.save }))
+
+    // Kandidaten finns redan: formuläret stängs och kandidaten öppnas, med ett tydligt fel.
+    expect(await screen.findByRole('dialog', { name: 'Cecilia Ek' })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(t.candidates.addToJobFailed)
+    expect(repos.candidates.create).toHaveBeenCalledTimes(1)
+  })
+
+  it('skapar en kandidat, kopplar den till jobb och öppnar panelen', async () => {
+    const { user, repos } = setup()
+    await screen.findByRole('button', { name: t.candidates.open('Anna Andersson') })
+
+    await user.click(screen.getByRole('button', { name: t.candidates.new }))
+    const dialog = screen.getByRole('dialog', { name: t.candidates.newTitle })
+    await user.type(within(dialog).getByLabelText(t.candidates.fields.fullName), 'Cecilia Ek')
+    await user.selectOptions(within(dialog).getByLabelText(t.candidates.fields.job), 'j1')
+    await user.click(within(dialog).getByRole('button', { name: t.app.save }))
+
+    expect(repos.candidates.create).toHaveBeenCalledWith(COMPANY.id, expect.objectContaining({ full_name: 'Cecilia Ek' }))
+    expect(repos.applications.create).toHaveBeenCalledWith(
+      expect.objectContaining({ companyId: COMPANY.id, jobId: 'j1' }),
+    )
+    expect(await screen.findByRole('dialog', { name: 'Cecilia Ek' })).toBeInTheDocument()
+  })
+
+  describe('kandidatpanelen', () => {
+    it('visar profil, jobb och historik', async () => {
+      const { user } = setup()
+      const panel = await openCandidate(user, 'Anna Andersson')
+      expect(within(panel).getByRole('link', { name: t.panel.linkedinOpen })).toHaveAttribute(
+        'href',
+        'https://linkedin.com/in/anna',
+      )
+      expect(within(panel).getByRole('link', { name: t.panel.linkedinOpen })).toHaveAttribute('rel', 'noopener noreferrer')
+      expect(await within(panel).findByText('Frontend: Ny → Intervju')).toBeInTheDocument()
+    })
+
+    it('byter steg för ett jobb och bekräftar för skärmläsare', async () => {
+      const { user, repos } = setup()
+      const panel = await openCandidate(user, 'Anna Andersson')
+      const select = await within(panel).findByLabelText(t.panel.stage('Frontend'))
+      await user.selectOptions(select, 'interview')
+      expect(repos.applications.setStage).toHaveBeenCalledWith('a1', 'interview')
+      expect(await within(panel).findByRole('status')).toHaveTextContent(t.panel.stageSaved(t.stages.interview))
+    })
+
+    it('lägger till kandidaten i ett jobb den inte redan har', async () => {
+      const { user, repos } = setup()
+      const panel = await openCandidate(user, 'Anna Andersson')
+      const picker = await within(panel).findByLabelText(t.panel.chooseJob)
+      expect(within(picker).queryByRole('option', { name: 'Frontend' })).not.toBeInTheDocument()
+      await user.selectOptions(picker, 'j2')
+      await user.click(within(panel).getByRole('button', { name: t.panel.add }))
+      expect(repos.applications.create).toHaveBeenCalledWith({ companyId: COMPANY.id, candidateId: 'c1', jobId: 'j2' })
+    })
+
+    it('kräver bekräftelse innan kandidaten tas bort', async () => {
+      const { user, repos } = setup()
+      const panel = await openCandidate(user, 'Anna Andersson')
+      await user.click(await within(panel).findByRole('button', { name: t.panel.deleteCandidate }))
+      expect(repos.candidates.remove).not.toHaveBeenCalled()
+
+      await user.click(within(panel).getByRole('button', { name: t.app.confirmDelete }))
+      expect(repos.candidates.remove).toHaveBeenCalledWith('c1')
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(screen.queryByRole('button', { name: t.candidates.open('Anna Andersson') })).not.toBeInTheDocument()
+    })
+  })
+})
