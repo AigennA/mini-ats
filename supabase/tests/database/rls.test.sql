@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(26);
+select plan(27);
 
 -- Testdata (skapas som postgres) ---------------------------------------------------------------
 
@@ -37,6 +37,18 @@ select is(
 select is(
   (select count(*)::int from public.profiles where id = '11111111-1111-1111-1111-11111111111c'),
   0, 'användare utan roll får ingen profil');
+
+-- Supabase Auth (auth.admin.createUser) skapar användaren först och skriver app_metadata
+-- i ett andra steg. Profilen måste skapas även då.
+insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
+  ('11111111-1111-1111-1111-1111111111a3', 'tva-steg@test.se', '{"provider":"email"}', '{"full_name":"Två Steg"}');
+update auth.users
+  set raw_app_meta_data = raw_app_meta_data || '{"role":"customer","company_id":"00000000-0000-0000-0000-00000000000a"}'
+  where id = '11111111-1111-1111-1111-1111111111a3';
+select results_eq(
+  $$select role, company_id::text, full_name from public.profiles where id = '11111111-1111-1111-1111-1111111111a3'$$,
+  $$values ('customer'::text, '00000000-0000-0000-0000-00000000000a'::text, 'Två Steg'::text)$$,
+  'profilen skapas när rollen sätts i ett andra steg, som Supabase Auth gör');
 
 -- Kund A: läsning ---------------------------------------------------------------------------
 

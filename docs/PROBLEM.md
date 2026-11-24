@@ -37,3 +37,15 @@ Verkliga problem som uppstod under bygget: vad som inte fungerade, varför, och 
 **Lärdom:** Testa behörigheter mot en riktig databas, inte bara genom att läsa policies. Och låt aldrig säkerhet bero på en inställning som inte finns i koden.
 
 ---
+
+## 2026-11-25 – Kundkonton fick ingen profil och kunde inte logga in
+
+**Vad hände:** En kund som skapats via adminsidan kunde inte använda appen och syntes inte i användarlistan, trots att företaget hade skapats.
+
+**Varför:** Triggern `handle_new_user` skapade profilen vid `INSERT` på `auth.users` om `app_metadata` innehöll en roll. Men `auth.admin.createUser` skapar användaren först och skriver `app_metadata` i ett andra steg (`UPDATE`). Vid `INSERT` fanns alltså ingen roll, och ingen profil skapades. Admin-kontot märkte inget, eftersom dess profil hade lagts in manuellt med SQL. Databastesterna missade felet eftersom de skapade användaren med rollen direkt, i ett steg.
+
+**Lösning:** Triggern körs nu även när `app_metadata` uppdateras. Den skapar profilen bara om den saknas, så en senare uppdatering kan inte ändra behörighet. Migrationen skapade också profiler för användare som redan drabbats. Ett nytt test efterliknar hur Supabase Auth faktiskt gör (två steg). Det testet var rött innan rättningen.
+
+**Lärdom:** Tester ska efterlikna hur tjänsten verkligen beter sig, inte hur man tror att den beter sig. Och "kan inte logga in" ska undersökas i datan direkt, inte gissas.
+
+---
