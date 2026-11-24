@@ -1,5 +1,6 @@
 import { vi } from 'vitest'
 import type { CandidateListItem, JobWithCount, Repositories } from '@/data/repositories'
+import type { BoardCard } from '@/domain/board'
 import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany } from '@/lib/types'
 
 // Minnesbaserade repositories för komponenttester. Varje metod är en vi.fn så att
@@ -71,6 +72,10 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
     ...seed,
   }
 
+  // Simulerar realtidshändelser från databasen.
+  const listeners = new Set<() => void>()
+  const emitChange = () => listeners.forEach((listener) => listener())
+
   const repos: Repositories = {
     jobs: {
       list: vi.fn(async (companyId: string): Promise<JobWithCount[]> =>
@@ -116,6 +121,33 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
       }),
     },
     applications: {
+      listForBoard: vi.fn(async (companyId: string): Promise<BoardCard[]> =>
+        data.applications
+          .filter((a) => a.company_id === companyId)
+          .map((a) => ({
+            id: a.id,
+            candidate_id: a.candidate_id,
+            job_id: a.job_id,
+            stage: a.stage,
+            position: a.position,
+            candidate_name: data.candidates.find((c) => c.id === a.candidate_id)?.full_name ?? '',
+            job_title: data.jobs.find((j) => j.id === a.job_id)?.title ?? '',
+          })),
+      ),
+      // Samma beteende som move_application i databasen: lägg kortet på plats och numrera om.
+      move: vi.fn(async (id, stage, index) => {
+        const moving = data.applications.find((a) => a.id === id)!
+        const column = data.applications
+          .filter((a) => a.company_id === moving.company_id && a.stage === stage && a.id !== id)
+          .sort((a, b) => a.position - b.position)
+        column.splice(Math.max(0, Math.min(index, column.length)), 0, moving)
+        moving.stage = stage
+        column.forEach((a, i) => (a.position = i + 1))
+      }),
+      subscribe: vi.fn((_companyId: string, onChange: () => void) => {
+        listeners.add(onChange)
+        return () => listeners.delete(onChange)
+      }),
       listForCandidate: vi.fn(async (candidateId) => data.applications.filter((a) => a.candidate_id === candidateId)),
       create: vi.fn(async ({ companyId, candidateId, jobId }) => {
         data.applications.push(makeApplication({ company_id: companyId, candidate_id: candidateId, job_id: jobId }))
@@ -141,5 +173,5 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
     },
   }
 
-  return { repos, data }
+  return { repos, data, emitChange }
 }

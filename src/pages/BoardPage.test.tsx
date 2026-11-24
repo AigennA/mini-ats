@@ -1,0 +1,113 @@
+import { describe, expect, it } from 'vitest'
+import { act, screen, waitFor, within } from '@testing-library/react'
+import BoardPage from './BoardPage'
+import { renderWithProviders } from '@/test/render'
+import { axeViolations } from '@/test/axe'
+import { COMPANY, createFakeRepositories, makeApplication, makeCandidate, makeJob } from '@/test/fakeRepositories'
+import { t } from '@/i18n/sv'
+
+const b = t.board
+
+function setup(route = '/board') {
+  const fake = createFakeRepositories({
+    jobs: [makeJob({ id: 'j1', title: 'Frontend' }), makeJob({ id: 'j2', title: 'Backend' })],
+    candidates: [
+      makeCandidate({ id: 'c1', full_name: 'Anna Andersson' }),
+      makeCandidate({ id: 'c2', full_name: 'Björn Berg' }),
+    ],
+    applications: [
+      makeApplication({ id: 'a1', candidate_id: 'c1', job_id: 'j1', stage: 'new', position: 0 }),
+      makeApplication({ id: 'a2', candidate_id: 'c2', job_id: 'j2', stage: 'interview', position: 0 }),
+    ],
+  })
+  return { ...renderWithProviders(<BoardPage />, { repos: fake.repos, route }), fake }
+}
+
+const column = (stage: string) => screen.getByRole('region', { name: new RegExp(`^${stage}`) })
+
+describe('BoardPage', () => {
+  it('visar en kolumn per steg med antal och inga tillgänglighetsfel', async () => {
+    const { container } = setup()
+    expect(await screen.findByRole('button', { name: b.openCard('Anna Andersson', 'Frontend') })).toBeInTheDocument()
+    expect(within(column(t.stages.new)).getByText('Anna Andersson')).toBeInTheDocument()
+    expect(column(t.stages.new)).toHaveAccessibleName(b.columnLabel(t.stages.new, 1))
+    expect(within(column(t.stages.interview)).getByText('Björn Berg')).toBeInTheDocument()
+    expect(await axeViolations(container)).toEqual([])
+  })
+
+  it('filtrerar på kandidatnamn', async () => {
+    const { user } = setup()
+    await screen.findByText('Anna Andersson')
+    await user.type(screen.getByLabelText(t.candidates.search), 'björn')
+    expect(screen.queryByText('Anna Andersson')).not.toBeInTheDocument()
+    expect(screen.getByText('Björn Berg')).toBeInTheDocument()
+  })
+
+  it('filtrerar på jobb från adressen', async () => {
+    setup('/board?job=j1')
+    expect(await screen.findByText('Anna Andersson')).toBeInTheDocument()
+    expect(screen.queryByText('Björn Berg')).not.toBeInTheDocument()
+  })
+
+  it('flyttar ett kort till nästa steg utan att dra (WCAG 2.5.7)', async () => {
+    const { user, repos } = setup()
+    await user.click(await screen.findByRole('button', { name: b.moveNext('Anna Andersson', t.stages.contacted) }))
+
+    // Tom kolumn: kortet läggs på plats 0.
+    expect(repos.applications.move).toHaveBeenCalledWith('a1', 'contacted', 0)
+    expect(within(column(t.stages.contacted)).getByText('Anna Andersson')).toBeInTheDocument()
+    // dnd-kit har en egen live region, så vår statusrad hittas på texten.
+    expect(await screen.findByText(b.moved('Anna Andersson', t.stages.contacted))).toHaveAttribute('role', 'status')
+  })
+
+  it('backar flytten och visar fel om den inte kan sparas', async () => {
+    const { user, fake } = setup()
+    fake.repos.applications.move = async () => Promise.reject(new Error('nät'))
+    await user.click(await screen.findByRole('button', { name: b.moveNext('Anna Andersson', t.stages.contacted) }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(b.moveFailed)
+    expect(within(column(t.stages.new)).getByText('Anna Andersson')).toBeInTheDocument()
+  })
+
+  it('behåller tavlan om en omladdning i bakgrunden misslyckas', async () => {
+    const { fake } = setup()
+    await screen.findByText('Anna Andersson')
+    fake.repos.applications.listForBoard = async () => Promise.reject(new Error('nät'))
+    await act(async () => fake.emitChange())
+    expect(await screen.findByRole('alert')).toHaveTextContent(b.loadFailed)
+    expect(screen.getByText('Anna Andersson')).toBeInTheDocument()
+  })
+
+  it('visar inte ett gammalt lyckat meddelande bredvid ett nytt fel', async () => {
+    const { user, fake } = setup()
+    await user.click(await screen.findByRole('button', { name: b.moveNext('Anna Andersson', t.stages.contacted) }))
+    await screen.findByText(b.moved('Anna Andersson', t.stages.contacted))
+
+    fake.repos.applications.move = async () => Promise.reject(new Error('nät'))
+    await user.click(screen.getByRole('button', { name: b.moveNext('Björn Berg', t.stages.offer) }))
+    await screen.findByRole('alert')
+    expect(screen.queryByText(b.moved('Anna Andersson', t.stages.contacted))).not.toBeInTheDocument()
+  })
+
+  it('har ingen knapp för föregående steg i första kolumnen', async () => {
+    setup()
+    await screen.findByText('Anna Andersson')
+    expect(screen.queryByRole('button', { name: new RegExp(b.movePreviousPrefix('Anna Andersson')) })).not.toBeInTheDocument()
+  })
+
+  it('uppdateras när någon annan ändrar tavlan (realtid)', async () => {
+    const { fake } = setup()
+    await screen.findByText('Anna Andersson')
+    expect(fake.repos.applications.subscribe).toHaveBeenCalledWith(COMPANY.id, expect.any(Function))
+
+    fake.data.applications.find((a) => a.id === 'a1')!.stage = 'offer'
+    await act(async () => fake.emitChange())
+    await waitFor(() => expect(within(column(t.stages.offer)).getByText('Anna Andersson')).toBeInTheDocument())
+  })
+
+  it('öppnar kandidatpanelen från kortet', async () => {
+    const { user } = setup()
+    await user.click(await screen.findByRole('button', { name: b.openCard('Anna Andersson', 'Frontend') }))
+    expect(await screen.findByRole('dialog', { name: 'Anna Andersson' })).toBeInTheDocument()
+  })
+})
