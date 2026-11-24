@@ -1,3 +1,4 @@
+// @vitest-environment node
 /// <reference types="node" />
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -7,8 +8,7 @@ import { contrastRatio } from './contrast'
 // Ändrar någon en färg så att kontrasten blir för låg, blir CI röd.
 // (Filen läses från disk: Vitest bearbetar CSS-importer och ger inte källtexten.)
 
-// Vitest körs från projektroten (lokalt och i CI).
-const css = readFileSync('src/index.css', 'utf8')
+const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8')
 
 function tokens(block: string): Record<string, string> {
   return Object.fromEntries([...block.matchAll(/--color-([\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]))
@@ -39,6 +39,9 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['focus', 'surface', UI],
   ['focus', 'canvas', UI],
   ['control', 'surface', UI],
+  // Den gula "agera som kund"-bannern har egen fokusfärg (on-warning).
+  ['on-warning', 'warning', UI],
+  ['line', 'subtle', 1.1],
 ]
 
 describe('contrastRatio', () => {

@@ -82,7 +82,7 @@ export default function AppLayout() {
           <button
             type="button"
             onClick={stopActing}
-            className="min-h-8 rounded border border-on-warning px-2 hover:bg-on-warning/10"
+            className="min-h-8 rounded border border-on-warning px-2 hover:bg-on-warning/10 focus-visible:outline-on-warning"
           >
             {t.actingAs.stop}
           </button>

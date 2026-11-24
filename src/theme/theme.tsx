@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { THEME_STORAGE_KEY } from '@/config'
 
 // Ljust, mörkt eller som systemet. Valet sparas i localStorage och sätts som
@@ -32,8 +32,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const mql = window.matchMedia?.(DARK_QUERY)
     if (!mql) return
     const onChange = (e: { matches: boolean }) => setSystemDark(e.matches)
-    mql.addEventListener('change', onChange)
-    return () => mql.removeEventListener('change', onChange)
+    // Äldre Safari (< 14) har bara addListener.
+    if (mql.addEventListener) {
+      mql.addEventListener('change', onChange)
+      return () => mql.removeEventListener('change', onChange)
+    }
+    mql.addListener(onChange)
+    return () => mql.removeListener(onChange)
   }, [])
 
   const resolved: ResolvedTheme = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference
@@ -42,16 +47,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = resolved
   }, [resolved])
 
-  const setPreference = (next: ThemePreference) => {
+  const setPreference = useCallback((next: ThemePreference) => {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next)
     } catch {
       // privat läge e.d.: valet gäller bara den här sessionen
     }
     setPreferenceState(next)
-  }
+  }, [])
 
-  return <ThemeContext.Provider value={{ preference, setPreference }}>{children}</ThemeContext.Provider>
+  const value = useMemo(() => ({ preference, setPreference }), [preference, setPreference])
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
 
 export function useTheme() {

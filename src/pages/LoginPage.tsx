@@ -28,7 +28,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-full items-center justify-center px-4">
+    <main className="relative flex min-h-full items-center justify-center px-4 pt-16 pb-8">
       <div className="absolute top-4 right-4">
         <ThemeSwitcher />
       </div>

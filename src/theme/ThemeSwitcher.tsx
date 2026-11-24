@@ -12,7 +12,7 @@ export default function ThemeSwitcher() {
   const { preference, setPreference } = useTheme()
 
   return (
-    <div role="group" aria-label={t.theme.label} className="flex rounded-md border border-line p-0.5">
+    <div role="group" aria-label={t.theme.label} className="inline-flex rounded-md border border-line p-0.5">
       {THEME_PREFERENCES.map((option) => (
         <button
           key={option}
