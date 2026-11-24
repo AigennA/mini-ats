@@ -1,61 +1,131 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { t } from '@/i18n/sv'
+import { ROUTES } from '@/config'
 import { useAuth } from '@/lib/auth'
 import { useCompany } from '@/lib/company'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  isActive ? 'font-medium text-slate-900' : 'text-slate-600 hover:text-slate-900'
+  `block rounded-md px-3 py-2 sm:px-0 sm:py-1 ${
+    isActive ? 'font-medium text-fg underline underline-offset-8 decoration-2' : 'text-fg-muted hover:text-fg'
+  }`
 
 export default function AppLayout() {
   const { profile, signOut } = useAuth()
   const { company, isActingAs, stopActing } = useCompany()
   const isAdmin = profile?.role === 'admin'
+  const [menuOpen, setMenuOpen] = useState(false)
+  const location = useLocation()
+  const [lastPath, setLastPath] = useState(location.pathname)
+
+  // Stäng mobilmenyn när man byter sida.
+  if (location.pathname !== lastPath) {
+    setLastPath(location.pathname)
+    setMenuOpen(false)
+  }
+
+  const onSignOut = () => {
+    stopActing()
+    signOut()
+  }
+
+  const links = (
+    <>
+      {company && (
+        <>
+          <NavLink to={ROUTES.candidates} className={navClass}>
+            {t.nav.candidates}
+          </NavLink>
+          <NavLink to={ROUTES.jobs} className={navClass}>
+            {t.nav.jobs}
+          </NavLink>
+        </>
+      )}
+      {isAdmin && (
+        <NavLink to={ROUTES.admin} className={navClass}>
+          {t.nav.admin}
+        </NavLink>
+      )}
+    </>
+  )
+
+  const userLabel = (
+    <>
+      {profile?.full_name ?? profile?.email}
+      {isAdmin && <span className="ml-2 rounded bg-primary px-1.5 py-0.5 text-xs text-on-primary">{t.nav.adminBadge}</span>}
+    </>
+  )
 
   return (
     <div className="flex min-h-full flex-col">
-      {isActingAs && company && (
-        <div className="flex items-center justify-center gap-3 bg-amber-400 px-4 py-1.5 text-sm text-amber-950">
-          <span>
-            Du agerar som <strong>{company.name}</strong>. Allt du gör sparas hos kunden.
-          </span>
-          <button onClick={stopActing} className="rounded bg-amber-950/10 px-2 py-0.5 hover:bg-amber-950/20">
-            Avsluta
-          </button>
-        </div>
-      )}
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        {t.app.skipToContent}
+      </a>
 
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3">
-        <div className="flex items-center gap-6 text-sm">
-          <span className="text-base font-semibold">Mini-ATS</span>
-          {company && (
-            <NavLink to="/" end className={navClass}>
-              Översikt
-            </NavLink>
-          )}
-          {isAdmin && (
-            <NavLink to="/admin" className={navClass}>
-              Administration
-            </NavLink>
-          )}
-        </div>
-        <div className="flex items-center gap-4 text-sm">
-          <span className="text-slate-600">
-            {profile?.full_name ?? profile?.email}
-            {isAdmin && (
-              <span className="ml-2 rounded bg-slate-900 px-1.5 py-0.5 text-xs text-white">Admin</span>
-            )}
+      {isActingAs && company && (
+        <section
+          aria-label={t.actingAs.prefix}
+          className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-warning px-4 py-2 text-center text-sm text-on-warning"
+        >
+          <span>
+            {t.actingAs.prefix} <strong>{company.name}</strong>
+            <span className="hidden sm:inline">. {t.actingAs.detail}</span>
           </span>
           <button
-            onClick={() => {
-              stopActing()
-              signOut()
-            }}
-            className="text-slate-600 hover:text-slate-900">
-            Logga ut
+            type="button"
+            onClick={stopActing}
+            className="min-h-8 rounded border border-on-warning px-2 hover:bg-on-warning/10"
+          >
+            {t.actingAs.stop}
           </button>
+        </section>
+      )}
+
+      <header className="border-b border-line bg-surface">
+        <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-6 text-sm">
+            <span className="text-base font-semibold">{t.app.name}</span>
+            <nav aria-label={t.nav.main} className="hidden items-center gap-6 sm:flex">
+              {links}
+            </nav>
+          </div>
+
+          <div className="hidden items-center gap-4 text-sm sm:flex">
+            <span className="truncate text-fg-muted">{userLabel}</span>
+            <button type="button" onClick={onSignOut} className="shrink-0 text-fg-muted hover:text-fg">
+              {t.nav.signOut}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={t.nav.menu}
+            className="rounded-md p-2 text-fg hover:bg-subtle sm:hidden"
+          >
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
+              {menuOpen ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
+            </svg>
+          </button>
+        </div>
+
+        <div id="mobile-menu" hidden={!menuOpen} className="border-t border-line px-2 py-2 text-sm sm:hidden">
+          <nav aria-label={t.nav.main}>{links}</nav>
+          <div className="mt-2 border-t border-line px-3 pt-3 pb-1">
+            <p className="truncate text-fg-muted">{userLabel}</p>
+            <button type="button" onClick={onSignOut} className="mt-2 text-fg-muted hover:text-fg">
+              {t.nav.signOut}
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="flex-1 p-6">
+      <main id="main" tabIndex={-1} className="flex-1 p-4 outline-none sm:p-6">
         <Outlet />
       </main>
     </div>

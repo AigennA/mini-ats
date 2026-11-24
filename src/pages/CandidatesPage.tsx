@@ -1,0 +1,159 @@
+import { useCallback, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { t } from '@/i18n/sv'
+import { QUERY } from '@/config'
+import { useRepositories } from '@/data/RepositoriesContext'
+import { useCurrentCompany } from '@/lib/company'
+import { useAsync } from '@/lib/useAsync'
+import { formatDate } from '@/lib/format'
+import { filterCandidates, type CandidateValues } from '@/domain/candidates'
+import { stageLabel } from '@/domain/stages'
+import Drawer from '@/components/Drawer'
+import CandidateForm from '@/components/CandidateForm'
+import CandidatePanel from '@/components/CandidatePanel'
+import { Button, EmptyState, ErrorText, Field, StatusMessage, controlClass } from '@/components/ui'
+
+export default function CandidatesPage() {
+  const company = useCurrentCompany()
+  const repos = useRepositories()
+  const [params, setParams] = useSearchParams()
+  const [query, setQuery] = useState('')
+  const [creating, setCreating] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const openCandidateId = params.get(QUERY.candidate)
+
+  const loadCandidates = useCallback(() => repos.candidates.list(company.id), [repos, company.id])
+  const loadJobs = useCallback(() => repos.jobs.list(company.id), [repos, company.id])
+  const candidates = useAsync(loadCandidates)
+  const jobs = useAsync(loadJobs)
+
+  // Ett jobb-id i adressen som inte hör till det här företaget (gammal länk, borttaget jobb)
+  // ignoreras, annars skulle alla kandidater döljas utan synligt filter.
+  const requestedJobId = params.get(QUERY.job)
+  const jobId = requestedJobId && jobs.data?.some((j) => j.id === requestedJobId) ? requestedJobId : null
+
+  const jobTitles = useMemo(() => new Map((jobs.data ?? []).map((j) => [j.id, j.title])), [jobs.data])
+  const all = candidates.data ?? []
+  const visible = filterCandidates(all, { query, jobId })
+
+  const setParam = (key: string, value: string | null) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (value) next.set(key, value)
+        else next.delete(key)
+        return next
+      },
+      { replace: key === QUERY.job },
+    )
+
+  // Kandidaten sparas först. Om kopplingen till jobbet sedan misslyckas stängs formuläret ändå,
+  // så att ett nytt försök inte skapar en dubblett, och felet visas medan kandidaten öppnas.
+  const create = async (values: CandidateValues, selectedJobId: string | null) => {
+    setActionError(null)
+    const candidate = await repos.candidates.create(company.id, values)
+    if (selectedJobId) {
+      try {
+        await repos.applications.create({ companyId: company.id, candidateId: candidate.id, jobId: selectedJobId })
+      } catch {
+        setActionError(t.candidates.addToJobFailed)
+      }
+    }
+    setCreating(false)
+    await candidates.reload()
+    setParam(QUERY.candidate, candidate.id)
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold">{t.candidates.title}</h1>
+        <Button variant="primary" onClick={() => setCreating(true)}>
+          {t.candidates.new}
+        </Button>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-[1fr_16rem]">
+        <Field label={t.candidates.search}>
+          {(p) => (
+            <input {...p} type="search" value={query} onChange={(e) => setQuery(e.target.value)} className={controlClass} />
+          )}
+        </Field>
+        <Field label={t.candidates.jobFilter}>
+          {(p) => (
+            <select
+              {...p}
+              value={jobId ?? ''}
+              onChange={(e) => setParam(QUERY.job, e.target.value || null)}
+              className={controlClass}
+            >
+              <option value="">{t.candidates.allJobs}</option>
+              {(jobs.data ?? []).map((job) => (
+                <option key={job.id} value={job.id}>
+                  {job.title}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
+      </div>
+
+      <ErrorText>{candidates.error ? t.candidates.loadFailed : actionError}</ErrorText>
+      <StatusMessage visuallyHidden>{candidates.loading ? '' : t.candidates.count(visible.length, all.length)}</StatusMessage>
+
+      {candidates.loading ? (
+        <p className="text-sm text-fg-muted">{t.app.loading}</p>
+      ) : visible.length === 0 ? (
+        candidates.error ? null : <EmptyState>{all.length ? t.candidates.emptyFiltered : t.candidates.empty}</EmptyState>
+      ) : (
+        <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+          {visible.map((c) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={() => setParam(QUERY.candidate, c.id)}
+                aria-label={t.candidates.open(c.full_name)}
+                className="grid w-full gap-1 px-4 py-3 text-left hover:bg-subtle md:grid-cols-[1fr_2fr_auto] md:items-center md:gap-4"
+              >
+                <span className="font-medium">{c.full_name}</span>
+                <span className="flex flex-wrap gap-1.5 text-xs">
+                  {c.applications.length === 0 ? (
+                    <span className="text-fg-muted">{t.candidates.noJobs}</span>
+                  ) : (
+                    c.applications.map((a) => (
+                      <span key={a.job_id} className="rounded-full bg-subtle px-2 py-0.5 text-fg">
+                        {jobTitles.get(a.job_id) ?? t.panel.unknownJob} · {stageLabel(a.stage)}
+                      </span>
+                    ))
+                  )}
+                </span>
+                <span className="text-xs text-fg-muted">{formatDate(c.created_at)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {creating && (
+        <Drawer title={t.candidates.newTitle} onClose={() => setCreating(false)}>
+          <CandidateForm jobs={jobs.data ?? []} onSubmit={create} />
+        </Drawer>
+      )}
+
+      {openCandidateId && (
+        <CandidatePanel
+          key={openCandidateId}
+          candidateId={openCandidateId}
+          jobs={jobs.data ?? []}
+          onClose={() => setParam(QUERY.candidate, null)}
+          onChanged={candidates.reload}
+          onDeleted={async () => {
+            setParam(QUERY.candidate, null)
+            await candidates.reload()
+          }}
+        />
+      )}
+    </div>
+  )
+}

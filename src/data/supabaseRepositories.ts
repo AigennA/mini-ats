@@ -1,0 +1,131 @@
+import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js'
+import { ACTIVITY_LIMIT } from '@/config'
+import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany } from '@/lib/types'
+import { RepositoryError, type CandidateListItem, type JobWithCount, type Repositories } from './repositories'
+
+// Supabase-implementationen av repositories. Behörighet avgörs av RLS i databasen;
+// company_id skickas med uttryckligen så att en admin som agerar som kund skriver till rätt kund.
+
+const JOB_COLUMNS = 'id, company_id, title, description, location, status, created_at'
+const CANDIDATE_COLUMNS = 'id, company_id, full_name, email, phone, linkedin_url, notes, cv_path, created_at'
+const APPLICATION_COLUMNS = 'id, company_id, candidate_id, job_id, stage, position, ai_score, created_at, updated_at'
+const ACTIVITY_COLUMNS = 'id, candidate_id, job_id, type, from_stage, to_stage, actor_name, created_at'
+
+type Result<T> = { data: T | null; error: { message: string } | null }
+
+function unwrap<T>({ data, error }: Result<T>): T {
+  if (error) throw new RepositoryError(error.message)
+  return data as T
+}
+
+function check({ error }: { error: { message: string } | null }): void {
+  if (error) throw new RepositoryError(error.message)
+}
+
+// För update/delete: PostgREST svarar utan fel även när RLS döljer raden eller den redan är borta.
+// Kräv att minst en rad påverkades, så att gränssnittet inte visar "sparat" för ingenting.
+function affected(result: Result<{ id: string }[]>): void {
+  if (unwrap(result).length === 0) throw new RepositoryError('Raden finns inte eller får inte ändras')
+}
+
+// Edge Functions svarar med { error } i kroppen, skrivet för användaren; använd den texten.
+// Övriga fel (nätverk, relä) får ett tomt meddelande så att formuläret visar sin svenska standardtext.
+async function functionError(error: unknown): Promise<RepositoryError> {
+  if (error instanceof FunctionsHttpError) {
+    try {
+      const body = await error.context.json()
+      if (typeof body?.error === 'string') return new RepositoryError(body.error)
+    } catch {
+      // faller tillbaka nedan
+    }
+  }
+  console.error('Edge Function-anrop misslyckades', error)
+  return new RepositoryError('')
+}
+
+export function createSupabaseRepositories(db: SupabaseClient): Repositories {
+  return {
+    companies: {
+      list: async () => unwrap<Company[]>(await db.from('companies').select('id, name, created_at').order('name')),
+      get: async (id) =>
+        unwrap<Company | null>(await db.from('companies').select('id, name, created_at').eq('id', id).maybeSingle()),
+    },
+
+    jobs: {
+      list: async (companyId) => {
+        const rows = unwrap<(Job & { applications: { count: number }[] })[]>(
+          await db
+            .from('jobs')
+            .select(`${JOB_COLUMNS}, applications(count)`)
+            .eq('company_id', companyId)
+            .order('created_at', { ascending: false }),
+        )
+        return rows.map(({ applications, ...job }): JobWithCount => ({
+          ...job,
+          candidateCount: applications[0]?.count ?? 0,
+        }))
+      },
+      create: async (companyId, values) =>
+        unwrap<Job>(await db.from('jobs').insert({ ...values, company_id: companyId }).select(JOB_COLUMNS).single()),
+      update: async (id, values) => affected(await db.from('jobs').update(values).eq('id', id).select('id')),
+      setStatus: async (id, status) => affected(await db.from('jobs').update({ status }).eq('id', id).select('id')),
+    },
+
+    candidates: {
+      list: async (companyId) =>
+        unwrap<CandidateListItem[]>(
+          await db
+            .from('candidates')
+            .select(`${CANDIDATE_COLUMNS}, applications(job_id, stage)`)
+            .eq('company_id', companyId)
+            .order('created_at', { ascending: false }),
+        ),
+      get: async (id) =>
+        unwrap<Candidate | null>(await db.from('candidates').select(CANDIDATE_COLUMNS).eq('id', id).maybeSingle()),
+      create: async (companyId, values) =>
+        unwrap<Candidate>(
+          await db.from('candidates').insert({ ...values, company_id: companyId }).select(CANDIDATE_COLUMNS).single(),
+        ),
+      update: async (id, values) => affected(await db.from('candidates').update(values).eq('id', id).select('id')),
+      remove: async (id) => affected(await db.from('candidates').delete().eq('id', id).select('id')),
+    },
+
+    applications: {
+      listForCandidate: async (candidateId) =>
+        unwrap<Application[]>(
+          await db.from('applications').select(APPLICATION_COLUMNS).eq('candidate_id', candidateId).order('created_at'),
+        ),
+      create: async ({ companyId, candidateId, jobId }) =>
+        check(await db.from('applications').insert({ company_id: companyId, candidate_id: candidateId, job_id: jobId })),
+      setStage: async (id, stage) => affected(await db.from('applications').update({ stage }).eq('id', id).select('id')),
+      remove: async (id) => affected(await db.from('applications').delete().eq('id', id).select('id')),
+    },
+
+    activities: {
+      listForCandidate: async (candidateId) =>
+        unwrap<Activity[]>(
+          await db
+            .from('activities')
+            .select(ACTIVITY_COLUMNS)
+            .eq('candidate_id', candidateId)
+            .order('created_at', { ascending: false })
+            .limit(ACTIVITY_LIMIT),
+        ),
+    },
+
+    admin: {
+      // company är en många-till-en-relation, men PostgREST:s typer kan inte veta det utan genererade typer.
+      listUsers: async () => {
+        const result = await db
+          .from('profiles')
+          .select('id, role, company_id, full_name, email, created_at, company:companies(id, name)')
+          .order('created_at', { ascending: false })
+        return unwrap(result) as unknown as ProfileWithCompany[]
+      },
+      createUser: async (input) => {
+        const { error } = await db.functions.invoke('create-user', { body: input })
+        if (error) throw await functionError(error)
+      },
+    },
+  }
+}

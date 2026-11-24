@@ -1,50 +1,75 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { ROUTES } from '@/config'
+import { supabase } from '@/lib/supabase'
 import { AuthProvider, useAuth } from '@/lib/auth'
 import { CompanyProvider, useCompany } from '@/lib/company'
+import { RepositoriesProvider } from '@/data/RepositoriesContext'
+import { createSupabaseRepositories } from '@/data/supabaseRepositories'
 import RequireAuth from '@/components/RequireAuth'
 import RequireAdmin from '@/components/RequireAdmin'
+import RequireCompany from '@/components/RequireCompany'
 import AppLayout from '@/components/AppLayout'
 import LoginPage from '@/pages/LoginPage'
 import AdminPage from '@/pages/AdminPage'
+import JobsPage from '@/pages/JobsPage'
+import CandidatesPage from '@/pages/CandidatesPage'
 
+const repositories = createSupabaseRepositories(supabase)
+
+// Startsidan: admin utan valt företag hamnar i administrationen, alla andra hos kandidaterna.
 function Home() {
   const { profile } = useAuth()
   const { company } = useCompany()
-
-  // En admin som inte agerar som någon kund har inget eget företag att visa.
-  if (profile?.role === 'admin' && !company) return <Navigate to="/admin" replace />
-
-  return <h1 className="text-xl font-semibold">{company?.name ?? 'Välkommen'}</h1>
+  const target = profile?.role === 'admin' && !company ? ROUTES.admin : ROUTES.candidates
+  return <Navigate to={target} replace />
 }
 
 export default function App() {
   return (
-    <AuthProvider>
-      <CompanyProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route
-              element={
-                <RequireAuth>
-                  <AppLayout />
-                </RequireAuth>
-              }
-            >
-              <Route path="/" element={<Home />} />
+    <RepositoriesProvider value={repositories}>
+      <AuthProvider>
+        <CompanyProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path={ROUTES.login} element={<LoginPage />} />
               <Route
-                path="/admin"
                 element={
-                  <RequireAdmin>
-                    <AdminPage />
-                  </RequireAdmin>
+                  <RequireAuth>
+                    <AppLayout />
+                  </RequireAuth>
                 }
-              />
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </CompanyProvider>
-    </AuthProvider>
+              >
+                <Route path="/" element={<Home />} />
+                <Route
+                  path={ROUTES.candidates}
+                  element={
+                    <RequireCompany>
+                      <CandidatesPage />
+                    </RequireCompany>
+                  }
+                />
+                <Route
+                  path={ROUTES.jobs}
+                  element={
+                    <RequireCompany>
+                      <JobsPage />
+                    </RequireCompany>
+                  }
+                />
+                <Route
+                  path={ROUTES.admin}
+                  element={
+                    <RequireAdmin>
+                      <AdminPage />
+                    </RequireAdmin>
+                  }
+                />
+              </Route>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </CompanyProvider>
+      </AuthProvider>
+    </RepositoriesProvider>
   )
 }

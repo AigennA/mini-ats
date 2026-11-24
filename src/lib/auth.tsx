@@ -3,18 +3,21 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import type { Profile } from './types'
 
-type AuthState = {
+export type AuthState = {
   session: Session | null
   profile: Profile | null
   loading: boolean
   signOut: () => Promise<void>
 }
 
-const AuthContext = createContext<AuthState | null>(null)
+// Exporteras för tester, som sätter en profil direkt utan Supabase.
+export const AuthContext = createContext<AuthState | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
-  const [profile, setProfile] = useState<Profile | null | undefined>(undefined)
+  // Profilen sparas tillsammans med användar-id:t den hämtades för, så att laddning
+  // och utloggning kan härledas i stället för att nollställas i en effekt.
+  const [fetched, setFetched] = useState<{ userId: string; profile: Profile | null } | null>(null)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -25,20 +28,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const userId = session?.user.id
 
   useEffect(() => {
-    if (!userId) {
-      setProfile(null)
-      return
-    }
-    setProfile(undefined)
+    if (!userId) return
+    let active = true
     supabase
       .from('profiles')
       .select('id, role, company_id, full_name, email')
       .eq('id', userId)
       .maybeSingle()
-      .then(({ data }) => setProfile(data))
+      .then(({ data }) => active && setFetched({ userId, profile: data }))
+    return () => {
+      active = false
+    }
   }, [userId])
 
-  const loading = session === undefined || (session !== null && profile === undefined)
+  const profileLoaded = !userId || fetched?.userId === userId
+  const profile = userId && fetched?.userId === userId ? fetched.profile : null
+  const loading = session === undefined || !profileLoaded
 
   const signOut = async () => {
     await supabase.auth.signOut()
