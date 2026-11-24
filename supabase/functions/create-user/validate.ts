@@ -1,12 +1,12 @@
 // Ren validering av anropet till create-user. Inga Deno- eller Supabase-beroenden,
 // så att den kan testas med Vitest.
 
-export const MIN_PASSWORD_LENGTH = 8
+import { EMAIL_PATTERN, UUID_PATTERN, asString, isValidPassword, passwordError } from '../_shared/validation.ts'
+
+export { MIN_PASSWORD_LENGTH } from '../_shared/validation.ts'
+
 export const ROLES = ['admin', 'customer'] as const
 export type Role = (typeof ROLES)[number]
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export type CompanyChoice = { kind: 'existing'; id: string } | { kind: 'new'; name: string } | null
 
@@ -20,32 +20,29 @@ export type CreateUserRequest = {
 
 export type ValidationResult = { ok: true; value: CreateUserRequest } | { ok: false; error: string }
 
-const str = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined)
 const fail = (error: string): ValidationResult => ({ ok: false, error })
 
 export function validateCreateUser(body: unknown): ValidationResult {
   if (!body || typeof body !== 'object') return fail('Ogiltig förfrågan')
   const input = body as Record<string, unknown>
 
-  const email = str(input.email)?.trim().toLowerCase()
+  const email = asString(input.email)?.trim().toLowerCase()
   if (!email || !EMAIL_PATTERN.test(email)) return fail('Ogiltig e-post')
 
-  const password = str(input.password)
-  if (!password || password.length < MIN_PASSWORD_LENGTH) {
-    return fail(`Lösenordet måste vara minst ${MIN_PASSWORD_LENGTH} tecken`)
-  }
+  if (!isValidPassword(input.password)) return fail(passwordError)
+  const password = input.password
 
-  const role = str(input.role)
+  const role = asString(input.role)
   if (!ROLES.includes(role as Role)) return fail('Ogiltig roll')
 
-  const full_name = str(input.full_name)?.trim() || null
+  const full_name = asString(input.full_name)?.trim() || null
 
   if (role === 'admin') {
     return { ok: true, value: { email, password, full_name, role: 'admin', company: null } }
   }
 
-  const companyId = str(input.company_id)?.trim()
-  const companyName = str(input.company_name)?.trim()
+  const companyId = asString(input.company_id)?.trim()
+  const companyName = asString(input.company_name)?.trim()
   let company: CompanyChoice
   if (companyId) {
     if (!UUID_PATTERN.test(companyId)) return fail('Ogiltigt företag')

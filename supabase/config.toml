@@ -406,6 +406,9 @@ deno_version = 2
 [functions.create-user]
 verify_jwt = false
 
+[functions.set-password]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327
