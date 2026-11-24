@@ -1,68 +1,68 @@
 # Uppdrag och plan
 
-Deadline: **tisdag 1 december 2026**
+Deadline: **tisdag 1 december 2026** · Live: https://mini-ats-kappa.vercel.app
 
-## Uppdraget
+## Checklista mot uppdraget
 
-Bygg ett mini-ATS (applicant tracking system) som kan vara live hos en första kund så snabbt som möjligt.
+Varje punkt i uppdragsmejlet, var den finns och hur den är verifierad.
 
 ### Kärnfunktioner
 
-- [x] Som admin kan jag skapa konton (både admin- och kundkonton)
-- [x] Som kund kan jag logga in
-- [ ] Som kund kan jag lägga upp jobb jag söker kandidater till
-- [ ] Som kund kan jag lägga till kandidater med profilinformation (t.ex. LinkedIn-länk)
-- [ ] Som kund kan jag se en kompakt kanban-vy med alla mina kandidater
-- [ ] Som kund kan jag filtrera kanban-vyn på jobb och kandidatnamn
-- [ ] Som admin kan jag göra allt som kunder kan göra, åt dem
+| Krav | Status | Var / hur det verifieras |
+|---|---|---|
+| Admin kan skapa konton (admin och kund) | ✅ v0.1 | Administration → Skapa konto. Edge Function `create-user`, pgTAP-test för profilskapandet |
+| Kund kan logga in | ✅ v0.2.1 | Inloggningssidan. Hotfix för saknade profiler, se [PROBLEM.md](PROBLEM.md) |
+| Kund kan lägga upp jobb | ✅ v0.2.0 | Jobb → Nytt jobb. `JobsPage.test.tsx` |
+| Kund kan lägga till kandidater med profil (t.ex. LinkedIn) | ✅ v0.2.0 | Kandidater → Ny kandidat. `CandidatesPage.test.tsx`, URL-validering i klient och databas |
+| Kompakt kanban-vy med alla kandidater | ✅ v0.3.0 | Tavla (startsida). `BoardPage.test.tsx` |
+| Filtrera kanban på jobb och kandidatnamn | ✅ v0.3.0 | Tavla → sökfält och jobbval. Jobbet sparas i adressen |
+| Admin kan göra allt åt kunden | ✅ v0.1 | Administration → Agera som kund (gul banner). RLS: `is_admin() or company_id = my_company_id()` |
 
 ### Riktlinjer
 
-- Supabase som backend (autentisering och databas)
-- Utveckla så mycket som möjligt med AI-verktyg
-- Fria antaganden kring kunder, önskemål och behov
-- Bygg gärna ut med mer ATS-funktionalitet om tid finns
-- Shippa ofta
+| Riktlinje | Status | Kommentar |
+|---|---|---|
+| Supabase som backend | ✅ | Auth, Postgres med RLS, Edge Functions, Realtime. Region Stockholm |
+| Bygga med AI-verktyg | ✅ | Claude Code genom hela bygget |
+| Egna antaganden | 🟡 | Samlas i [BESLUT.md](BESLUT.md). Ska sammanfattas i mejlet |
+| Mer ATS-funktionalitet | ✅ | Aktivitetshistorik, realtid, lösenordsbyte för admin, kandidatpanel |
+| Shippa ofta | ✅ | v0.1 → v0.2.0 → v0.2.1 → v0.3.0, varje release live på Vercel |
 
 ### Extra: AI-funktion
 
-- [ ] Enkel bedömning av kandidatens CV med hjälp av AI
+| Krav | Status | Kommentar |
+|---|---|---|
+| Enkel AI-bedömning av CV | ⬜ | Plan: ladda upp CV (PDF) → Edge Function → Claude bedömer mot jobbannonsen → betyg 1–10 + motivering i `applications.ai_score`/`ai_summary`. **Kräver en API-nyckel för Claude** som sparas som Supabase-secret |
+| Berätta i demon hur problemet angrips | ⬜ | Ingår i demomanuset |
 
 ### Leverans
 
-- [ ] Admin-inloggning till plattformen
-- [ ] Demovideo, 5 minuter (inklusive ett problem jag fick lösa under bygget)
-- [ ] Antaganden i ett mejl
-- [ ] Länk till publikt repo
+| Leverans | Status | Att göra |
+|---|---|---|
+| Admin-inloggning till plattformen | ⬜ | Skapa ett separat demo-admin-konto (inte det personliga) och fyll i demodata |
+| Demovideo, 5 min (inkl. ett problem) | ⬜ | Manus: flöde kund → kanban → admin agerar som kund → problemet med saknade profiler |
+| Antaganden i ett mejl | ⬜ | Utkast från BESLUT.md |
+| Länk till publikt repo | ⬜ | Gitleaks-skanna hela historiken (görs redan i CI), sedan göra repot publikt |
 
-## Gjort hittills
+## Kvalitet
 
-- [x] Projektskelett: Vite, React, TypeScript, Tailwind
-- [x] Supabase-projekt i Stockholm (eu-north-1)
-- [x] Databasschema: companies, profiles, jobs, candidates, applications
-- [x] Row Level Security: kund ser bara sitt företag, admin ser allt
-- [x] Roller via `app_metadata` så att användare inte kan ge sig själva admin
-- [x] Inloggningssida och skyddade sidor
-- [x] Edge Function `create-user` och adminsida för kunder och användare
-- [x] "Agera som kund" med banner
-- [x] Live på Vercel: https://mini-ats-kappa.vercel.app (v0.1)
-- [x] Beslutslogg och problemlogg
+- **Tester:** 115 enhets-/komponenttester (Vitest, Testing Library, axe), 40 databastester (pgTAP) för RLS, triggers och flytt på tavlan
+- **CI:** lint, typer, tester, bygge, pgTAP mot tillfällig databas och gitleaks på varje push och PR
+- **Granskning:** kod- och säkerhetsgranskning före varje merge
+- **Tillgänglighet:** WCAG 2.2 AA, full tangentbordsnavigering, flytt utan att dra (2.5.7)
+- **Git flow:** `main` (produktion), `develop`, `feature/*`, `hotfix/*`, taggade releaser
 
-## Plan
+## Plan framåt
 
 | Dag | Innehåll | Release |
 |---|---|---|
-| Tis 24 nov | Skelett, schema och RLS, inloggning, Edge Function för att skapa konton, adminsida för användare, "agera som kund"-läge, deploy till Vercel | v0.1 |
-| Ons 25 – tor 26 nov | Jobb, kandidater, kandidatpanel, aktivitetshistorik | |
-| Fre 27 – lör 28 nov | Kompakt kanban med drag-och-släpp, filter på jobb och namn, realtidsuppdatering | v0.2 |
-| Sön 29 nov | AI: ladda upp CV, extrahera uppgifter och bedöm mot jobbannonsen | v0.3 |
-| Mån 30 nov | Finputs, demodata, README, RLS-test och CI, inspelning av demo | v1.0 |
-| Tis 1 dec | Leverans | |
+| Tor 26 – fre 27 nov | Automatisk utloggning vid inaktivitet, demodata och demo-admin | v0.3.x |
+| Lör 28 – sön 29 nov | AI-bedömning av CV (kräver API-nyckel) | v0.4.0 |
+| Mån 30 nov | Finputs, README, mejl med antaganden, inspelning av demo | v1.0.0 |
+| Tis 1 dec | Leverans: göra repot publikt, skicka mejl, video och inloggning | |
 
-## Utöver kraven
+## Idéer om tid finns
 
-- Dra in ett CV i kanban → AI fyller i kandidaten och ger ett betyg med motivering
-- Realtid: ändringar syns direkt för alla som har tavlan öppen
-- "Agera som kund" med tydlig banner för admin
-- Aktivitetshistorik per kandidat
-- Automatiskt test som visar att en kund inte kan se en annan kunds data
+- Dra in ett CV direkt på tavlan → AI fyller i kandidaten
+- Egna steg per kund
+- Inbjudan via e-post i stället för tillfälligt lösenord (kräver egen SMTP)
