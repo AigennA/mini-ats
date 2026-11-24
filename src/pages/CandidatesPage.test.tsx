@@ -67,8 +67,8 @@ describe('CandidatesPage', () => {
   it('markerar kandidater som passerat lagringstiden (GDPR art. 5)', async () => {
     const fake = createFakeRepositories({
       candidates: [
-        makeCandidate({ id: 'old', full_name: 'Gammal Kandidat', created_at: '2020-01-01T00:00:00Z' }),
-        makeCandidate({ id: 'new', full_name: 'Ny Kandidat', created_at: new Date().toISOString() }),
+        makeCandidate({ id: 'old', full_name: 'Gammal Kandidat', updated_at: '2020-01-01T00:00:00Z' }),
+        makeCandidate({ id: 'new', full_name: 'Ny Kandidat', updated_at: new Date().toISOString() }),
       ],
     })
     renderWithProviders(<CandidatesPage />, { repos: fake.repos, route: '/candidates' })
@@ -79,9 +79,12 @@ describe('CandidatesPage', () => {
     )
   })
 
-  it('öppnar formuläret för ny kandidat direkt från en länk', async () => {
-    setup('/candidates?new=1')
+  it('öppnar formuläret för ny kandidat direkt från en länk och öppnar det inte igen efter stängning', async () => {
+    const { user } = setup('/candidates?new=1')
     expect(await screen.findByRole('dialog', { name: t.candidates.newTitle })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByTestId('location')).not.toHaveTextContent('new=1')
   })
 
   it('ignorerar ett jobbfilter i adressen som inte finns bland jobben', async () => {
@@ -155,14 +158,25 @@ describe('CandidatesPage', () => {
       expect(repos.applications.create).toHaveBeenCalledWith({ companyId: COMPANY.id, candidateId: 'c1', jobId: 'j2' })
     })
 
-    it('exporterar kandidatens data som JSON (GDPR art. 15 och 20)', async () => {
-      const { user } = setup()
+    it('exporterar kandidatens data som JSON med hela historiken (GDPR art. 15 och 20)', async () => {
+      const { user, repos } = setup()
       const panel = await openCandidate(user, 'Anna Andersson')
       await user.click(await within(panel).findByRole('button', { name: t.privacy.export }))
+      expect(repos.activities.listAllForCandidate).toHaveBeenCalledWith('c1')
       expect(downloadJson).toHaveBeenCalledWith(
         expect.stringMatching(/^kandidat-anna-andersson-\d{4}-\d{2}-\d{2}\.json$/),
         expect.objectContaining({ candidate: expect.objectContaining({ full_name: 'Anna Andersson' }) }),
       )
+    })
+
+    it('visar fel i stället för en ofullständig export', async () => {
+      const { user, repos } = setup()
+      repos.activities.listAllForCandidate = async () => Promise.reject(new Error('nät'))
+      vi.mocked(downloadJson).mockClear()
+      const panel = await openCandidate(user, 'Anna Andersson')
+      await user.click(await within(panel).findByRole('button', { name: t.privacy.export }))
+      expect(await within(panel).findByRole('alert')).toHaveTextContent(t.privacy.exportFailed)
+      expect(downloadJson).not.toHaveBeenCalled()
     })
 
     it('kräver bekräftelse innan kandidaten tas bort', async () => {

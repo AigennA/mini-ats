@@ -37,6 +37,8 @@ export const sv = {
       'Mall för den första kunden. Texten ska granskas av jurist och kompletteras med kundens kontaktuppgifter innan skarp användning.',
     export: 'Exportera data (JSON)',
     exported: (name: string) => `Data för ${name} har laddats ner.`,
+    exportFailed: 'Kunde inte hämta all data om kandidaten. Inget har laddats ner, försök igen.',
+    exporting: 'Exporterar…',
     retentionBadge: `Inaktiv i över ${RETENTION_MONTHS} månader`,
     retentionHint: `Kandidater som varit inaktiva i över ${RETENTION_MONTHS} månader bör tas bort om de inte samtyckt till längre lagring.`,
     sections: [
@@ -63,7 +65,7 @@ export const sv = {
       {
         heading: 'Var lagras uppgifterna?',
         body: [
-          'Databasen och inloggningen ligger hos Supabase i Stockholm (EU). Webbsidan levereras av Vercel. Varje kund ser bara sina egna uppgifter, vilket kontrolleras i databasen och testas automatiskt.',
+          'Databasen och inloggningen ligger hos Supabase i Stockholm (EU). Själva webbsidan (koden, inga kandidatuppgifter) levereras av Vercel, som kan logga IP-adresser för drift och säkerhet. Båda är underbiträden. Varje kund ser bara sina egna uppgifter, vilket kontrolleras i databasen och testas automatiskt.',
           'Tjänsten använder inga cookies för spårning eller annonser och laddar inga typsnitt eller skript från tredje part. Webbläsarens lagring används bara för inloggningen och val av färgtema.',
         ],
       },

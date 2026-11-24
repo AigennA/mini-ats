@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildCandidateExport, isRetentionDue, lastActivityAt } from './privacy'
+import { t } from '@/i18n/sv'
 
 const NOW = new Date('2026-11-26T12:00:00Z')
 
@@ -7,14 +8,14 @@ describe('lastActivityAt', () => {
   it('tar den senaste av kandidatens och ansökningarnas ändringar', () => {
     expect(
       lastActivityAt({
-        created_at: '2025-01-01T00:00:00Z',
+        updated_at: '2025-01-01T00:00:00Z',
         applications: [{ updated_at: '2025-06-01T00:00:00Z' }, { updated_at: '2026-02-01T00:00:00Z' }],
       }),
     ).toBe('2026-02-01T00:00:00Z')
   })
 
-  it('använder skapandedatum när det inte finns några ansökningar', () => {
-    expect(lastActivityAt({ created_at: '2025-01-01T00:00:00Z', applications: [] })).toBe('2025-01-01T00:00:00Z')
+  it('räknar en ändrad profil som aktivitet', () => {
+    expect(lastActivityAt({ updated_at: '2026-11-25T00:00:00Z', applications: [] })).toBe('2026-11-25T00:00:00Z')
   })
 })
 
@@ -25,6 +26,12 @@ describe('isRetentionDue', () => {
 
   it('flaggar inte kandidater inom gränsen', () => {
     expect(isRetentionDue('2025-11-27T12:00:00Z', NOW, 12)).toBe(false)
+  })
+
+  it('räknar rätt vid månadsslut (31 mars minus en månad är 28 februari, inte 3 mars)', () => {
+    const endOfMarch = new Date('2026-03-31T12:00:00Z')
+    expect(isRetentionDue('2026-03-01T12:00:00Z', endOfMarch, 1)).toBe(false)
+    expect(isRetentionDue('2026-02-27T12:00:00Z', endOfMarch, 1)).toBe(true)
   })
 })
 
@@ -39,8 +46,9 @@ describe('buildCandidateExport', () => {
         phone: null,
         linkedin_url: 'https://linkedin.com/in/anna',
         notes: 'Bra intervju',
-        cv_path: null,
+        cv_path: 'co1/c1/anna-cv.pdf',
         created_at: '2026-11-01T10:00:00Z',
+        updated_at: '2026-11-03T10:00:00Z',
       },
       applications: [
         {
@@ -50,7 +58,7 @@ describe('buildCandidateExport', () => {
           job_id: 'j1',
           stage: 'interview',
           position: 1,
-          ai_score: null,
+          ai_score: 8,
           created_at: '2026-11-01T10:00:00Z',
           updated_at: '2026-11-02T10:00:00Z',
         },
@@ -79,16 +87,24 @@ describe('buildCandidateExport', () => {
         phone: null,
         linkedin_url: 'https://linkedin.com/in/anna',
         notes: 'Bra intervju',
+        cv_file: 'anna-cv.pdf',
         created_at: '2026-11-01T10:00:00Z',
+        updated_at: '2026-11-03T10:00:00Z',
       },
       applications: [
-        { job: 'Frontendutvecklare', stage: 'Intervju', created_at: '2026-11-01T10:00:00Z', updated_at: '2026-11-02T10:00:00Z' },
+        {
+          job: 'Frontendutvecklare',
+          stage: 'Intervju',
+          ai_score: 8,
+          created_at: '2026-11-01T10:00:00Z',
+          updated_at: '2026-11-02T10:00:00Z',
+        },
       ],
       history: [{ at: '2026-11-02T10:00:00Z', by: 'Kim Kund', event: 'Frontendutvecklare: Ny → Intervju' }],
     })
   })
 
-  it('tar inte med interna id:n eller företags-id', () => {
+  it('tar inte med interna id:n, inte ens för jobb som saknas i listan', () => {
     const json = JSON.stringify(
       buildCandidateExport({
         candidate: {
@@ -101,13 +117,27 @@ describe('buildCandidateExport', () => {
           notes: null,
           cv_path: null,
           created_at: '2026-11-01T10:00:00Z',
+          updated_at: '2026-11-01T10:00:00Z',
         },
-        applications: [],
+        applications: [
+          {
+            id: 'hemligt-app',
+            company_id: 'co-hemligt',
+            candidate_id: 'hemligt-id',
+            job_id: 'hemligt-jobb',
+            stage: 'new',
+            position: 1,
+            ai_score: null,
+            created_at: '2026-11-01T10:00:00Z',
+            updated_at: '2026-11-01T10:00:00Z',
+          },
+        ],
         activities: [],
         jobTitles: new Map(),
         exportedAt: NOW,
       }),
     )
     expect(json).not.toContain('hemligt')
+    expect(json).toContain(t.panel.unknownJob)
   })
 })

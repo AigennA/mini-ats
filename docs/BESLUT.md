@@ -111,6 +111,7 @@ Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
 - **Integritetssida** (`/integritet`, kräver ingen inloggning) med ändamål, rättslig grund, lagring och rättigheter
 - **Export** av all data om en kandidat som JSON (art. 15 och 20), skapad i webbläsaren
 - **Lagringsminimering** (art. 5): kandidater utan aktivitet på 12 månader (`RETENTION_MONTHS`) markeras så att kunden kan ta bort dem
-- **Inga tredjepartsanrop:** typsnittet ligger i appens eget paket, inga cookies för spårning; enda externa tjänsten är Supabase i Stockholm
+- **Inga tredjepartsanrop från webbläsaren:** typsnittet ligger i appens eget paket, inga cookies för spårning. Webbläsaren pratar bara med Supabase i Stockholm
+- **Underbiträden:** Supabase (databas och inloggning, EU) och Vercel (levererar sidans kod, kan logga IP-adresser för drift)
 
 **Antagande:** Integritetstexten är en mall för den första kunden och ska granskas av jurist. Automatisk radering valdes bort: att ta bort kandidater är ett beslut för kunden, så tjänsten flaggar i stället.

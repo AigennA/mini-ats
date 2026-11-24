@@ -78,20 +78,31 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
     })
 
   // GDPR art. 15 och 20: allt om kandidaten som en fil, skapad i webbläsaren.
-  const exportData = () => {
-    if (!candidate.data) return
-    const now = new Date()
-    downloadJson(
-      exportFileName(candidate.data.full_name, now),
-      buildCandidateExport({
-        candidate: candidate.data,
-        applications: applications.data ?? [],
-        activities: activities.data ?? [],
-        jobTitles,
-        exportedAt: now,
-      }),
-    )
-    setStatus(t.privacy.exported(candidate.data.full_name))
+  // Hela historiken hämtas på nytt (panelen visar bara de senaste), och saknas något
+  // laddas ingenting ner hellre än en ofullständig fil.
+  const [exporting, setExporting] = useState(false)
+  const exportData = async () => {
+    const c = candidate.data
+    if (!c) return
+    setError(null)
+    setStatus('')
+    setExporting(true)
+    try {
+      const [allApplications, allActivities] = await Promise.all([
+        repos.applications.listForCandidate(candidateId),
+        repos.activities.listAllForCandidate(candidateId),
+      ])
+      const now = new Date()
+      downloadJson(
+        exportFileName(c.full_name, now),
+        buildCandidateExport({ candidate: c, applications: allApplications, activities: allActivities, jobTitles, exportedAt: now }),
+      )
+      setStatus(t.privacy.exported(c.full_name))
+    } catch {
+      setError(t.privacy.exportFailed)
+    } finally {
+      setExporting(false)
+    }
   }
 
   const deleteCandidate = async () => {
@@ -280,7 +291,9 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
               </div>
             ) : (
               <div className="flex flex-wrap gap-2">
-                <Button onClick={exportData}>{t.privacy.export}</Button>
+                <Button onClick={exportData} disabled={exporting}>
+                  {exporting ? t.privacy.exporting : t.privacy.export}
+                </Button>
                 <Button variant="danger" onClick={() => setConfirm({ kind: 'candidate' })}>
                   {t.panel.deleteCandidate}
                 </Button>

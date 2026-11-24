@@ -53,7 +53,10 @@ export interface ApplicationsRepository {
 }
 
 export interface ActivitiesRepository {
+  /** Senaste händelserna, för visning (begränsat antal). */
   listForCandidate(candidateId: string): Promise<Activity[]>
+  /** Hela historiken i tidsordning, för export (GDPR art. 15). */
+  listAllForCandidate(candidateId: string): Promise<Activity[]>
 }
 
 export type CreateUserInput = {

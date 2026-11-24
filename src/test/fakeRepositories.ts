@@ -35,6 +35,7 @@ export function makeCandidate(overrides: Partial<Candidate> = {}): Candidate {
     notes: null,
     cv_path: null,
     created_at: '2026-11-25T09:00:00Z',
+    updated_at: new Date().toISOString(),
     ...overrides,
   }
 }
@@ -161,6 +162,7 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
     },
     activities: {
       listForCandidate: vi.fn(async (candidateId) => data.activities.filter((a) => a.candidate_id === candidateId)),
+      listAllForCandidate: vi.fn(async (candidateId) => data.activities.filter((a) => a.candidate_id === candidateId)),
     },
     companies: {
       list: vi.fn(async () => data.companies),

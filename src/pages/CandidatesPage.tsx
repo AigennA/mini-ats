@@ -19,8 +19,10 @@ export default function CandidatesPage() {
   const repos = useRepositories()
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState('')
-  // ?new=1 öppnar formuläret direkt, t.ex. från tavlans tomma läge.
-  const [creating, setCreating] = useState(() => params.has(QUERY.create))
+  // Formuläret styrs av ?new=1, så att det kan öppnas med en länk (t.ex. från tavlans tomma läge)
+  // och parametern försvinner när det stängs.
+  const creating = params.has(QUERY.create)
+  const setCreating = (open: boolean) => setParam(QUERY.create, open ? '1' : null)
   const [actionError, setActionError] = useState<string | null>(null)
 
   const openCandidateId = params.get(QUERY.candidate)
