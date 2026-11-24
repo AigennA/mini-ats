@@ -252,7 +252,7 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
             {availableJobs.length > 0 && (
               <div className="flex flex-wrap items-end gap-2">
                 <div className="min-w-40 flex-1">
-                  <Field label={t.panel.chooseJob}>
+                  <Field label={(applications.data ?? []).length > 0 ? t.panel.chooseAnotherJob : t.panel.chooseJob}>
                     {(p) => (
                       <select
                         {...p}
@@ -260,7 +260,7 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
                         onChange={(e) => setNewJobId(e.target.value)}
                         className={controlClass}
                       >
-                        <option value="">{t.panel.chooseJob}</option>
+                        <option value="">{t.panel.chooseJobPlaceholder}</option>
                         {availableJobs.map((j) => (
                           <option key={j.id} value={j.id}>
                             {j.title}

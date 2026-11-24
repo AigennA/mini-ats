@@ -101,7 +101,8 @@ export default function BoardPage() {
   const open = (card: BoardCard) => setParam(QUERY.candidate, card.candidate_id)
 
   return (
-    <div className="space-y-4">
+    // På stora skärmar fyller sidan höjden som blir över; tavlan tar resten (se KanbanBoard).
+    <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">{t.board.title}</h1>

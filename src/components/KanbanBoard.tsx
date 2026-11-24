@@ -25,6 +25,8 @@ import { t } from '@/i18n/sv'
 import { stageLabel } from '@/domain/stages'
 import { stepStage, type BoardCard, type BoardColumn } from '@/domain/board'
 import type { Stage } from '@/lib/types'
+import Avatar from './Avatar'
+import { STAGE_STYLES } from './stageStyles'
 
 const b = t.board
 const COLUMN_PREFIX = 'column:'
@@ -103,7 +105,8 @@ export default function KanbanBoard({ columns, onMove, onOpen }: Props) {
       onDragCancel={() => setActiveId(null)}
       accessibility={{ announcements, screenReaderInstructions: { draggable: b.dnd.instructions } }}
     >
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-6 lg:overflow-visible lg:px-0">
+      {/* På stora skärmar fyller tavlan sidans återstående höjd och varje kolumn scrollar inuti. */}
+      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:min-h-0 lg:flex-1 lg:snap-none lg:grid-cols-6 lg:overflow-visible lg:px-0">
         {columns.map((column) => (
           <Column key={column.stage} column={column} onMove={onMove} onOpen={onOpen} />
         ))}
@@ -121,19 +124,22 @@ function Column({ column, onMove, onOpen }: { column: BoardColumn } & Pick<Props
     <section
       ref={setNodeRef}
       aria-label={b.columnLabel(label, column.cards.length)}
-      className={`flex w-64 shrink-0 snap-start flex-col rounded-lg bg-subtle p-2 lg:w-auto ${
-        isOver ? 'ring-2 ring-focus' : ''
-      }`}
+      className={`flex w-64 shrink-0 snap-start flex-col rounded-xl border-t-4 bg-subtle p-2 transition-shadow lg:min-h-0 lg:w-auto ${
+        STAGE_STYLES[column.stage].topBorder
+      } ${isOver ? 'ring-2 ring-focus' : ''}`}
     >
-      <h2 className="flex items-center justify-between px-1 pb-2 text-sm font-medium">
+      <h2 className="flex items-center gap-2 px-1 pt-1 pb-2 text-sm font-semibold">
+        <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${STAGE_STYLES[column.stage].dot}`} />
         <span className="truncate">{label}</span>
         {/* Antalet ingår redan i kolumnens namn för skärmläsare. */}
-        <span aria-hidden="true" className="rounded-full bg-surface px-2 text-xs text-fg-muted">
+        <span aria-hidden="true" className="ml-auto rounded-full bg-surface px-2 text-xs font-semibold text-fg">
           {column.cards.length}
         </span>
       </h2>
       <SortableContext id={column.stage} items={column.cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
-        <ul className="flex min-h-16 flex-1 flex-col gap-2">
+        {/* Kolumnen scrollar inuti när den fylls, så att rubrikerna alltid syns. Utrymme runt
+            korten så att skugga och lyft vid hover inte klipps av. */}
+        <ul className="flex min-h-16 flex-1 flex-col gap-2 p-1.5 lg:min-h-0 lg:overflow-y-auto">
           {column.cards.length === 0 ? (
             <li className="px-1 py-3 text-center text-xs text-fg-muted">{b.emptyColumn}</li>
           ) : (
@@ -242,8 +248,12 @@ function CardView({
 }) {
   return (
     <div
-      className={`flex items-start gap-1 rounded-md border border-line bg-surface p-1.5 text-sm ${
-        overlay ? 'shadow-lg ring-2 ring-focus' : 'shadow-sm'
+      className={`group flex items-center gap-1 rounded-xl border border-l-4 border-line bg-surface p-1.5 text-sm transition duration-150 ${
+        STAGE_STYLES[card.stage].leftBorder
+      } ${
+        overlay
+          ? 'rotate-1 shadow-xl ring-2 ring-focus'
+          : 'shadow-sm hover:shadow-md motion-safe:hover:-translate-y-0.5'
       }`}
     >
       {handle}
@@ -251,11 +261,14 @@ function CardView({
         type="button"
         onClick={onOpen}
         aria-label={b.openCard(card.candidate_name, card.job_title)}
-        className="min-w-0 flex-1 rounded px-1 py-0.5 text-left hover:bg-subtle"
+        className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1 py-1 text-left"
         tabIndex={overlay ? -1 : undefined}
       >
-        <span className="block truncate font-medium">{card.candidate_name}</span>
-        <span className="block truncate text-xs text-fg-muted">{card.job_title}</span>
+        <Avatar name={card.candidate_name} />
+        <span className="min-w-0">
+          <span className="block truncate font-semibold">{card.candidate_name}</span>
+          <span className="block truncate text-xs text-fg-muted">{card.job_title}</span>
+        </span>
       </button>
       {actions && <div className="flex shrink-0">{actions}</div>}
     </div>

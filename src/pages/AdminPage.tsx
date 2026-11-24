@@ -83,7 +83,7 @@ export default function AdminPage() {
               {(users.data ?? []).map((user) => (
                 <li key={user.id} className="space-y-0.5 px-4 py-3 text-sm">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium">{user.full_name ?? '–'}</span>
+                    <span className="font-medium">{user.full_name ?? t.app.none}</span>
                     <span className="text-xs text-fg-muted">{t.roles[user.role]}</span>
                   </div>
                   <p className="break-all text-fg-muted">{user.email}</p>
@@ -116,10 +116,10 @@ export default function AdminPage() {
                 <tbody className="divide-y divide-line">
                   {(users.data ?? []).map((user) => (
                     <tr key={user.id}>
-                      <td className="px-4 py-2 whitespace-nowrap">{user.full_name ?? '–'}</td>
+                      <td className="px-4 py-2 whitespace-nowrap">{user.full_name ?? t.app.none}</td>
                       <td className="px-4 py-2 break-all">{user.email}</td>
                       <td className="px-4 py-2 whitespace-nowrap">{t.roles[user.role]}</td>
-                      <td className="px-4 py-2 whitespace-nowrap">{user.company?.name ?? '–'}</td>
+                      <td className="px-4 py-2 whitespace-nowrap">{user.company?.name ?? t.app.none}</td>
                       <td className="px-4 py-2 text-right">{passwordButton(user)}</td>
                     </tr>
                   ))}

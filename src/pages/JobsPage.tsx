@@ -10,6 +10,8 @@ import { DEFAULT_JOB_FILTER, JOB_FILTERS, filterJobs, nextStatus, type JobFilter
 import type { Job } from '@/lib/types'
 import Drawer from '@/components/Drawer'
 import JobForm from '@/components/JobForm'
+import JobDetails from '@/components/JobDetails'
+import type { JobWithCount } from '@/data/repositories'
 import { Button, EmptyState, ErrorText, StatusMessage } from '@/components/ui'
 
 export default function JobsPage() {
@@ -36,8 +38,14 @@ export default function JobsPage() {
       { replace: value !== 'new' },
     )
   }
+  const [viewing, setViewing] = useState<JobWithCount | null>(null)
   const [status, setStatus] = useState('')
   const [actionError, setActionError] = useState<string | null>(null)
+
+  const editFromDetails = (job: Job) => {
+    setViewing(null)
+    setEditing(job)
+  }
 
   const save = async (values: JobValues) => {
     if (editing === 'new') await repo.create(company.id, values)
@@ -100,9 +108,20 @@ export default function JobsPage() {
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((job) => (
-            <li key={job.id} className="flex flex-col rounded-lg border border-line bg-surface p-4">
+            <li
+              key={job.id}
+              className="flex flex-col rounded-xl border border-line bg-surface p-4 shadow-sm transition duration-150 hover:shadow-md"
+            >
               <div className="flex items-start justify-between gap-2">
-                <h2 className="font-medium break-words">{job.title}</h2>
+                <h2 className="font-semibold wrap-break-word">
+                  <button
+                    type="button"
+                    onClick={() => setViewing(job)}
+                    className="text-left underline-offset-2 hover:underline"
+                  >
+                    {job.title}
+                  </button>
+                </h2>
                 <span
                   className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
                     job.status === 'open' ? 'bg-success-soft text-success' : 'bg-subtle text-fg-muted'
@@ -131,6 +150,12 @@ export default function JobsPage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {viewing && (
+        <Drawer title={viewing.title} onClose={() => setViewing(null)}>
+          <JobDetails job={viewing} onEdit={() => editFromDetails(viewing)} />
+        </Drawer>
       )}
 
       {editing && (
