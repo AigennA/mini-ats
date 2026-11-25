@@ -129,11 +129,11 @@ insert into public.applications (id, company_id, candidate_id, job_id) values
    '33333333-3333-3333-3333-33333333333a', '22222222-2222-2222-2222-22222222222a');
 
 select throws_ok(
-  $update public.applications set ai_score = 11 where id = '44444444-4444-4444-4444-44444444444a'$,
+  $$update public.applications set ai_score = 11 where id = '44444444-4444-4444-4444-44444444444a'$$,
   '23514', null, 'AI-betyget kan inte vara över 10');
 
 select lives_ok(
-  $update public.applications set ai_score = 10, ai_summary = '{"summary":"ok"}' where id = '44444444-4444-4444-4444-44444444444a'$,
+  $$update public.applications set ai_score = 10, ai_summary = '{"summary":"ok"}' where id = '44444444-4444-4444-4444-44444444444a'$$,
   'AI-betyg 1–10 med motivering kan sparas');
 
 select * from finish();
