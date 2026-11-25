@@ -26,7 +26,7 @@ Knappen är inaktiv med en förklaring när CV saknas eller jobbet saknar beskri
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | K1  | CV laddas upp som PDF, högst 5 MB. Typen kontrolleras både i webbläsaren och i funktionen (filens första byte `%PDF`).                                                                          |
 | K2  | CV lagras i en **privat** bucket `cvs`, sökväg `{company_id}/{candidate_id}/{uuid}.pdf`. RLS: bara det egna företaget och admin kan läsa och skriva.                                            |
-| K3  | Edge Function `score-cv` tar `{ application_id }`. Den använder **anroparens session** (inte service role), så att RLS avgör vad den får läsa och skriva.                                       |
+| K3  | Edge Function `score-cv` tar `{ application_id }`. Anroparen identifieras med sin session och behörigheten (eget företag eller admin) kontrolleras innan något läses. Se BESLUT.md.             |
 | K4  | Funktionen skickar CV (PDF som `document`-block) och jobbets titel och beskrivning till Claude och får **strukturerad JSON** tillbaka (`output_config.format`), som valideras innan den sparas. |
 | K5  | Resultatet sparas i `applications.ai_score` (1–10) och `applications.ai_summary` (jsonb: `summary`, `strengths[]`, `gaps[]`, `model`, `scored_at`).                                             |
 | K6  | Tavlan och kandidatpanelen uppdateras via realtid (finns redan för `applications`).                                                                                                             |

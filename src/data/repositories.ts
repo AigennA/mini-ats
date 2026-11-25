@@ -55,6 +55,8 @@ export interface ApplicationsRepository {
   create(input: { companyId: string; candidateId: string; jobId: string }): Promise<void>
   setStage(id: string, stage: Stage): Promise<void>
   remove(id: string): Promise<void>
+  /** AI-bedömning av kandidatens CV mot jobbet (Edge Function score-cv). Felet har en svensk text. */
+  scoreCv(id: string): Promise<void>
 }
 
 export interface ActivitiesRepository {

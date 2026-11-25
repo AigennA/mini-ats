@@ -260,7 +260,11 @@ function CardView({
       <button
         type="button"
         onClick={onOpen}
-        aria-label={b.openCard(card.candidate_name, card.job_title)}
+        aria-label={
+          card.ai_score === null
+            ? b.openCard(card.candidate_name, card.job_title)
+            : `${b.openCard(card.candidate_name, card.job_title)}, ${t.ai.badgeLabel(card.ai_score)}`
+        }
         className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1 py-1 text-left"
         tabIndex={overlay ? -1 : undefined}
       >
@@ -269,6 +273,11 @@ function CardView({
           <span className="block truncate font-semibold">{card.candidate_name}</span>
           <span className="block truncate text-xs text-fg-muted">{card.job_title}</span>
         </span>
+        {card.ai_score !== null && (
+          <span className="ml-auto shrink-0 rounded bg-subtle px-1.5 py-0.5 text-xs font-semibold text-fg">
+            {t.ai.badge(card.ai_score)}
+          </span>
+        )}
       </button>
       {actions && <div className="flex shrink-0">{actions}</div>}
     </div>

@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(16);
 
 insert into public.companies (id, name) values
   ('00000000-0000-0000-0000-00000000000a', 'Bolag A'),
@@ -118,6 +118,23 @@ select throws_ok(
   $$insert into storage.objects (bucket_id, name) values
     ('annan', '00000000-0000-0000-0000-00000000000a/33333333-3333-3333-3333-33333333333a/cv.pdf')$$,
   null, null, 'policyerna ger inte åtkomst till andra buckets');
+
+-- AI-betyget (spec 001, K5) ------------------------------------------------------------------
+
+reset role;
+insert into public.jobs (id, company_id, title) values
+  ('22222222-2222-2222-2222-22222222222a', '00000000-0000-0000-0000-00000000000a', 'Jobb A');
+insert into public.applications (id, company_id, candidate_id, job_id) values
+  ('44444444-4444-4444-4444-44444444444a', '00000000-0000-0000-0000-00000000000a',
+   '33333333-3333-3333-3333-33333333333a', '22222222-2222-2222-2222-22222222222a');
+
+select throws_ok(
+  $$update public.applications set ai_score = 11 where id = '44444444-4444-4444-4444-44444444444a'$$,
+  '23514', null, 'AI-betyget kan inte vara över 10');
+
+select lives_ok(
+  $$update public.applications set ai_score = 10, ai_summary = '{"summary":"ok"}' where id = '44444444-4444-4444-4444-44444444444a'$$,
+  'AI-betyg 1–10 med motivering kan sparas');
 
 select * from finish();
 rollback;
