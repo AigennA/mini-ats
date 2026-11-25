@@ -68,6 +68,22 @@ describe('ThemeSwitcher', () => {
     expect(screen.getByRole('button', { name: t.theme.light })).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('har en kompakt storlek som ändå uppfyller minsta träffyta 24 px (WCAG 2.5.8)', () => {
+    mockSystemDark(false)
+    render(
+      <ThemeProvider>
+        <ThemeSwitcher size="sm" />
+      </ThemeProvider>,
+    )
+    for (const button of screen.getAllByRole('button')) expect(button).toHaveClass('h-6', 'w-6')
+  })
+
+  it('är normalstor som standard', () => {
+    mockSystemDark(false)
+    renderSwitcher()
+    for (const button of screen.getAllByRole('button')) expect(button).toHaveClass('h-8', 'w-8')
+  })
+
   it('ignorerar ett ogiltigt sparat värde', () => {
     mockSystemDark(false)
     localStorage.setItem(THEME_STORAGE_KEY, 'neon')
