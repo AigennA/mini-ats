@@ -11,6 +11,7 @@ export type BoardCard = {
   position: number
   candidate_name: string
   job_title: string
+  ai_score: number | null
 }
 
 export type BoardColumn = { stage: Stage; cards: BoardCard[] }

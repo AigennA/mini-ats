@@ -55,8 +55,18 @@ export type Application = {
   stage: Stage
   position: number
   ai_score: number | null
+  ai_summary: AiSummary | null
   created_at: string
   updated_at: string
+}
+
+/** Sparas av Edge Functionen score-cv (spec 001). */
+export type AiSummary = {
+  summary: string
+  strengths: string[]
+  gaps: string[]
+  model: string
+  scored_at: string
 }
 
 export type ActivityType = 'candidate_created' | 'application_created' | 'stage_changed'

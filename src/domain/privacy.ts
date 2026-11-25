@@ -1,7 +1,8 @@
 import { t } from '@/i18n/sv'
 import { describeActivity } from './activity'
 import { stageLabel } from './stages'
-import type { Activity, Application, Candidate } from '@/lib/types'
+import type { Activity, AiSummary, Application, Candidate } from '@/lib/types'
+import { cvDisplayName } from './cv'
 
 // GDPR-stöd: lagringsminimering (art. 5) och rätt till tillgång/dataportabilitet (art. 15, 20).
 
@@ -37,7 +38,15 @@ export type CandidateExport = {
     /** Filnamnet på uppladdat CV, om det finns. */
     cv_file: string | null
   }
-  applications: { job: string; stage: string; ai_score: number | null; created_at: string; updated_at: string }[]
+  applications: {
+    job: string
+    stage: string
+    ai_score: number | null
+    /** AI-bedömningens motivering, så att kandidaten kan se vad betyget bygger på (art. 15). */
+    ai_assessment: AiSummary | null
+    created_at: string
+    updated_at: string
+  }[]
   history: { at: string; by: string | null; event: string }[]
 }
 
@@ -61,7 +70,7 @@ export function buildCandidateExport(input: {
       phone: c.phone,
       linkedin_url: c.linkedin_url,
       notes: c.notes,
-      cv_file: c.cv_path ? (c.cv_path.split('/').at(-1) ?? null) : null,
+      cv_file: c.cv_path ? cvDisplayName(c.cv_path) : null,
       created_at: c.created_at,
       updated_at: c.updated_at,
     },
@@ -69,6 +78,7 @@ export function buildCandidateExport(input: {
       job: jobTitles.get(a.job_id) ?? t.panel.unknownJob,
       stage: stageLabel(a.stage),
       ai_score: a.ai_score,
+      ai_assessment: a.ai_summary,
       created_at: a.created_at,
       updated_at: a.updated_at,
     })),

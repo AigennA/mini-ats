@@ -103,7 +103,7 @@ export const sv = {
       {
         heading: 'Vilka uppgifter sparas?',
         body: [
-          'Om kandidater: namn, e-post, telefon, LinkedIn-länk, anteckningar, CV (PDF) om kunden laddat upp ett, vilka jobb kandidaten är aktuell för, steg i processen och en historik över ändringar.',
+          'Om kandidater: namn, e-post, telefon, LinkedIn-länk, anteckningar, CV (PDF) om kunden laddat upp ett, en AI-bedömning av CV:t om kunden bett om en, vilka jobb kandidaten är aktuell för, steg i processen och en historik över ändringar.',
           'Om användare av tjänsten: namn, e-postadress och roll.',
         ],
       },
@@ -118,6 +118,7 @@ export const sv = {
         body: [
           'Databasen och inloggningen ligger hos Supabase i Stockholm (EU). Själva webbsidan (koden, inga kandidatuppgifter) levereras av Vercel, som kan logga IP-adresser för drift och säkerhet. Båda är underbiträden. Varje kund ser bara sina egna uppgifter, vilket kontrolleras i databasen och testas automatiskt.',
           'CV-filer ligger i en privat lagringsyta hos Supabase i Stockholm. Bara kundens egna användare kan öppna dem, och då via en länk som slutar gälla efter en minut.',
+          'När kunden ber om en AI-bedömning skickas CV:t och jobbannonsen till Anthropic (USA), som tar fram ett förslag till betyg med AI-modellen Claude. Anthropic är underbiträde och använder inte uppgifterna för att träna sina modeller. Bedömningen är bara ett stöd: beslutet fattas alltid av en människa, och inga kandidater flyttas eller avböjs automatiskt.',
           'Tjänsten använder inga cookies för spårning eller annonser och laddar inga typsnitt eller skript från tredje part. Webbläsarens lagring används bara för inloggningen och inställningar, se listan under Cookies.',
         ],
       },
@@ -375,6 +376,23 @@ export const sv = {
     unknownJob: 'borttaget jobb',
     unknownActor: 'Okänd',
   },
+  ai: {
+    assess: 'Bedöm CV med AI',
+    reassess: 'Bedöm igen',
+    assessing: 'Bedömer CV:t…',
+    assessFor: (job: string) => `Bedöm CV med AI för ${job}`,
+    done: 'CV:t är bedömt.',
+    needCv: 'Ladda upp ett CV för att kunna bedöma det.',
+    needDescription: 'Jobbet saknar beskrivning att bedöma mot.',
+    failed: 'Kunde inte bedöma CV:t. Försök igen.',
+    score: (score: number) => `AI-betyg ${score}/10`,
+    badge: (score: number) => `AI ${score}/10`,
+    badgeLabel: (score: number) => `AI-betyg ${score} av 10`,
+    strengths: 'Styrkor',
+    gaps: 'Luckor',
+    meta: (model: string, date: string) => `${model}, ${date}`,
+    disclaimer: 'AI-förslag. Beslutet fattas av dig.',
+  },
   cv: {
     heading: 'CV',
     field: `CV (PDF, högst ${CV_MAX_MB} MB)`,
@@ -389,7 +407,7 @@ export const sv = {
     removed: 'CV:t är borttaget.',
     current: (name: string) => `Uppladdat: ${name}`,
     errors: {
-      notPdf: 'CV:t måste vara en PDF-fil.',
+      notPdf: 'CV:t måste vara en PDF-fil. Har du en Word-fil? Välj Arkiv → Spara som → PDF i Word.',
       tooLarge: `CV:t får vara högst ${CV_MAX_MB} MB.`,
       empty: 'Filen är tom.',
       uploadFailed: 'Kunde inte ladda upp CV:t. Försök igen.',

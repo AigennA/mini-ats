@@ -13,6 +13,7 @@ import type { Job, Stage } from '@/lib/types'
 import Drawer from './Drawer'
 import CandidateForm from './CandidateForm'
 import CvSection from './CvSection'
+import AiAssessment from './AiAssessment'
 import { Button, ErrorText, Field, StatusMessage, controlClass } from './ui'
 
 type Props = {
@@ -41,6 +42,7 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
   const [confirm, setConfirm] = useState<{ kind: 'candidate' } | { kind: 'application'; id: string } | null>(null)
 
   const jobTitles = useMemo(() => new Map(jobs.map((j) => [j.id, j.title])), [jobs])
+  const jobsWithDescription = useMemo(() => new Set(jobs.filter((j) => j.description?.trim()).map((j) => j.id)), [jobs])
   const appliedJobIds = new Set((applications.data ?? []).map((a) => a.job_id))
   const availableJobs = jobs.filter((j) => j.status === 'open' && !appliedJobIds.has(j.id))
 
@@ -250,6 +252,13 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
                           </Button>
                         )}
                       </div>
+                      <AiAssessment
+                        application={a}
+                        jobTitle={title}
+                        jobHasDescription={jobsWithDescription.has(a.job_id)}
+                        hasCv={Boolean(c.cv_path)}
+                        onScored={() => Promise.all([applications.reload(), onChanged()]).then(() => undefined)}
+                      />
                     </li>
                   )
                 })}
