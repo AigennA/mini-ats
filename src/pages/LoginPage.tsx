@@ -47,11 +47,11 @@ export default function LoginPage() {
     // så att det varken ligger tätt under bandet eller lämnar en stor tom yta nedanför.
     <div className="relative grid min-h-full grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-1">
       {/* Temaväljaren hör till hela sidan: övre högra hörnet, i höjd med logotypen och lika stor. */}
-      <div className="absolute top-8 right-6 z-10 sm:right-10 lg:top-6 lg:right-6">
+      <div className="absolute top-9 right-6 z-10 sm:right-10 lg:top-15 lg:right-8">
         <ThemeSwitcher size="sm" />
       </div>
       <aside className="flex min-h-[33dvh] flex-col justify-between gap-8 bg-brand px-6 py-8 text-on-brand sm:px-10 lg:px-14 lg:py-14">
-        <Logo tone="onBrand" />
+        <Logo tone="onBrand" size="lg" />
         <div className="space-y-6">
           <p className="font-brand text-2xl font-bold tracking-tight sm:text-4xl">{l.tagline}</p>
           <ul className="hidden space-y-3 text-on-brand-muted sm:block">
