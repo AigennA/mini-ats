@@ -10,8 +10,15 @@ const ICONS: Record<ThemePreference, string> = {
 
 // Tre lägen som en knappgrupp; varje knapp har ett namn för skärmläsare och visar sitt läge.
 // Gruppen har en egen yta, så ikonerna syns även på den färgade varumärkesytan (WCAG 1.4.11).
-export default function ThemeSwitcher() {
+// sm används bredvid den lilla logotypen; 24 px är minsta träffyta enligt WCAG 2.5.8.
+const SIZES = {
+  md: { button: 'h-8 w-8', icon: 16 },
+  sm: { button: 'h-6 w-6', icon: 14 },
+} as const
+
+export default function ThemeSwitcher({ size = 'md' }: { size?: keyof typeof SIZES }) {
   const { preference, setPreference } = useTheme()
+  const s = SIZES[size]
 
   return (
     <div
@@ -27,14 +34,14 @@ export default function ThemeSwitcher() {
           aria-label={t.theme[option]}
           title={t.theme[option]}
           onClick={() => setPreference(option)}
-          className={`flex h-8 w-8 items-center justify-center rounded ${
+          className={`flex ${s.button} items-center justify-center rounded ${
             preference === option ? 'bg-subtle text-fg' : 'text-fg-muted hover:text-fg'
           }`}
         >
           <svg
             aria-hidden="true"
-            width="16"
-            height="16"
+            width={s.icon}
+            height={s.icon}
             viewBox="0 0 20 20"
             fill="none"
             stroke="currentColor"

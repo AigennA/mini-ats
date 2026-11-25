@@ -43,13 +43,14 @@ export default function LoginPage() {
     signedOutReason === 'idle' ? l.signedOutIdle : signedOutReason === 'expired' ? l.signedOutExpired : null
 
   return (
-    // På mobil tar varumärkesbandet bara den höjd det behöver; formuläret får resten.
+    // På mobil är varumärkesbandet en tredjedel av skärmen och formuläret centreras i resten,
+    // så att det varken ligger tätt under bandet eller lämnar en stor tom yta nedanför.
     <div className="relative grid min-h-full grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-1">
-      {/* Temaväljaren hör till hela sidan, så den sitter i sidans övre högra hörn på alla skärmar. */}
-      <div className="absolute top-6 right-4 z-10 sm:right-6">
-        <ThemeSwitcher />
+      {/* Temaväljaren hör till hela sidan: övre högra hörnet, i höjd med logotypen och lika stor. */}
+      <div className="absolute top-8 right-6 z-10 sm:right-10 lg:top-6 lg:right-6">
+        <ThemeSwitcher size="sm" />
       </div>
-      <aside className="flex flex-col gap-8 bg-brand px-6 py-8 text-on-brand sm:px-10 lg:justify-between lg:px-14 lg:py-14">
+      <aside className="flex min-h-[33dvh] flex-col justify-between gap-8 bg-brand px-6 py-8 text-on-brand sm:px-10 lg:px-14 lg:py-14">
         <Logo tone="onBrand" />
         <div className="space-y-6">
           <p className="font-brand text-2xl font-bold tracking-tight sm:text-4xl">{l.tagline}</p>
@@ -77,7 +78,7 @@ export default function LoginPage() {
         <MiniBoard />
       </aside>
 
-      <main className="flex items-start justify-center px-4 py-10 sm:px-8 lg:items-center lg:py-12">
+      <main className="flex items-center justify-center px-4 py-10 sm:px-8 lg:py-12">
         <form onSubmit={onSubmit} className="w-full max-w-sm space-y-5">
           <div className="space-y-1">
             <h1 className="font-brand text-2xl font-bold tracking-tight">{l.title}</h1>
