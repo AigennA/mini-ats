@@ -43,7 +43,12 @@ export default function LoginPage() {
     signedOutReason === 'idle' ? l.signedOutIdle : signedOutReason === 'expired' ? l.signedOutExpired : null
 
   return (
-    <div className="grid min-h-full lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    // På mobil tar varumärkesbandet bara den höjd det behöver; formuläret får resten.
+    <div className="relative grid min-h-full grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-1">
+      {/* Temaväljaren hör till hela sidan, så den sitter i sidans övre högra hörn på alla skärmar. */}
+      <div className="absolute top-6 right-4 z-10 sm:right-6">
+        <ThemeSwitcher />
+      </div>
       <aside className="flex flex-col gap-8 bg-brand px-6 py-8 text-on-brand sm:px-10 lg:justify-between lg:px-14 lg:py-14">
         <Logo tone="onBrand" />
         <div className="space-y-6">
@@ -67,14 +72,12 @@ export default function LoginPage() {
               </li>
             ))}
           </ul>
+          <StageStripes />
         </div>
         <MiniBoard />
       </aside>
 
-      <main className="relative flex items-center justify-center px-4 py-12 sm:px-8">
-        <div className="absolute top-4 right-4">
-          <ThemeSwitcher />
-        </div>
+      <main className="flex items-start justify-center px-4 py-10 sm:px-8 lg:items-center lg:py-12">
         <form onSubmit={onSubmit} className="w-full max-w-sm space-y-5">
           <div className="space-y-1">
             <h1 className="font-brand text-2xl font-bold tracking-tight">{l.title}</h1>
@@ -141,6 +144,17 @@ const MINI_COLUMNS = [
   { dot: 'bg-stage-interview', cards: 2 },
   { dot: 'bg-stage-hired', cards: 1 },
 ]
+
+// På små skärmar får miniatyrtavlan inte plats; stegens färger visas i stället som linjer.
+function StageStripes() {
+  return (
+    <div aria-hidden="true" data-testid="login-stripes" className="flex gap-3 lg:hidden">
+      {MINI_COLUMNS.map((column) => (
+        <span key={column.dot} className={`h-2 flex-1 rounded-full ${column.dot}`} />
+      ))}
+    </div>
+  )
+}
 
 function MiniBoard() {
   return (
