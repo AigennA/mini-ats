@@ -12,6 +12,7 @@ import { downloadJson } from '@/lib/download'
 import type { Job, Stage } from '@/lib/types'
 import Drawer from './Drawer'
 import CandidateForm from './CandidateForm'
+import CvSection from './CvSection'
 import { Button, ErrorText, Field, StatusMessage, controlClass } from './ui'
 
 type Props = {
@@ -111,9 +112,13 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
     }
   }
 
+  // CV-filen tas bort först (GDPR): går det inte, finns kandidaten kvar så att inga
+  // personuppgifter blir kvar i lagringen utan en rad som pekar på dem.
   const deleteCandidate = async () => {
     setError(null)
     try {
+      const cvPath = candidate.data?.cv_path
+      if (cvPath) await repos.cvs.remove(cvPath)
       await repos.candidates.remove(candidateId)
       await onDeleted()
     } catch {
@@ -192,6 +197,8 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
               </dl>
             )}
           </section>
+
+          <CvSection companyId={company.id} candidateId={c.id} cvPath={c.cv_path} onChanged={candidate.reload} />
 
           <section aria-labelledby="panel-jobs" className="space-y-3">
             <h3 id="panel-jobs" className="font-medium">

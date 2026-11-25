@@ -40,6 +40,8 @@ export interface CandidatesRepository {
   get(id: string): Promise<Candidate | null>
   create(companyId: string, values: CandidateValues): Promise<Candidate>
   update(id: string, values: CandidateValues): Promise<void>
+  /** Kopplar en uppladdad fil till kandidaten, eller tar bort kopplingen (null). */
+  setCvPath(id: string, path: string | null): Promise<void>
   remove(id: string): Promise<void>
 }
 
@@ -84,10 +86,20 @@ export interface AdminRepository {
   setPassword(userId: string, password: string): Promise<void>
 }
 
+/** CV-filer i den privata bucketen. Sökvägen är {företag}/{kandidat}/{id}_{namn}.pdf. */
+export interface CvsRepository {
+  /** Laddar upp filen och returnerar sökvägen. */
+  upload(companyId: string, candidateId: string, file: File): Promise<string>
+  remove(path: string): Promise<void>
+  /** En kortlivad länk för att öppna filen. */
+  openUrl(path: string): Promise<string>
+}
+
 export type Repositories = {
   companies: CompaniesRepository
   jobs: JobsRepository
   candidates: CandidatesRepository
+  cvs: CvsRepository
   applications: ApplicationsRepository
   activities: ActivitiesRepository
   admin: AdminRepository

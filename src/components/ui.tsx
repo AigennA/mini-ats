@@ -6,6 +6,10 @@ import { useId, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'reac
 export const controlClass =
   'w-full rounded-md border border-control bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-muted aria-[invalid=true]:border-danger'
 
+/** Filväljare med en knapp som ser ut som Button (secondary). */
+export const fileInputClass =
+  'block w-full text-sm text-fg-muted file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-md file:border file:border-control file:bg-surface file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg hover:file:bg-subtle'
+
 type Variant = 'primary' | 'secondary' | 'danger'
 
 const variants: Record<Variant, string> = {
