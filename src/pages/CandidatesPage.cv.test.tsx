@@ -36,6 +36,15 @@ const openCandidate = async (user: ReturnType<typeof setup>['user'], name: strin
 describe('CV i kandidatpanelen', () => {
   afterEach(() => vi.restoreAllMocks())
 
+  it('visar anteckningarna som en egen, rubricerad del', async () => {
+    const { user, data } = setup()
+    data.candidates[0].notes = 'Stark i Python.\nVill jobba hybrid.'
+    const panel = await openCandidate(user, 'Anna Andersson')
+    const notes = within(panel).getByRole('region', { name: t.candidates.fields.notes })
+    expect(notes).toHaveTextContent('Stark i Python.')
+    expect(notes).toHaveTextContent('Vill jobba hybrid.')
+  })
+
   it('visar kandidatens avatar bredvid namnet i panelens rubrik, som på tavlan', async () => {
     const { user } = setup()
     const panel = await openCandidate(user, 'Anna Andersson')
