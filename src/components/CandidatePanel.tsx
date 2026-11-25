@@ -13,6 +13,7 @@ import type { Job, Stage } from '@/lib/types'
 import Drawer from './Drawer'
 import CandidateForm from './CandidateForm'
 import CvSection from './CvSection'
+import Avatar from './Avatar'
 import AiAssessment from './AiAssessment'
 import { Button, ErrorText, Field, StatusMessage, controlClass } from './ui'
 
@@ -131,7 +132,11 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
   const c = candidate.data
 
   return (
-    <Drawer title={c?.full_name ?? t.app.loading} onClose={onClose}>
+    <Drawer
+      title={c?.full_name ?? t.app.loading}
+      leading={c ? <Avatar name={c.full_name} size="md" /> : undefined}
+      onClose={onClose}
+    >
       {candidate.loading ? (
         <p className="text-sm text-fg-muted">{t.app.loading}</p>
       ) : !c ? (

@@ -36,6 +36,13 @@ const openCandidate = async (user: ReturnType<typeof setup>['user'], name: strin
 describe('CV i kandidatpanelen', () => {
   afterEach(() => vi.restoreAllMocks())
 
+  it('visar kandidatens avatar bredvid namnet i panelens rubrik, som på tavlan', async () => {
+    const { user } = setup()
+    const panel = await openCandidate(user, 'Anna Andersson')
+    const heading = within(panel).getByRole('heading', { level: 2, name: 'Anna Andersson' })
+    expect(heading.parentElement).toHaveTextContent('AA')
+  })
+
   it('laddar upp ett CV i kandidatens mapp och visar det, utan tillgänglighetsfel', async () => {
     const { user, repos } = setup()
     const panel = await openCandidate(user, 'Anna Andersson')

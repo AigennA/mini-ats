@@ -39,6 +39,17 @@ describe('Drawer', () => {
     expect(await axeViolations(container)).toEqual([])
   })
 
+  it('kan visa något före titeln, t.ex. en avatar, utan att det ändrar dialogens namn', () => {
+    render(
+      <Drawer title="Sara Lindqvist" leading={<span data-testid="avatar">SL</span>} onClose={() => {}}>
+        <p>Innehåll</p>
+      </Drawer>,
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Sara Lindqvist' })
+    expect(screen.getByTestId('avatar')).toBeInTheDocument()
+    expect(dialog).toContainElement(screen.getByTestId('avatar'))
+  })
+
   it('flyttar fokus in i panelen när den öppnas', async () => {
     const user = userEvent.setup()
     render(<Harness />)
