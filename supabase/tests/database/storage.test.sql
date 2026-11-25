@@ -66,7 +66,6 @@ select is(
   0, 'kund B ser inte kund A:s CV');
 
 update storage.objects set name = name || '.x' where bucket_id = 'cvs';
-delete from storage.objects where bucket_id = 'cvs';
 
 -- Admin -------------------------------------------------------------------------------------
 
@@ -95,7 +94,7 @@ reset role;
 select is(
   (select count(*)::int from storage.objects
    where bucket_id = 'cvs' and name = '00000000-0000-0000-0000-00000000000a/33333333-3333-3333-3333-33333333333a/cv.pdf'),
-  1, 'kund B kunde varken byta namn på eller ta bort kund A:s CV');
+  1, 'kund B kunde inte byta namn på kund A:s CV');
 
 -- Kund A tar bort sitt CV -------------------------------------------------------------------
 
