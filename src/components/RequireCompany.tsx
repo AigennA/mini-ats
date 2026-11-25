@@ -19,7 +19,7 @@ export default function RequireCompany({ children }: { children: ReactNode }) {
     return (
       <div className="mx-auto max-w-md space-y-3">
         <ErrorText>{t.app.companyMissing}</ErrorText>
-        <Button onClick={signOut}>{t.nav.signOut}</Button>
+        <Button onClick={() => signOut()}>{t.nav.signOut}</Button>
       </div>
     )
   }

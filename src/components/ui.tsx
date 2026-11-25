@@ -1,4 +1,4 @@
-import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useId, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react'
 
 // Delade byggstenar så att formulär och knappar ser ut och beter sig likadant överallt
 // (heuristik: konsekvens och standarder). Bara semantiska färgtokens från index.css.
@@ -25,7 +25,7 @@ export function Button({
   className = '',
   type = 'button',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; ref?: Ref<HTMLButtonElement> }) {
   return <button type={type} className={`${buttonBase} ${variants[variant]} ${className}`} {...props} />
 }
 

@@ -8,6 +8,9 @@ import { Button, ErrorText, Field, controlClass } from '@/components/ui'
 import ThemeSwitcher from '@/theme/ThemeSwitcher'
 import Logo from '@/components/Logo'
 import { ContactLink } from '@/components/ContactLink'
+import OfflineBanner from '@/components/OfflineBanner'
+import { writeLastActivity } from '@/lib/idle'
+import { clearSignOutReason, readSignOutReason } from '@/lib/signOutReason'
 
 const l = t.login
 
@@ -19,6 +22,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  // Läses en gång: varför man senast loggades ut, om det inte var ens eget val.
+  const [signedOutReason] = useState(readSignOutReason)
 
   if (session) return <Navigate to="/" replace />
 
@@ -26,10 +31,16 @@ export default function LoginPage() {
     e.preventDefault()
     setSubmitting(true)
     setError(null)
+    // Ny klocka för inaktivitet innan sessionen finns, så att en gammal tidpunkt inte loggar ut direkt.
+    writeLastActivity(Date.now())
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) setError(l.failed)
+    else clearSignOutReason()
     setSubmitting(false)
   }
+
+  const signedOutMessage =
+    signedOutReason === 'idle' ? l.signedOutIdle : signedOutReason === 'expired' ? l.signedOutExpired : null
 
   return (
     <div className="grid min-h-full lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -69,6 +80,13 @@ export default function LoginPage() {
             <h1 className="font-brand text-2xl font-bold tracking-tight">{l.title}</h1>
             <p className="text-sm text-fg-muted">{l.subtitle}</p>
           </div>
+
+          <OfflineBanner />
+          {signedOutMessage && (
+            <p role="status" className="rounded-md bg-subtle px-3 py-2 text-sm">
+              {signedOutMessage}
+            </p>
+          )}
 
           <Field label={l.email}>
             {(p) => (

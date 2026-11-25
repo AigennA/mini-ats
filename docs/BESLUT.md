@@ -125,3 +125,39 @@ Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
 **Varför:** Enkelt och utan ny databasfunktion. För en första kund med tiotals jobb och några hundra kandidater är datamängden liten.
 
 **När det ska ändras:** Vid tusentals ansökningar per kund. Då räknas stegen i databasen (en vy eller RPC grupperad på jobb och steg) så att bara antalen skickas.
+
+---
+
+## 2026-11-25 – Automatisk utloggning efter 30 minuter utan aktivitet
+
+**Beslut:** Den som inte gjort något i appen på 30 minuter (`IDLE_TIMEOUT_MINUTES`) loggas ut. En minut innan (`IDLE_WARNING_SECONDS`) visas en varning med knapparna "Fortsätt vara inloggad" och "Logga ut nu". Efteråt förklarar inloggningssidan varför man loggades ut. Beslutet togs tillsammans med projektägaren.
+
+**Varför:**
+
+- **Personuppgifter:** Mini-ATS innehåller kandidaters namn, kontaktuppgifter och anteckningar. GDPR art. 32 kräver lämpliga tekniska åtgärder, och utloggning vid inaktivitet är en vanlig sådan (även OWASP rekommenderar det).
+- **Delade datorer:** Rekryterare sitter ofta på kontor. En flik som lämnas öppen ska inte ge nästa person tillgång till kandidaterna.
+- **Supabase loggar aldrig ut av sig själv:** Inloggningstoken förnyas automatiskt i bakgrunden, så utan detta är man inloggad tills man själv loggar ut. Det märktes när appen stod öppen över natten.
+
+**Hur:**
+
+- Senaste aktivitet (mus, tangentbord, scroll, touch) sparas i `localStorage`. Alla flikar delar alltså samma klocka och loggas ut samtidigt.
+- Tiden räknas från klockan, inte med en timer, så det blir rätt även när datorn har sovit.
+- Under varningen räknas inte musrörelser. Man måste välja att stanna (eller trycka Escape), så att en råkad musrörelse inte döljer varningen.
+- Varningen är en `alertdialog` som tar fokus och håller det, och skärmläsare får en påminnelse vid 30 och 10 sekunder. Det uppfyller WCAG 2.2.1 (Timing Adjustable): användaren varnas och kan förlänga med en enkel åtgärd.
+
+**Alternativ:** Supabases egen tidsgräns för sessioner (kräver Pro-plan och fungerar på serversidan, utan varning). 15 minuter avbryter för ofta, till exempel mitt i en intervju. 60 minuter ger för stort fönster på en delad dator. 30 minuter är en vanlig nivå för affärssystem med personuppgifter.
+
+---
+
+## 2026-11-25 – Felhantering: 404-sida, felsida, offline och utgången session
+
+**Beslut:**
+
+- **404-sida** för okända adresser i stället för att tyst skicka användaren till startsidan.
+- **Felsida (`ErrorBoundary`)** när gränssnittet kraschar, i stället för en vit skärm. Den finns på två nivåer: runt hela appen och runt varje sida. Ett fel på en sida lämnar alltså menyn kvar och försvinner när man byter sida.
+- **Offline-band** när anslutningen försvinner, så att ett misslyckat sparande inte kommer som en överraskning.
+- **Meddelande om utgången session** på inloggningssidan när man loggats ut utan att själv ha bett om det.
+
+**Varför:** Nielsens heuristik "hjälp användaren att känna igen, förstå och återhämta sig från fel". Varje fel ska säga vad som hänt och erbjuda en väg vidare. Felets tekniska text visas aldrig för användaren och skickas inte någonstans. Den skrivs bara till webbläsarens konsol, så inga uppgifter lämnar webbläsaren (se "GDPR i grunden").
+
+**Alternativ:** En tjänst för felrapportering (t.ex. Sentry) ger bättre överblick i drift, men är ett nytt personuppgiftsbiträde. Den kan läggas till när det finns en riktig kund och ett PUB-avtal.
