@@ -134,7 +134,8 @@ export default function LoginPage() {
   )
 }
 
-// Dekorativ miniatyr av tavlan, ritad med samma stegfärger som appen. Inga bilder behövs.
+// Dekorativ miniatyr av tavlan, ritad med samma stegfärger som appen. Kortens linjer har
+// kolumnens stegfärg, så att färgen binder ihop kort och steg. Inga bilder behövs.
 const MINI_COLUMNS = [
   { dot: 'bg-stage-new', cards: 3 },
   { dot: 'bg-stage-interview', cards: 2 },
@@ -150,7 +151,7 @@ function MiniBoard() {
           {Array.from({ length: column.cards }, (_, i) => (
             <div key={i} className="flex items-center gap-2 rounded-lg bg-on-brand/15 p-2">
               <span className="h-5 w-5 shrink-0 rounded-full bg-on-brand/40" />
-              <span className="h-2 flex-1 rounded-full bg-on-brand/40" />
+              <span className={`h-2 flex-1 rounded-full ${column.dot}`} />
             </div>
           ))}
         </div>
