@@ -13,6 +13,7 @@ import Drawer from '@/components/Drawer'
 import CandidateForm from '@/components/CandidateForm'
 import CandidatePanel from '@/components/CandidatePanel'
 import Avatar from '@/components/Avatar'
+import { attachCv } from '@/data/attachCv'
 import { Button, EmptyState, ErrorText, Field, StatusMessage, controlClass } from '@/components/ui'
 
 export default function CandidatesPage() {
@@ -58,9 +59,17 @@ export default function CandidatesPage() {
 
   // Kandidaten sparas först. Om kopplingen till jobbet sedan misslyckas stängs formuläret ändå,
   // så att ett nytt försök inte skapar en dubblett, och felet visas medan kandidaten öppnas.
-  const create = async (values: CandidateValues, selectedJobId: string | null) => {
+  const create = async (values: CandidateValues, selectedJobId: string | null, cv: File | null) => {
     setActionError(null)
     const candidate = await repos.candidates.create(company.id, values)
+    // Samma princip för CV:t: kandidaten finns redan, så ett fel här visas i stället för att stoppa.
+    if (cv) {
+      try {
+        await attachCv(repos, company.id, candidate.id, cv)
+      } catch {
+        setActionError(t.cv.errors.uploadFailed)
+      }
+    }
     if (selectedJobId) {
       try {
         await repos.applications.create({ companyId: company.id, candidateId: candidate.id, jobId: selectedJobId })

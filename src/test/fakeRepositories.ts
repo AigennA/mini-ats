@@ -2,6 +2,7 @@ import { vi } from 'vitest'
 import type { CandidateListItem, JobWithCount, Repositories } from '@/data/repositories'
 import type { BoardCard } from '@/domain/board'
 import { countStages } from '@/domain/overview'
+import { cvObjectPath } from '@/domain/cv'
 import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany } from '@/lib/types'
 
 // Minnesbaserade repositories för komponenttester. Varje metod är en vi.fn så att
@@ -128,10 +129,20 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
           values,
         )
       }),
+      setCvPath: vi.fn(async (id, path) => {
+        data.candidates.find((c) => c.id === id)!.cv_path = path
+      }),
       remove: vi.fn(async (id) => {
         data.candidates = data.candidates.filter((c) => c.id !== id)
         data.applications = data.applications.filter((a) => a.candidate_id !== id)
       }),
+    },
+    cvs: {
+      upload: vi.fn(async (companyId: string, candidateId: string, file: File) =>
+        cvObjectPath(companyId, candidateId, nextId('file'), file.name),
+      ),
+      remove: vi.fn(async () => {}),
+      openUrl: vi.fn(async (path: string) => `https://storage.test/signed/${path}`),
     },
     applications: {
       listForBoard: vi.fn(async (companyId: string): Promise<BoardCard[]> =>

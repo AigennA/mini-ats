@@ -36,6 +36,14 @@ export const ACTIVITY_WRITE_INTERVAL_MS = 5_000
 /** localStorage-nyckel för varför man senast loggades ut; visas på inloggningssidan. */
 export const SIGN_OUT_REASON_STORAGE_KEY = 'mini-ats:sign-out-reason'
 
+/** CV-filer (spec 001). Samma gräns och typ som bucketen i migrationen 20261127090000_cv_storage. */
+export const CV_BUCKET = 'cvs'
+export const CV_MAX_MB = 5
+export const CV_MAX_BYTES = CV_MAX_MB * 1024 * 1024
+export const CV_MIME_TYPE = 'application/pdf'
+/** Hur länge en länk för att öppna ett CV gäller. Kort, eftersom filen innehåller personuppgifter. */
+export const CV_URL_TTL_SECONDS = 60
+
 /** Samma minimilängd som Edge Functionen kräver; en källa för båda. */
 export { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../supabase/functions/_shared/validation'
 

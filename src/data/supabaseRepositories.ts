@@ -1,5 +1,6 @@
 import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js'
-import { ACTIVITY_LIMIT } from '@/config'
+import { ACTIVITY_LIMIT, CV_BUCKET, CV_MIME_TYPE, CV_URL_TTL_SECONDS } from '@/config'
+import { cvObjectPath } from '@/domain/cv'
 import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany, Stage } from '@/lib/types'
 import type { BoardCard } from '@/domain/board'
 import { countStages } from '@/domain/overview'
@@ -127,7 +128,21 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
             .single(),
         ),
       update: async (id, values) => affected(await db.from('candidates').update(values).eq('id', id).select('id')),
+      setCvPath: async (id, path) =>
+        affected(await db.from('candidates').update({ cv_path: path }).eq('id', id).select('id')),
       remove: async (id) => affected(await db.from('candidates').delete().eq('id', id).select('id')),
+    },
+
+    cvs: {
+      upload: async (companyId, candidateId, file) => {
+        const path = cvObjectPath(companyId, candidateId, crypto.randomUUID(), file.name)
+        check(await db.storage.from(CV_BUCKET).upload(path, file, { contentType: CV_MIME_TYPE, upsert: false }))
+        return path
+      },
+      remove: async (path) => check(await db.storage.from(CV_BUCKET).remove([path])),
+      openUrl: async (path) =>
+        unwrap<{ signedUrl: string }>(await db.storage.from(CV_BUCKET).createSignedUrl(path, CV_URL_TTL_SECONDS))
+          .signedUrl,
     },
 
     applications: {

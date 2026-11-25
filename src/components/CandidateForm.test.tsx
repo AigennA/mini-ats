@@ -41,6 +41,7 @@ describe('CandidateForm', () => {
         notes: null,
       },
       'job-a',
+      null,
     )
   })
 
