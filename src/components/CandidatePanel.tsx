@@ -13,6 +13,7 @@ import type { Job, Stage } from '@/lib/types'
 import Drawer from './Drawer'
 import CandidateForm from './CandidateForm'
 import CvSection from './CvSection'
+import Avatar from './Avatar'
 import AiAssessment from './AiAssessment'
 import { Button, ErrorText, Field, StatusMessage, controlClass } from './ui'
 
@@ -131,7 +132,11 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
   const c = candidate.data
 
   return (
-    <Drawer title={c?.full_name ?? t.app.loading} onClose={onClose}>
+    <Drawer
+      title={c?.full_name ?? t.app.loading}
+      leading={c ? <Avatar name={c.full_name} size="md" /> : undefined}
+      onClose={onClose}
+    >
       {candidate.loading ? (
         <p className="text-sm text-fg-muted">{t.app.loading}</p>
       ) : !c ? (
@@ -190,13 +195,31 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
                     </dd>
                   </>
                 )}
-                {c.notes && (
-                  <>
-                    <dt className="text-fg-muted">{t.candidates.fields.notes}</dt>
-                    <dd className="whitespace-pre-wrap">{c.notes}</dd>
-                  </>
-                )}
               </dl>
+            )}
+            {/* Anteckningarna är ofta det viktigaste i profilen, så de får en egen, tydlig yta. */}
+            {!editing && c.notes && (
+              <section
+                aria-labelledby="panel-notes"
+                className="rounded-lg border border-line border-l-4 border-l-primary bg-subtle p-3"
+              >
+                <h4 id="panel-notes" className="mb-1 flex items-center gap-1.5 text-sm font-semibold">
+                  <svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    className="text-primary"
+                  >
+                    <path d="M5 3h10v14H5zM8 7h4M8 10h4M8 13h2" />
+                  </svg>
+                  {t.candidates.fields.notes}
+                </h4>
+                <p className="text-sm whitespace-pre-wrap text-fg">{c.notes}</p>
+              </section>
             )}
           </section>
 

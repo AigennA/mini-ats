@@ -31,6 +31,8 @@ export const sv = {
     admin: 'Administration',
     signOut: 'Logga ut',
     adminBadge: 'Admin',
+    signedInAs: 'Inloggad som',
+    roleAndCompany: (role: string, company: string) => `${role} · ${company}`,
   },
   contact: {
     link: 'Kontakt',
@@ -393,6 +395,11 @@ export const sv = {
     meta: (model: string, date: string) => `${model}, ${date}`,
     disclaimer: 'AI-förslag. Beslutet fattas av dig.',
   },
+  files: {
+    /** Ersätter webbläsarens egen text ("Choose file"), som annars följer webbläsarens språk. */
+    choose: 'Välj fil',
+    none: 'Ingen fil vald',
+  },
   cv: {
     heading: 'CV',
     field: `CV (PDF, högst ${CV_MAX_MB} MB)`,
@@ -405,7 +412,8 @@ export const sv = {
     uploading: 'Laddar upp…',
     uploaded: 'CV:t är uppladdat.',
     removed: 'CV:t är borttaget.',
-    current: (name: string) => `Uppladdat: ${name}`,
+    uploadedBadge: 'Uppladdat',
+    currentLabel: (name: string) => `CV uppladdat: ${name}`,
     errors: {
       notPdf: 'CV:t måste vara en PDF-fil. Har du en Word-fil? Välj Arkiv → Spara som → PDF i Word.',
       tooLarge: `CV:t får vara högst ${CV_MAX_MB} MB.`,

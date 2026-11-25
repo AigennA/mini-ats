@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import Logo from './Logo'
+import Avatar from './Avatar'
+import { Button } from './ui'
 import { ContactLink } from './ContactLink'
 import { t } from '@/i18n/sv'
 import { ROUTES } from '@/config'
@@ -11,11 +13,12 @@ import ErrorBoundary from './ErrorBoundary'
 import IdleLogout from './IdleLogout'
 import OfflineBanner from './OfflineBanner'
 
+// Menytexten har full kontrast; den aktiva sidan har primärfärg och understrykning (inte bara färg).
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `block rounded-md px-3 py-2 sm:px-0 sm:py-1 ${
+  `block rounded-md px-3 py-2 font-medium sm:px-0 sm:py-1 ${
     isActive
-      ? 'font-medium text-fg underline decoration-primary decoration-2 underline-offset-8'
-      : 'text-fg-muted hover:text-fg'
+      ? 'text-primary underline decoration-primary decoration-2 underline-offset-8'
+      : 'text-fg hover:text-primary'
   }`
 
 export default function AppLayout() {
@@ -60,13 +63,41 @@ export default function AppLayout() {
     </>
   )
 
+  const displayName = profile?.full_name ?? profile?.email ?? ''
+  const role = profile ? t.roles[profile.role] : ''
+  // Vem är inloggad, i vilken roll och för vilket företag (för admin: det kunden agerar som).
   const userLabel = (
-    <>
-      {profile?.full_name ?? profile?.email}
-      {isAdmin && (
-        <span className="ml-2 rounded bg-primary px-1.5 py-0.5 text-xs text-on-primary">{t.nav.adminBadge}</span>
-      )}
-    </>
+    <div role="group" aria-label={t.nav.signedInAs} className="flex min-w-0 items-center gap-2">
+      <Avatar name={displayName} />
+      <span className="min-w-0 leading-tight">
+        <span className="flex items-center gap-1.5">
+          <span className="truncate font-semibold text-fg">{displayName}</span>
+          {isAdmin && (
+            <span className="rounded bg-primary px-1.5 py-0.5 text-xs text-on-primary">{t.nav.adminBadge}</span>
+          )}
+        </span>
+        <span className="block truncate text-xs text-fg-muted">
+          {company ? t.nav.roleAndCompany(role, company.name) : role}
+        </span>
+      </span>
+    </div>
+  )
+
+  const signOutButton = (
+    <Button onClick={onSignOut} className="shrink-0 gap-1.5">
+      <svg
+        aria-hidden="true"
+        width="16"
+        height="16"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      >
+        <path d="M8 4H5a1 1 0 00-1 1v10a1 1 0 001 1h3M13 14l4-4-4-4M17 10H8" />
+      </svg>
+      {t.nav.signOut}
+    </Button>
   )
 
   return (
@@ -115,10 +146,8 @@ export default function AppLayout() {
 
           <div className="hidden items-center gap-4 text-sm sm:flex">
             <ThemeSwitcher />
-            <span className="truncate text-fg-muted">{userLabel}</span>
-            <button type="button" onClick={onSignOut} className="shrink-0 text-fg-muted hover:text-fg">
-              {t.nav.signOut}
-            </button>
+            {userLabel}
+            {signOutButton}
           </div>
 
           <button
@@ -146,13 +175,11 @@ export default function AppLayout() {
         <div id="mobile-menu" hidden={!menuOpen} className="border-t border-line px-2 py-2 text-sm sm:hidden">
           <nav aria-label={t.nav.main}>{links}</nav>
           <div className="mt-2 border-t border-line px-3 pt-3 pb-1">
-            <p className="truncate text-fg-muted">{userLabel}</p>
+            {userLabel}
             <div className="mt-3">
               <ThemeSwitcher />
             </div>
-            <button type="button" onClick={onSignOut} className="mt-3 text-fg-muted hover:text-fg">
-              {t.nav.signOut}
-            </button>
+            <div className="mt-3">{signOutButton}</div>
           </div>
         </div>
       </header>

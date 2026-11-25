@@ -4,7 +4,7 @@ import { validateCandidate, type CandidateInput, type CandidateValues } from '@/
 import { validateCvFile } from '@/domain/cv'
 import { CV_MIME_TYPE } from '@/config'
 import type { Candidate, Job } from '@/lib/types'
-import { Button, ErrorText, Field, controlClass, fileInputClass } from './ui'
+import { Button, ErrorText, Field, FileInput, controlClass } from './ui'
 
 const f = t.candidates.fields
 type Key = keyof CandidateInput
@@ -116,16 +116,15 @@ export default function CandidateForm({
       {showCv && (
         <Field label={t.cv.field} error={cvError}>
           {(p) => (
-            <input
+            <FileInput
               {...p}
-              ref={cvRef}
-              type="file"
+              inputRef={cvRef}
               accept={CV_MIME_TYPE}
+              fileName={cv?.name ?? null}
               onChange={(e) => {
                 setCv(e.target.files?.[0] ?? null)
                 setCvError(undefined)
               }}
-              className={fileInputClass}
             />
           )}
         </Field>

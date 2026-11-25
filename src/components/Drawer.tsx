@@ -9,10 +9,13 @@ const FOCUSABLE =
 // lämnas tillbaka dit det var (WCAG 2.1.2, 2.4.3).
 export default function Drawer({
   title,
+  leading,
   onClose,
   children,
 }: {
   title: string
+  /** Visas före titeln, t.ex. en avatar. Dialogens namn är fortfarande bara titeln. */
+  leading?: ReactNode
   onClose: () => void
   children: ReactNode
 }) {
@@ -76,9 +79,12 @@ export default function Drawer({
         className="relative flex h-full w-full flex-col bg-surface shadow-xl sm:max-w-lg"
       >
         <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3 sm:px-6">
-          <h2 id={titleId} className="truncate font-semibold">
-            {title}
-          </h2>
+          <div className="flex min-w-0 items-center gap-3">
+            {leading}
+            <h2 id={titleId} className="truncate text-lg font-semibold">
+              {title}
+            </h2>
+          </div>
           <button
             type="button"
             onClick={() => onCloseRef.current()}
