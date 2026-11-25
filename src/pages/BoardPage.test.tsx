@@ -42,7 +42,7 @@ describe('BoardPage', () => {
     const card = await screen.findByRole('button', {
       name: `${b.openCard('Anna Andersson', 'Frontend')}, ${t.ai.badgeLabel(8)}`,
     })
-    expect(within(card).getByText(t.ai.badge(8))).toBeInTheDocument()
+    expect(within(card.closest('li')!).getByText(t.ai.badge(8))).toBeInTheDocument()
     expect(screen.getByRole('button', { name: b.openCard('Björn Berg', 'Backend') })).toBeInTheDocument()
   })
 

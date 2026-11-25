@@ -77,11 +77,16 @@ export default function AiAssessment({ application, jobTitle, jobHasDescription,
 
       <div className="flex flex-wrap items-center gap-2">
         <Button
+          variant="ai"
+          className="gap-1.5"
           onClick={assess}
           disabled={busy || blocked !== null}
           aria-label={score !== null ? undefined : t.ai.assessFor(jobTitle)}
           aria-describedby={blocked ? hintId : undefined}
         >
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10 2l1.6 4.4L16 8l-4.4 1.6L10 14l-1.6-4.4L4 8l4.4-1.6zM15.5 12.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" />
+          </svg>
           {busy ? t.ai.assessing : score !== null ? t.ai.reassess : t.ai.assess}
         </Button>
         {blocked && (

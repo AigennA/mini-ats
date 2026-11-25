@@ -21,6 +21,13 @@ function setup() {
   return { ...renderWithProviders(<CandidatesPage />, { repos: fake.repos }), data: fake.data }
 }
 
+// CV-kortet: tydligt att ett CV finns (märke) och vilket (filnamn).
+const expectCv = (panel: HTMLElement, name: string) => {
+  const card = within(panel).getByRole('group', { name: t.cv.currentLabel(name) })
+  expect(within(card).getByText(name)).toBeInTheDocument()
+  expect(within(card).getByText(t.cv.uploadedBadge)).toBeInTheDocument()
+}
+
 const openCandidate = async (user: ReturnType<typeof setup>['user'], name: string) => {
   await user.click(await screen.findByRole('button', { name: t.candidates.open(name) }))
   return screen.findByRole('dialog', { name })
@@ -38,7 +45,7 @@ describe('CV i kandidatpanelen', () => {
 
     expect(repos.cvs.upload).toHaveBeenCalledWith(COMPANY.id, 'c1', expect.any(File))
     expect(await within(panel).findByText(t.cv.uploaded)).toBeInTheDocument()
-    expect(within(panel).getByText(t.cv.current('anna-cv.pdf'))).toBeInTheDocument()
+    expectCv(panel, 'anna-cv.pdf')
     expect(repos.candidates.setCvPath).toHaveBeenCalledWith('c1', expect.stringMatching(/^.+\/c1\/.+_anna-cv\.pdf$/))
     expect(await axeViolations(panel)).toEqual([])
   })
@@ -65,7 +72,7 @@ describe('CV i kandidatpanelen', () => {
   it('tar bort den gamla filen när CV:t byts', async () => {
     const { user, repos } = setup()
     const panel = await openCandidate(user, 'Björn Berg')
-    expect(within(panel).getByText(t.cv.current('gammalt-cv.pdf'))).toBeInTheDocument()
+    expectCv(panel, 'gammalt-cv.pdf')
 
     await user.upload(within(panel).getByLabelText(t.cv.field), pdf('nytt.pdf'))
     await within(panel).findByText(t.cv.uploaded)
@@ -152,7 +159,7 @@ describe('CV i formuläret för ny kandidat', () => {
     const id = (repos.candidates.create as ReturnType<typeof vi.fn>).mock.results[0].value
     const candidate = await id
     expect(repos.cvs.upload).toHaveBeenCalledWith(COMPANY.id, candidate.id, expect.any(File))
-    expect(within(created).getByText(t.cv.current('cecilia.pdf'))).toBeInTheDocument()
+    expectCv(created, 'cecilia.pdf')
   })
 
   it('visar fel för en fil som inte är PDF innan något sparas', async () => {

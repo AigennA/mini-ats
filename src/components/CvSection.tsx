@@ -4,7 +4,7 @@ import { t } from '@/i18n/sv'
 import { useRepositories } from '@/data/RepositoriesContext'
 import { attachCv } from '@/data/attachCv'
 import { cvDisplayName, validateCvFile } from '@/domain/cv'
-import { Button, ErrorText, Field, StatusMessage, fileInputClass } from './ui'
+import { Button, ErrorText, Field, FileInput, StatusMessage } from './ui'
 
 type Props = {
   companyId: string
@@ -84,8 +84,47 @@ export default function CvSection({ companyId, candidateId, cvPath, onChanged }:
       <ErrorText>{error}</ErrorText>
 
       {cvPath ? (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="mr-auto break-all">{t.cv.current(cvDisplayName(cvPath))}</span>
+        // Ett tydligt filkort: ikon, filnamn och ett märke med text (inte bara färg) som säger att CV:t finns.
+        <div
+          role="group"
+          aria-label={t.cv.currentLabel(cvDisplayName(cvPath))}
+          className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-3 text-sm shadow-sm"
+        >
+          <span className="flex min-w-0 flex-1 items-center gap-3">
+            <svg
+              aria-hidden="true"
+              width="28"
+              height="32"
+              viewBox="0 0 28 32"
+              className="shrink-0 text-danger"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
+              <path d="M4 2h13l7 7v21H4z" className="fill-danger-soft" />
+              <path d="M17 2v7h7" />
+              <text x="14" y="25" textAnchor="middle" fontSize="7" fontWeight="700" fill="currentColor" stroke="none">
+                PDF
+              </text>
+            </svg>
+            <span className="min-w-0">
+              <span className="block font-semibold break-all text-fg">{cvDisplayName(cvPath)}</span>
+              <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
+                <svg
+                  aria-hidden="true"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <path d="M4 10.5l4 4 8-9" />
+                </svg>
+                {t.cv.uploadedBadge}
+              </span>
+            </span>
+          </span>
           <Button onClick={open}>{t.cv.open}</Button>
           {confirmRemove ? (
             <>
@@ -101,20 +140,21 @@ export default function CvSection({ companyId, candidateId, cvPath, onChanged }:
           )}
         </div>
       ) : (
-        <p className="text-sm text-fg-muted">{t.cv.none}</p>
+        <p className="rounded-lg border border-dashed border-control px-3 py-4 text-center text-sm text-fg-muted">
+          {t.cv.none}
+        </p>
       )}
       {confirmRemove && <p className="text-sm text-danger">{t.cv.confirmRemove}</p>}
 
       <Field label={t.cv.field} error={fieldError}>
         {(p) => (
-          <input
+          <FileInput
             {...p}
-            ref={inputRef}
-            type="file"
+            inputRef={inputRef}
             accept={CV_MIME_TYPE}
+            fileName={null}
             disabled={busy}
             onChange={upload}
-            className={fileInputClass}
           />
         )}
       </Field>

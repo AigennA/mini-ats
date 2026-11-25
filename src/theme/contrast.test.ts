@@ -30,6 +30,8 @@ const pairs: [fg: string, bg: string, min: number][] = [
   ['fg-muted', 'subtle', TEXT],
   ['on-primary', 'primary', TEXT],
   ['on-primary', 'primary-hover', TEXT],
+  // AI-knappens färgövergång går från primary till stage-interview.
+  ['on-primary', 'stage-interview', TEXT],
   ['danger', 'surface', TEXT],
   ['danger', 'danger-soft', TEXT],
   ['success', 'surface', TEXT],

@@ -105,8 +105,9 @@ export default function KanbanBoard({ columns, onMove, onOpen }: Props) {
       onDragCancel={() => setActiveId(null)}
       accessibility={{ announcements, screenReaderInstructions: { draggable: b.dnd.instructions } }}
     >
-      {/* På stora skärmar fyller tavlan sidans återstående höjd och varje kolumn scrollar inuti. */}
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:min-h-0 lg:flex-1 lg:snap-none lg:grid-cols-6 lg:overflow-visible lg:px-0">
+      {/* På stora skärmar fyller tavlan sidans återstående höjd och varje kolumn scrollar inuti.
+          Kolumnerna blir aldrig smalare än att namnen får plats; annars scrollar tavlan i sidled. */}
+      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:min-h-0 lg:flex-1 lg:snap-none lg:grid-cols-[repeat(6,minmax(13.5rem,1fr))] lg:px-0">
         {columns.map((column) => (
           <Column key={column.stage} column={column} onMove={onMove} onOpen={onOpen} />
         ))}
@@ -248,7 +249,7 @@ function CardView({
 }) {
   return (
     <div
-      className={`group flex items-center gap-1 rounded-xl border border-l-4 border-line bg-surface p-1.5 text-sm transition duration-150 ${
+      className={`group flex flex-col gap-0.5 rounded-xl border border-l-4 border-line bg-surface p-1.5 text-sm transition duration-150 ${
         STAGE_STYLES[card.stage].leftBorder
       } ${
         overlay
@@ -256,30 +257,38 @@ function CardView({
           : 'shadow-sm hover:shadow-md motion-safe:hover:-translate-y-0.5'
       }`}
     >
-      {handle}
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-label={
-          card.ai_score === null
-            ? b.openCard(card.candidate_name, card.job_title)
-            : `${b.openCard(card.candidate_name, card.job_title)}, ${t.ai.badgeLabel(card.ai_score)}`
-        }
-        className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1 py-1 text-left"
-        tabIndex={overlay ? -1 : undefined}
-      >
-        <Avatar name={card.candidate_name} />
-        <span className="min-w-0">
-          <span className="block truncate font-semibold">{card.candidate_name}</span>
-          <span className="block truncate text-xs text-fg-muted">{card.job_title}</span>
-        </span>
-        {card.ai_score !== null && (
-          <span className="ml-auto shrink-0 rounded bg-subtle px-1.5 py-0.5 text-xs font-semibold text-fg">
-            {t.ai.badge(card.ai_score)}
+      <div className="flex min-w-0 items-center gap-1">
+        {handle}
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={
+            card.ai_score === null
+              ? b.openCard(card.candidate_name, card.job_title)
+              : `${b.openCard(card.candidate_name, card.job_title)}, ${t.ai.badgeLabel(card.ai_score)}`
+          }
+          className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1 py-1 text-left"
+          tabIndex={overlay ? -1 : undefined}
+        >
+          <Avatar name={card.candidate_name} />
+          <span className="min-w-0">
+            <span className="block truncate font-semibold">{card.candidate_name}</span>
+            <span className="block truncate text-xs text-fg-muted">{card.job_title}</span>
           </span>
-        )}
-      </button>
-      {actions && <div className="flex shrink-0">{actions}</div>}
+        </button>
+      </div>
+      {/* Andra raden: AI-märke och flyttknappar, så att namnet får hela första raden. */}
+      {(card.ai_score !== null || actions) && (
+        <div className="flex items-center gap-1 pl-7">
+          {card.ai_score !== null && (
+            // Betyget ingår redan i kortknappens namn för skärmläsare.
+            <span aria-hidden="true" className="rounded bg-subtle px-1.5 py-0.5 text-xs font-semibold text-fg">
+              {t.ai.badge(card.ai_score)}
+            </span>
+          )}
+          {actions && <div className="ml-auto flex shrink-0">{actions}</div>}
+        </div>
+      )}
     </div>
   )
 }
