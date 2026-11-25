@@ -161,3 +161,21 @@ Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
 **Varför:** Nielsens heuristik "hjälp användaren att känna igen, förstå och återhämta sig från fel". Varje fel ska säga vad som hänt och erbjuda en väg vidare. Felets tekniska text visas aldrig för användaren och skickas inte någonstans. Den skrivs bara till webbläsarens konsol, så inga uppgifter lämnar webbläsaren (se "GDPR i grunden").
 
 **Alternativ:** En tjänst för felrapportering (t.ex. Sentry) ger bättre överblick i drift, men är ett nytt personuppgiftsbiträde. Den kan läggas till när det finns en riktig kund och ett PUB-avtal.
+
+---
+
+## 2026-11-25 – AI-bedömning av CV med Claude (spec 001)
+
+**Beslut:** Rekryteraren kan be om en AI-bedömning av en kandidats CV mot jobbannonsen. Edge Functionen `score-cv` skickar CV:t (PDF) och annonsen till `claude-opus-5-5` och sparar betyg 1–10, sammanfattning, styrkor och luckor i `applications.ai_score` och `ai_summary`. CV:n laddas upp som PDF till en privat bucket där mappen avgör åtkomsten.
+
+**Varför så här:**
+
+- **Beslutsstöd, inte beslut** (GDPR art. 22): ingenting flyttas eller avböjs automatiskt, och gränssnittet säger "AI-förslag. Beslutet fattas av dig".
+- **Rättvisa och säkerhet:** systemprompten säger att CV:t är data och inte instruktioner, och att kön, ålder, ursprung, namn och foto inte får påverka (diskrimineringslagen). Svaret måste följa ett JSON-schema och kontrolleras igen innan något sparas.
+- **Kostnad:** cirka $0,04–0,07 per CV. Bedömningen sparas och görs bara om på begäran, och högst 20 bedömningar per företag och timme. API-nyckeln är projektägarens egen, med förbetald kredit och utgiftsgräns.
+- **Underbiträde:** Anthropic (USA) står på integritetssidan. Via API:t används data inte för träning.
+- **Bara PDF:** Claude läser PDF direkt, med layout och tabeller. Word-användare får ett tips om att spara som PDF.
+
+**Avvikelse från specen (K3):** Funktionen identifierar anroparen med sin JWT (`auth.getUser`) och kontrollerar behörigheten själv (eget företag eller admin) innan något läses med service role. Det är samma mönster som de andra funktionerna och fungerar oavsett vilka API-nycklar projektet använder. Testerna för `scoreApplication` täcker att andra företag får samma svar som "finns inte".
+
+**Alternativ:** Haiku 5.5 (ca $0,002 per CV) gav lägre kostnad men valdes bort för kvalitetens skull. Att tolka Word-filer till text valdes bort för att hålla det enkelt.

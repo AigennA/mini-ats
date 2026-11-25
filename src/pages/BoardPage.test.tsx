@@ -35,6 +35,17 @@ describe('BoardPage', () => {
     expect(await axeViolations(container)).toEqual([])
   })
 
+  it('visar AI-betyget på kortet, även för skärmläsare', async () => {
+    const { fake } = setup()
+    fake.data.applications[0].ai_score = 8
+    fake.emitChange()
+    const card = await screen.findByRole('button', {
+      name: `${b.openCard('Anna Andersson', 'Frontend')}, ${t.ai.badgeLabel(8)}`,
+    })
+    expect(within(card.closest('li')!).getByText(t.ai.badge(8))).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: b.openCard('Björn Berg', 'Backend') })).toBeInTheDocument()
+  })
+
   it('filtrerar på kandidatnamn', async () => {
     const { user } = setup()
     await screen.findByText('Anna Andersson')

@@ -12,6 +12,9 @@ import { downloadJson } from '@/lib/download'
 import type { Job, Stage } from '@/lib/types'
 import Drawer from './Drawer'
 import CandidateForm from './CandidateForm'
+import CvSection from './CvSection'
+import Avatar from './Avatar'
+import AiAssessment from './AiAssessment'
 import { Button, ErrorText, Field, StatusMessage, controlClass } from './ui'
 
 type Props = {
@@ -40,6 +43,7 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
   const [confirm, setConfirm] = useState<{ kind: 'candidate' } | { kind: 'application'; id: string } | null>(null)
 
   const jobTitles = useMemo(() => new Map(jobs.map((j) => [j.id, j.title])), [jobs])
+  const jobsWithDescription = useMemo(() => new Set(jobs.filter((j) => j.description?.trim()).map((j) => j.id)), [jobs])
   const appliedJobIds = new Set((applications.data ?? []).map((a) => a.job_id))
   const availableJobs = jobs.filter((j) => j.status === 'open' && !appliedJobIds.has(j.id))
 
@@ -111,9 +115,13 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
     }
   }
 
+  // CV-filen tas bort först (GDPR): går det inte, finns kandidaten kvar så att inga
+  // personuppgifter blir kvar i lagringen utan en rad som pekar på dem.
   const deleteCandidate = async () => {
     setError(null)
     try {
+      const cvPath = candidate.data?.cv_path
+      if (cvPath) await repos.cvs.remove(cvPath)
       await repos.candidates.remove(candidateId)
       await onDeleted()
     } catch {
@@ -124,7 +132,11 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
   const c = candidate.data
 
   return (
-    <Drawer title={c?.full_name ?? t.app.loading} onClose={onClose}>
+    <Drawer
+      title={c?.full_name ?? t.app.loading}
+      leading={c ? <Avatar name={c.full_name} size="md" /> : undefined}
+      onClose={onClose}
+    >
       {candidate.loading ? (
         <p className="text-sm text-fg-muted">{t.app.loading}</p>
       ) : !c ? (
@@ -183,15 +195,35 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
                     </dd>
                   </>
                 )}
-                {c.notes && (
-                  <>
-                    <dt className="text-fg-muted">{t.candidates.fields.notes}</dt>
-                    <dd className="whitespace-pre-wrap">{c.notes}</dd>
-                  </>
-                )}
               </dl>
             )}
+            {/* Anteckningarna är ofta det viktigaste i profilen, så de får en egen, tydlig yta. */}
+            {!editing && c.notes && (
+              <section
+                aria-labelledby="panel-notes"
+                className="rounded-lg border border-line border-l-4 border-l-primary bg-subtle p-3"
+              >
+                <h4 id="panel-notes" className="mb-1 flex items-center gap-1.5 text-sm font-semibold">
+                  <svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    className="text-primary"
+                  >
+                    <path d="M5 3h10v14H5zM8 7h4M8 10h4M8 13h2" />
+                  </svg>
+                  {t.candidates.fields.notes}
+                </h4>
+                <p className="text-sm whitespace-pre-wrap text-fg">{c.notes}</p>
+              </section>
+            )}
           </section>
+
+          <CvSection companyId={company.id} candidateId={c.id} cvPath={c.cv_path} onChanged={candidate.reload} />
 
           <section aria-labelledby="panel-jobs" className="space-y-3">
             <h3 id="panel-jobs" className="font-medium">
@@ -243,6 +275,13 @@ export default function CandidatePanel({ candidateId, jobs, onClose, onChanged, 
                           </Button>
                         )}
                       </div>
+                      <AiAssessment
+                        application={a}
+                        jobTitle={title}
+                        jobHasDescription={jobsWithDescription.has(a.job_id)}
+                        hasCv={Boolean(c.cv_path)}
+                        onScored={() => Promise.all([applications.reload(), onChanged()]).then(() => undefined)}
+                      />
                     </li>
                   )
                 })}

@@ -151,7 +151,8 @@ describe('CandidatesPage', () => {
       const select = await within(panel).findByLabelText(t.panel.stage('Frontend'))
       await user.selectOptions(select, 'interview')
       expect(repos.applications.setStage).toHaveBeenCalledWith('a1', 'interview')
-      expect(await within(panel).findByRole('status')).toHaveTextContent(t.panel.stageSaved(t.stages.interview))
+      // Panelen har flera statusrader (t.ex. CV-delen); bekräftelsen ska ligga i en av dem.
+      expect(await within(panel).findByText(t.panel.stageSaved(t.stages.interview))).toHaveAttribute('role', 'status')
     })
 
     it('lägger till kandidaten i ett jobb den inte redan har', async () => {

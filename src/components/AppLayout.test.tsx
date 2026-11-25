@@ -35,6 +35,32 @@ describe('AppLayout', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
   })
 
+  it('visar tydligt vem som är inloggad: namn, roll och företag', () => {
+    renderWithProviders(<AppLayout />)
+    const banner = screen.getByRole('banner')
+    const who = within(banner).getAllByRole('group', { name: t.nav.signedInAs })[0]
+    expect(who).toHaveTextContent('Kim Kund')
+    expect(who).toHaveTextContent(t.nav.roleAndCompany(t.roles.customer, COMPANY.name))
+  })
+
+  it('visar admin utan företag med bara rollen', () => {
+    renderWithProviders(<AppLayout />, {
+      profile: { id: 'admin-1', role: 'admin', company_id: null, full_name: 'Ada Admin', email: 'ada@x.se' },
+      company: { company: null, status: 'none' },
+    })
+    const who = within(screen.getByRole('banner')).getAllByRole('group', { name: t.nav.signedInAs })[0]
+    expect(who).toHaveTextContent('Ada Admin')
+    expect(who).toHaveTextContent(t.roles.admin)
+  })
+
+  it('logga ut är en tydlig knapp och lämnar kundläget', async () => {
+    const { user, auth, company } = renderWithProviders(<AppLayout />)
+    const banner = screen.getByRole('banner')
+    await user.click(within(banner).getAllByRole('button', { name: t.nav.signOut })[0])
+    expect(company.stopActing).toHaveBeenCalled()
+    expect(auth.signOut).toHaveBeenCalled()
+  })
+
   it('visar bannern när en admin agerar som kund och kan avsluta', async () => {
     const { user, company } = renderWithProviders(<AppLayout />, {
       profile: { id: 'admin-1', role: 'admin', company_id: null, full_name: 'Ada Admin', email: 'ada@x.se' },

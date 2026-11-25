@@ -2,12 +2,22 @@ import { vi } from 'vitest'
 import type { CandidateListItem, JobWithCount, Repositories } from '@/data/repositories'
 import type { BoardCard } from '@/domain/board'
 import { countStages } from '@/domain/overview'
-import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany } from '@/lib/types'
+import { cvObjectPath } from '@/domain/cv'
+import type { Activity, AiSummary, Application, Candidate, Company, Job, ProfileWithCompany } from '@/lib/types'
 
 // Minnesbaserade repositories för komponenttester. Varje metod är en vi.fn så att
 // testerna kan kontrollera anrop, och datan ligger i vanliga arrayer.
 
 export const COMPANY: Company = { id: 'company-1', name: 'Testbolaget AB', created_at: '2026-11-24T10:00:00Z' }
+
+/** Det som den fejkade AI-bedömningen sparar. */
+export const FAKE_AI_SUMMARY: AiSummary = {
+  summary: 'Stark matchning mot kraven på Python och SQL.',
+  strengths: ['Fyra års erfarenhet av Python', 'Byggt modeller i produktion'],
+  gaps: ['Ingen erfarenhet av Azure'],
+  model: 'claude-opus-5-5',
+  scored_at: '2026-11-25T12:00:00Z',
+}
 
 let counter = 0
 const nextId = (prefix: string) => `${prefix}-${++counter}`
@@ -50,6 +60,7 @@ export function makeApplication(
     stage: 'new',
     position: 0,
     ai_score: null,
+    ai_summary: null,
     created_at: '2026-11-25T09:00:00Z',
     updated_at: '2026-11-25T09:00:00Z',
     ...overrides,
@@ -128,10 +139,20 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
           values,
         )
       }),
+      setCvPath: vi.fn(async (id, path) => {
+        data.candidates.find((c) => c.id === id)!.cv_path = path
+      }),
       remove: vi.fn(async (id) => {
         data.candidates = data.candidates.filter((c) => c.id !== id)
         data.applications = data.applications.filter((a) => a.candidate_id !== id)
       }),
+    },
+    cvs: {
+      upload: vi.fn(async (companyId: string, candidateId: string, file: File) =>
+        cvObjectPath(companyId, candidateId, nextId('file'), file.name),
+      ),
+      remove: vi.fn(async () => {}),
+      openUrl: vi.fn(async (path: string) => `https://storage.test/signed/${path}`),
     },
     applications: {
       listForBoard: vi.fn(async (companyId: string): Promise<BoardCard[]> =>
@@ -145,6 +166,7 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
             position: a.position,
             candidate_name: data.candidates.find((c) => c.id === a.candidate_id)?.full_name ?? '',
             job_title: data.jobs.find((j) => j.id === a.job_id)?.title ?? '',
+            ai_score: a.ai_score,
           })),
       ),
       // Samma beteende som move_application i databasen: lägg kortet på plats och numrera om.
@@ -170,6 +192,13 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
       }),
       remove: vi.fn(async (id) => {
         data.applications = data.applications.filter((a) => a.id !== id)
+      }),
+      scoreCv: vi.fn(async (id) => {
+        Object.assign(
+          data.applications.find((a) => a.id === id)!,
+          { ai_score: 8, ai_summary: FAKE_AI_SUMMARY },
+        )
+        emitChange()
       }),
     },
     activities: {

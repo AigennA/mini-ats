@@ -1,8 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { t } from '@/i18n/sv'
 import { validateCandidate, type CandidateInput, type CandidateValues } from '@/domain/candidates'
+import { validateCvFile } from '@/domain/cv'
+import { CV_MIME_TYPE } from '@/config'
 import type { Candidate, Job } from '@/lib/types'
-import { Button, ErrorText, Field, controlClass } from './ui'
+import { Button, ErrorText, Field, FileInput, controlClass } from './ui'
 
 const f = t.candidates.fields
 type Key = keyof CandidateInput
@@ -14,12 +16,15 @@ export default function CandidateForm({
   jobs,
   initial,
   showJobPicker = true,
+  showCv = !initial,
   onSubmit,
 }: {
   jobs: Job[]
   initial?: Candidate
   showJobPicker?: boolean
-  onSubmit: (values: CandidateValues, jobId: string | null) => Promise<void>
+  /** CV väljs bara när kandidaten skapas; en befintlig kandidat har CV-delen i panelen. */
+  showCv?: boolean
+  onSubmit: (values: CandidateValues, jobId: string | null, cv: File | null) => Promise<void>
 }) {
   const [input, setInput] = useState<CandidateInput>({
     full_name: initial?.full_name ?? '',
@@ -29,6 +34,9 @@ export default function CandidateForm({
     notes: initial?.notes ?? '',
   })
   const [jobId, setJobId] = useState('')
+  const [cv, setCv] = useState<File | null>(null)
+  const [cvError, setCvError] = useState<string | undefined>()
+  const cvRef = useRef<HTMLInputElement>(null)
   const [errors, setErrors] = useState<Partial<Record<Key, string>>>({})
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -49,6 +57,8 @@ export default function CandidateForm({
     e.preventDefault()
     setFailed(false)
     const result = validateCandidate(input)
+    const cvInvalid = cv ? (validateCvFile(cv) ?? undefined) : undefined
+    setCvError(cvInvalid)
     if (!result.ok) {
       setErrors(result.errors)
       const firstInvalid = FIELD_ORDER.find((key) => result.errors[key])
@@ -56,9 +66,13 @@ export default function CandidateForm({
       return
     }
     setErrors({})
+    if (cvInvalid) {
+      cvRef.current?.focus()
+      return
+    }
     setSaving(true)
     try {
-      await onSubmit(result.values, jobId || null)
+      await onSubmit(result.values, jobId || null, cv)
     } catch {
       setFailed(true)
     } finally {
@@ -96,6 +110,22 @@ export default function CandidateForm({
                 </option>
               ))}
             </select>
+          )}
+        </Field>
+      )}
+      {showCv && (
+        <Field label={t.cv.field} error={cvError}>
+          {(p) => (
+            <FileInput
+              {...p}
+              inputRef={cvRef}
+              accept={CV_MIME_TYPE}
+              fileName={cv?.name ?? null}
+              onChange={(e) => {
+                setCv(e.target.files?.[0] ?? null)
+                setCvError(undefined)
+              }}
+            />
           )}
         </Field>
       )}

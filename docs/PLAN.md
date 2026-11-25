@@ -56,7 +56,7 @@ Varje punkt i uppdragsmejlet, var den finns och hur den är verifierad.
 
 | Prioritet | Innehåll                                                                                                 | Release |
 | --------- | -------------------------------------------------------------------------------------------------------- | ------- |
-| P0 (krav) | AI-bedömning av CV (kräver API-nyckel), betygsmärke på korten                                            | v0.5.0  |
+| P0 (krav) | AI-bedömning av CV (kräver API-nyckel), betygsmärke på korten. Spec: specs/001-ai-cv-bedomning           | v0.6.0  |
 | P0 (krav) | Konton för Jonas Claes: admin och kund **Devotion Ventures AB**, demodata                                | –       |
 | P0 (krav) | README, mejl med antaganden, demomanus och inspelning, repot publikt                                     | v1.0.0  |
 | P1        | Flikar i kandidatpanelen, kommentarer, intervjudatum på kortet (spec först)                              | v0.6.0  |

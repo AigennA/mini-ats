@@ -1,4 +1,5 @@
-import { useId, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react'
+import { useId, type ButtonHTMLAttributes, type ChangeEvent, type ReactNode, type Ref } from 'react'
+import { t } from '@/i18n/sv'
 
 // Delade byggstenar så att formulär och knappar ser ut och beter sig likadant överallt
 // (heuristik: konsekvens och standarder). Bara semantiska färgtokens från index.css.
@@ -6,12 +7,14 @@ import { useId, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'reac
 export const controlClass =
   'w-full rounded-md border border-control bg-surface px-3 py-2 text-sm text-fg placeholder:text-fg-muted aria-[invalid=true]:border-danger'
 
-type Variant = 'primary' | 'secondary' | 'danger'
+type Variant = 'primary' | 'secondary' | 'danger' | 'ai'
 
 const variants: Record<Variant, string> = {
   primary: 'bg-primary text-on-primary hover:bg-primary-hover',
   secondary: 'border border-control bg-surface text-fg hover:bg-subtle',
   danger: 'border border-danger bg-surface text-danger hover:bg-danger-soft',
+  // Två färger (primär till lila) så att AI-funktioner känns igen; kontrasten testas i contrast.test.ts.
+  ai: 'bg-linear-to-r from-primary to-stage-interview text-on-primary shadow-sm hover:brightness-110',
 }
 
 const buttonBase =
@@ -90,7 +93,8 @@ export function ErrorText({ children }: { children: ReactNode }) {
  */
 export function StatusMessage({ children, visuallyHidden = false }: { children: ReactNode; visuallyHidden?: boolean }) {
   return (
-    <p role="status" className={visuallyHidden ? 'sr-only' : 'min-h-5 text-sm text-success'}>
+    // Tom rad tar ingen plats men finns kvar i DOM:en, så att nästa meddelande läses upp.
+    <p role="status" className={visuallyHidden ? 'sr-only' : 'text-sm text-success empty:sr-only'}>
       {children}
     </p>
   )
@@ -131,6 +135,57 @@ export function EmptyState({ children }: { children: ReactNode }) {
   return (
     <div className="rounded-lg border border-dashed border-control bg-surface p-8 text-center text-sm text-fg-muted">
       {children}
+    </div>
+  )
+}
+
+/**
+ * Filväljare med svensk text. Webbläsarens egen knapp ("Choose file") följer webbläsarens språk,
+ * så själva fältet döljs visuellt och en etikett ser ut som en knapp. Fältet är kvar i
+ * tabbordningen och fokusringen visas på knappen (WCAG 2.4.7).
+ */
+export function FileInput({
+  id,
+  label,
+  accept,
+  fileName,
+  disabled = false,
+  inputRef,
+  onChange,
+  ...aria
+}: {
+  id: string
+  label?: string
+  accept: string
+  fileName: string | null
+  disabled?: boolean
+  inputRef?: Ref<HTMLInputElement>
+  onChange: (e: ChangeEvent<HTMLInputElement>) => void
+  'aria-describedby'?: string
+  'aria-invalid'?: true
+}) {
+  const buttonId = `${id}-button`
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <input
+        {...aria}
+        ref={inputRef}
+        id={id}
+        type="file"
+        accept={accept}
+        disabled={disabled}
+        onChange={onChange}
+        aria-label={label}
+        className="peer sr-only"
+      />
+      <label
+        id={buttonId}
+        htmlFor={id}
+        className={`${buttonBase} ${variants.primary} cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-50`}
+      >
+        {t.files.choose}
+      </label>
+      <span className="min-w-0 truncate text-sm text-fg-muted">{fileName ?? t.files.none}</span>
     </div>
   )
 }

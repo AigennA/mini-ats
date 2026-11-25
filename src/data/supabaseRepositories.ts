@@ -1,5 +1,6 @@
 import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js'
-import { ACTIVITY_LIMIT } from '@/config'
+import { ACTIVITY_LIMIT, CV_BUCKET, CV_MIME_TYPE, CV_URL_TTL_SECONDS } from '@/config'
+import { cvObjectPath } from '@/domain/cv'
 import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany, Stage } from '@/lib/types'
 import type { BoardCard } from '@/domain/board'
 import { countStages } from '@/domain/overview'
@@ -11,7 +12,8 @@ import { RepositoryError, type CandidateListItem, type JobWithCount, type Reposi
 const JOB_COLUMNS = 'id, company_id, title, description, location, status, created_at'
 const CANDIDATE_COLUMNS =
   'id, company_id, full_name, email, phone, linkedin_url, notes, cv_path, created_at, updated_at'
-const APPLICATION_COLUMNS = 'id, company_id, candidate_id, job_id, stage, position, ai_score, created_at, updated_at'
+const APPLICATION_COLUMNS =
+  'id, company_id, candidate_id, job_id, stage, position, ai_score, ai_summary, created_at, updated_at'
 const ACTIVITY_COLUMNS = 'id, candidate_id, job_id, type, from_stage, to_stage, actor_name, created_at'
 
 type Result<T> = { data: T | null; error: { message: string } | null }
@@ -20,7 +22,7 @@ type Result<T> = { data: T | null; error: { message: string } | null }
 const MAX_COLUMN_INDEX = 2_147_483_647
 const clampIndex = (index: number) => Math.max(0, Math.min(Math.trunc(index), MAX_COLUMN_INDEX))
 
-type BoardRow = Pick<BoardCard, 'id' | 'candidate_id' | 'job_id' | 'stage' | 'position'> & {
+type BoardRow = Pick<BoardCard, 'id' | 'candidate_id' | 'job_id' | 'stage' | 'position' | 'ai_score'> & {
   candidate: { full_name: string } | null
   job: { title: string } | null
 }
@@ -127,14 +129,30 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
             .single(),
         ),
       update: async (id, values) => affected(await db.from('candidates').update(values).eq('id', id).select('id')),
+      setCvPath: async (id, path) =>
+        affected(await db.from('candidates').update({ cv_path: path }).eq('id', id).select('id')),
       remove: async (id) => affected(await db.from('candidates').delete().eq('id', id).select('id')),
+    },
+
+    cvs: {
+      upload: async (companyId, candidateId, file) => {
+        const path = cvObjectPath(companyId, candidateId, crypto.randomUUID(), file.name)
+        check(await db.storage.from(CV_BUCKET).upload(path, file, { contentType: CV_MIME_TYPE, upsert: false }))
+        return path
+      },
+      remove: async (path) => check(await db.storage.from(CV_BUCKET).remove([path])),
+      openUrl: async (path) =>
+        unwrap<{ signedUrl: string }>(await db.storage.from(CV_BUCKET).createSignedUrl(path, CV_URL_TTL_SECONDS))
+          .signedUrl,
     },
 
     applications: {
       listForBoard: async (companyId) => {
         const result = await db
           .from('applications')
-          .select('id, candidate_id, job_id, stage, position, candidate:candidates(full_name), job:jobs(title)')
+          .select(
+            'id, candidate_id, job_id, stage, position, ai_score, candidate:candidates(full_name), job:jobs(title)',
+          )
           .eq('company_id', companyId)
         // candidate och job är många-till-en; utan genererade typer tror PostgREST att de är listor.
         const rows = unwrap(result) as unknown as BoardRow[]
@@ -182,6 +200,10 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
       setStage: async (id, stage) =>
         check(await db.rpc('move_application', { p_id: id, p_stage: stage, p_index: MAX_COLUMN_INDEX })),
       remove: async (id) => affected(await db.from('applications').delete().eq('id', id).select('id')),
+      scoreCv: async (id) => {
+        const { error } = await db.functions.invoke('score-cv', { body: { application_id: id } })
+        if (error) throw await functionError(error)
+      },
     },
 
     activities: {
