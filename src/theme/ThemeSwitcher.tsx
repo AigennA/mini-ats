@@ -9,11 +9,16 @@ const ICONS: Record<ThemePreference, string> = {
 }
 
 // Tre lägen som en knappgrupp; varje knapp har ett namn för skärmläsare och visar sitt läge.
+// Gruppen har en egen yta, så ikonerna syns även på den färgade varumärkesytan (WCAG 1.4.11).
 export default function ThemeSwitcher() {
   const { preference, setPreference } = useTheme()
 
   return (
-    <div role="group" aria-label={t.theme.label} className="inline-flex rounded-md border border-line p-0.5">
+    <div
+      role="group"
+      aria-label={t.theme.label}
+      className="inline-flex rounded-md border border-line bg-surface p-0.5 shadow-sm"
+    >
       {THEME_PREFERENCES.map((option) => (
         <button
           key={option}
