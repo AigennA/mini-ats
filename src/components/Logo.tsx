@@ -10,9 +10,10 @@ const TONES = {
   onBrand: { tile: 'fill-on-brand', bars: 'fill-brand', name: 'text-on-brand', accent: 'text-on-brand-muted' },
 } as const
 
+// md i menyer (28 px). lg på inloggningssidans varumärkesyta: 36 px på mobil, 40 px på stora skärmar.
 const SIZES = {
-  md: { mark: 28, text: 'text-lg' },
-  lg: { mark: 40, text: 'text-3xl' },
+  md: { mark: 'h-7 w-7', text: 'text-lg' },
+  lg: { mark: 'h-9 w-9 lg:h-10 lg:w-10', text: 'text-2xl lg:text-3xl' },
 } as const
 
 export default function Logo({
@@ -30,7 +31,7 @@ export default function Logo({
 
   return (
     <span className="inline-flex items-center gap-2.5">
-      <svg aria-hidden="true" width={s.mark} height={s.mark} viewBox="0 0 32 32" className="shrink-0">
+      <svg aria-hidden="true" viewBox="0 0 32 32" className={`shrink-0 ${s.mark}`}>
         <rect width="32" height="32" rx="8" className={c.tile} />
         <rect x="7" y="8" width="4.5" height="16" rx="1.5" className={c.bars} />
         <rect x="13.75" y="8" width="4.5" height="11" rx="1.5" className={c.bars} fillOpacity={0.8} />
