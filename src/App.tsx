@@ -18,6 +18,8 @@ import CandidatesPage from '@/pages/CandidatesPage'
 import BoardPage from '@/pages/BoardPage'
 import PrivacyPage from '@/pages/PrivacyPage'
 import ContactPage from '@/pages/ContactPage'
+import NotFoundPage from '@/pages/NotFoundPage'
+import ErrorBoundary from '@/components/ErrorBoundary'
 
 const repositories = createSupabaseRepositories(supabase)
 
@@ -32,15 +34,17 @@ function Home() {
 export default function App() {
   return (
     <ThemeProvider>
-      <RepositoriesProvider value={repositories}>
-        <AuthProvider>
-          <CompanyProvider>
-            <BrowserRouter>
-              <AppRoutes />
-            </BrowserRouter>
-          </CompanyProvider>
-        </AuthProvider>
-      </RepositoriesProvider>
+      <ErrorBoundary>
+        <RepositoriesProvider value={repositories}>
+          <AuthProvider>
+            <CompanyProvider>
+              <BrowserRouter>
+                <AppRoutes />
+              </BrowserRouter>
+            </CompanyProvider>
+          </AuthProvider>
+        </RepositoriesProvider>
+      </ErrorBoundary>
     </ThemeProvider>
   )
 }
@@ -73,7 +77,7 @@ function AppRoutes() {
           }
         />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }

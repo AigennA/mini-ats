@@ -20,6 +20,22 @@ export const THEME_STORAGE_KEY = 'mini-ats:theme'
 /** localStorage-nyckel för vald vy på jobbsidan (kort eller lista). */
 export const JOBS_VIEW_STORAGE_KEY = 'mini-ats:jobs-view'
 
+/**
+ * Automatisk utloggning (GDPR art. 32, skydd på delade datorer). Varningen visas
+ * IDLE_WARNING_SECONDS före utloggningen så att man hinner förlänga (WCAG 2.2.1).
+ */
+export const IDLE_TIMEOUT_MINUTES = 30
+export const IDLE_WARNING_SECONDS = 60
+
+/** localStorage-nyckel för senaste aktivitet; delas av alla flikar så att de loggas ut samtidigt. */
+export const LAST_ACTIVITY_STORAGE_KEY = 'mini-ats:last-activity'
+
+/** Aktivitet skrivs till lagringen högst så här ofta, så att varje musrörelse inte blir en skrivning. */
+export const ACTIVITY_WRITE_INTERVAL_MS = 5_000
+
+/** localStorage-nyckel för varför man senast loggades ut; visas på inloggningssidan. */
+export const SIGN_OUT_REASON_STORAGE_KEY = 'mini-ats:sign-out-reason'
+
 /** Samma minimilängd som Edge Functionen kräver; en källa för båda. */
 export { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../supabase/functions/_shared/validation'
 

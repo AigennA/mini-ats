@@ -2,12 +2,15 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import type { Profile } from './types'
+import { clearLastActivity } from './idle'
+import { readSignOutReason, writeSignOutReason, type SignOutReason } from './signOutReason'
 
 export type AuthState = {
   session: Session | null
   profile: Profile | null
   loading: boolean
-  signOut: () => Promise<void>
+  /** Orsaken sparas så att inloggningssidan kan förklara en automatisk utloggning. */
+  signOut: (reason?: SignOutReason) => Promise<void>
 }
 
 // Exporteras för tester, som sätter en profil direkt utan Supabase.
@@ -21,7 +24,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      // Utloggning som ingen av oss bad om: refresh-token ogiltig, återkallad eller utgången.
+      if (event === 'SIGNED_OUT' && readSignOutReason() === null) writeSignOutReason('expired')
+      setSession(next)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -45,7 +52,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const profile = userId && fetched?.userId === userId ? fetched.profile : null
   const loading = session === undefined || !profileLoaded
 
-  const signOut = async () => {
+  const signOut = async (reason: SignOutReason = 'user') => {
+    writeSignOutReason(reason)
+    clearLastActivity()
     await supabase.auth.signOut()
   }
 

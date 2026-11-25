@@ -17,7 +17,7 @@ export default function RequireAuth({ children }: { children: ReactNode }) {
     return (
       <main className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center text-sm">
         <p>{t.app.noAccess}</p>
-        <button type="button" onClick={signOut} className="underline underline-offset-2">
+        <button type="button" onClick={() => signOut()} className="underline underline-offset-2">
           {t.nav.signOut}
         </button>
       </main>

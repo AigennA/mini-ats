@@ -6,6 +6,7 @@ import { AuthContext } from '@/lib/auth'
 import { ThemeProvider } from '@/theme/theme'
 import { axeViolations } from '@/test/axe'
 import { t } from '@/i18n/sv'
+import { writeSignOutReason } from '@/lib/signOutReason'
 
 const renderPage = () =>
   render(
@@ -26,6 +27,25 @@ describe('LoginPage', () => {
     expect(screen.getByLabelText(t.login.password)).toHaveAttribute('autocomplete', 'current-password')
     expect(screen.getByRole('link', { name: t.privacy.link })).toHaveAttribute('href', '/integritet')
     expect(await axeViolations(container)).toEqual([])
+  })
+
+  it('säger inget om utloggning när man loggade ut själv', () => {
+    writeSignOutReason('user')
+    renderPage()
+    expect(screen.queryByText(t.login.signedOutIdle)).not.toBeInTheDocument()
+    expect(screen.queryByText(t.login.signedOutExpired)).not.toBeInTheDocument()
+  })
+
+  it('förklarar en automatisk utloggning', () => {
+    writeSignOutReason('idle')
+    renderPage()
+    expect(screen.getByText(t.login.signedOutIdle)).toHaveAttribute('role', 'status')
+  })
+
+  it('förklarar en session som har gått ut', () => {
+    writeSignOutReason('expired')
+    renderPage()
+    expect(screen.getByText(t.login.signedOutExpired)).toHaveAttribute('role', 'status')
   })
 
   it('berättar vad tjänsten gör för den som inte loggat in förut', () => {
