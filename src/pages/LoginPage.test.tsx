@@ -48,6 +48,18 @@ describe('LoginPage', () => {
     expect(screen.getByText(t.login.signedOutExpired)).toHaveAttribute('role', 'status')
   })
 
+  it('visar stegens tre färger som linjer på små skärmar, dolda för skärmläsare', () => {
+    renderPage()
+    const stripes = screen.getByTestId('login-stripes')
+    expect(stripes).toHaveAttribute('aria-hidden', 'true')
+    expect(stripes).toHaveClass('lg:hidden')
+    const lines = Array.from(stripes.children)
+    expect(lines).toHaveLength(3)
+    for (const [i, color] of ['bg-stage-new', 'bg-stage-interview', 'bg-stage-hired'].entries()) {
+      expect(lines[i]).toHaveClass(color, 'flex-1')
+    }
+  })
+
   it('berättar vad tjänsten gör för den som inte loggat in förut', () => {
     renderPage()
     expect(screen.getByText(t.login.tagline)).toBeInTheDocument()
