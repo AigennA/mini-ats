@@ -1,4 +1,4 @@
-import { RETENTION_MONTHS } from '@/config'
+import { IDLE_TIMEOUT_MINUTES, RETENTION_MONTHS } from '@/config'
 
 // Alla texter i gränssnittet. Komponenter hämtar härifrån i stället för att skriva text direkt,
 // så att språk och formuleringar ändras på ett ställe.
@@ -70,6 +70,16 @@ export const sv = {
           duration: 'Tills du rensar webbläsaren',
         },
         { name: 'mini-ats:acting-as', purpose: 'Vilken kund en admin agerar som', duration: 'Tills fliken stängs' },
+        {
+          name: 'mini-ats:last-activity',
+          purpose: 'När du senast var aktiv, för automatisk utloggning',
+          duration: 'Tills du loggar ut',
+        },
+        {
+          name: 'mini-ats:sign-out-reason',
+          purpose: 'Varför du loggades ut, så att inloggningssidan kan berätta det',
+          duration: 'Tills du loggar in igen',
+        },
       ],
     },
     back: 'Tillbaka',
@@ -150,6 +160,27 @@ export const sv = {
     submit: 'Logga in',
     submitting: 'Loggar in…',
     failed: 'Fel e-post eller lösenord.',
+    signedOutIdle: `Du loggades ut efter ${IDLE_TIMEOUT_MINUTES} minuter utan aktivitet. Logga in igen för att fortsätta.`,
+    signedOutExpired: 'Din session har gått ut. Logga in igen för att fortsätta.',
+  },
+  idle: {
+    title: 'Är du kvar?',
+    body: `Du har inte gjort något på ${IDLE_TIMEOUT_MINUTES} minuter. För att skydda kandidaternas uppgifter loggas du snart ut.`,
+    countdown: (seconds: number) => `Du loggas ut om ${seconds} sekunder.`,
+    stay: 'Fortsätt vara inloggad',
+    signOut: 'Logga ut nu',
+  },
+  offline: 'Du är offline. Ändringar sparas inte förrän anslutningen är tillbaka.',
+  notFound: {
+    title: 'Sidan finns inte',
+    body: 'Adressen kan vara felstavad, eller så har sidan flyttats.',
+    home: 'Till startsidan',
+  },
+  crash: {
+    title: 'Något gick fel',
+    body: 'Sidan kunde inte visas. Dina sparade uppgifter påverkas inte. Ladda om sidan och försök igen.',
+    reload: 'Ladda om sidan',
+    home: 'Till startsidan',
   },
   roles: {
     admin: 'Admin',

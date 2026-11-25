@@ -20,13 +20,13 @@ Varje punkt i uppdragsmejlet, var den finns och hur den är verifierad.
 
 ### Riktlinjer
 
-| Riktlinje              | Status | Kommentar                                                           |
-| ---------------------- | ------ | ------------------------------------------------------------------- |
-| Supabase som backend   | ✅     | Auth, Postgres med RLS, Edge Functions, Realtime. Region Stockholm  |
-| Bygga med AI-verktyg   | ✅     | Claude Code genom hela bygget                                       |
-| Egna antaganden        | 🟡     | Samlas i [BESLUT.md](BESLUT.md). Ska sammanfattas i mejlet          |
-| Mer ATS-funktionalitet | ✅     | Aktivitetshistorik, realtid, lösenordsbyte för admin, kandidatpanel |
-| Shippa ofta            | ✅     | v0.1 → v0.2.0 → v0.2.1 → v0.3.0, varje release live på Vercel       |
+| Riktlinje              | Status | Kommentar                                                                                            |
+| ---------------------- | ------ | ---------------------------------------------------------------------------------------------------- |
+| Supabase som backend   | ✅     | Auth, Postgres med RLS, Edge Functions, Realtime. Region Stockholm                                   |
+| Bygga med AI-verktyg   | ✅     | Claude Code genom hela bygget                                                                        |
+| Egna antaganden        | 🟡     | Samlas i [BESLUT.md](BESLUT.md). Ska sammanfattas i mejlet                                           |
+| Mer ATS-funktionalitet | ✅     | Aktivitetshistorik, realtid, lösenordsbyte för admin, kandidatpanel, automatisk utloggning, felsidor |
+| Shippa ofta            | ✅     | v0.1 → v0.2.0 → v0.2.1 → v0.3.0, varje release live på Vercel                                        |
 
 ### Extra: AI-funktion
 
@@ -63,9 +63,8 @@ Varje punkt i uppdragsmejlet, var den finns och hur den är verifierad.
 | P2        | Stora skärmar (32", 2560–3440 px): bredare innehåll, fler kolumner, max bredd på tavlans kolumner        |         |
 | P2        | Professionell logotyp-typografi för "Mini-ATS" (jämför alternativ)                                       |         |
 | P2        | Kontaktformulär med skräppostskydd, lista för admins och GDPR-text (e-postavisering kräver e-posttjänst) |         |
-| P2        | Mitt konto (eget namn och lösenord), 404- och felsida                                                    |         |
+| P2        | Mitt konto (eget namn och lösenord)                                                                      |         |
 | P2        | Användarvillkor, PUB-avtal, tillgänglighetsredogörelse                                                   |         |
-| P2        | Automatisk utloggning vid inaktivitet                                                                    |         |
 
 Leverans tisdag 1 december: repot publikt, mejl, video och inloggning till Jonas.
 

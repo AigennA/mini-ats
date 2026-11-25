@@ -7,6 +7,9 @@ import { ROUTES } from '@/config'
 import { useAuth } from '@/lib/auth'
 import { useCompany } from '@/lib/company'
 import ThemeSwitcher from '@/theme/ThemeSwitcher'
+import ErrorBoundary from './ErrorBoundary'
+import IdleLogout from './IdleLogout'
+import OfflineBanner from './OfflineBanner'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `block rounded-md px-3 py-2 sm:px-0 sm:py-1 ${
@@ -76,6 +79,9 @@ export default function AppLayout() {
       >
         {t.app.skipToContent}
       </a>
+
+      <IdleLogout />
+      <OfflineBanner />
 
       {isActingAs && company && (
         <section
@@ -153,7 +159,10 @@ export default function AppLayout() {
 
       <main id="main" tabIndex={-1} className="flex min-h-0 flex-1 flex-col overflow-y-auto outline-none">
         <div className="flex flex-1 flex-col p-4 sm:p-6">
-          <Outlet />
+          {/* Nyckeln gör att ett fel på en sida försvinner när man byter sida; menyn finns kvar. */}
+          <ErrorBoundary key={location.pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </div>
 
         <footer className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line px-4 py-3 text-sm sm:px-6">
