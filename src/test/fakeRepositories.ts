@@ -167,6 +167,7 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
             candidate_name: data.candidates.find((c) => c.id === a.candidate_id)?.full_name ?? '',
             job_title: data.jobs.find((j) => j.id === a.job_id)?.title ?? '',
             ai_score: a.ai_score,
+            has_cv: Boolean(data.candidates.find((c) => c.id === a.candidate_id)?.cv_path),
           })),
       ),
       // Samma beteende som move_application i databasen: lägg kortet på plats och numrera om.

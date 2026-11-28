@@ -23,7 +23,7 @@ const MAX_COLUMN_INDEX = 2_147_483_647
 const clampIndex = (index: number) => Math.max(0, Math.min(Math.trunc(index), MAX_COLUMN_INDEX))
 
 type BoardRow = Pick<BoardCard, 'id' | 'candidate_id' | 'job_id' | 'stage' | 'position' | 'ai_score'> & {
-  candidate: { full_name: string } | null
+  candidate: { full_name: string; cv_path: string | null } | null
   job: { title: string } | null
 }
 
@@ -151,7 +151,7 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
         const result = await db
           .from('applications')
           .select(
-            'id, candidate_id, job_id, stage, position, ai_score, candidate:candidates(full_name), job:jobs(title)',
+            'id, candidate_id, job_id, stage, position, ai_score, candidate:candidates(full_name, cv_path), job:jobs(title)',
           )
           .eq('company_id', companyId)
         // candidate och job är många-till-en; utan genererade typer tror PostgREST att de är listor.
@@ -159,6 +159,7 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
         return rows.map(({ candidate, job, ...card }): BoardCard => ({
           ...card,
           candidate_name: candidate?.full_name ?? '',
+          has_cv: Boolean(candidate?.cv_path),
           job_title: job?.title ?? '',
         }))
       },
