@@ -15,7 +15,7 @@ import OfflineBanner from './OfflineBanner'
 
 // Menytexten har full kontrast; den aktiva sidan har primärfärg och understrykning (inte bara färg).
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `block rounded-md px-3 py-2 font-medium sm:px-0 sm:py-1 ${
+  `block rounded-md px-3 py-2 font-medium lg:px-0 lg:py-1 ${
     isActive
       ? 'text-primary underline decoration-primary decoration-2 underline-offset-8'
       : 'text-fg hover:text-primary'
@@ -139,12 +139,12 @@ export default function AppLayout() {
             <Link to="/" className="rounded-md">
               <Logo />
             </Link>
-            <nav aria-label={t.nav.main} className="hidden items-center gap-6 sm:flex">
+            <nav aria-label={t.nav.main} className="hidden items-center gap-6 lg:flex">
               {links}
             </nav>
           </div>
 
-          <div className="hidden items-center gap-4 text-sm sm:flex">
+          <div className="hidden items-center gap-4 text-sm lg:flex">
             <ThemeSwitcher />
             {userLabel}
             {signOutButton}
@@ -156,7 +156,7 @@ export default function AppLayout() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={t.nav.menu}
-            className="rounded-md p-2 text-fg hover:bg-subtle sm:hidden"
+            className="rounded-md p-2 text-fg hover:bg-subtle lg:hidden"
           >
             <svg
               aria-hidden="true"
@@ -172,7 +172,7 @@ export default function AppLayout() {
           </button>
         </div>
 
-        <div id="mobile-menu" hidden={!menuOpen} className="border-t border-line px-2 py-2 text-sm sm:hidden">
+        <div id="mobile-menu" hidden={!menuOpen} className="border-t border-line px-2 py-2 text-sm lg:hidden">
           <nav aria-label={t.nav.main}>{links}</nav>
           <div className="mt-2 border-t border-line px-3 pt-3 pb-1">
             {userLabel}
