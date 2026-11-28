@@ -126,6 +126,14 @@ describe('BoardPage', () => {
     expect(screen.getByRole('link', { name: t.candidates.new })).toHaveAttribute('href', '/candidates?new=1')
   })
 
+  it('visar hela namnet och jobbet som verktygstips när de kapas på en rad', async () => {
+    setup()
+    const card = await screen.findByRole('button', { name: b.openCard('Anna Andersson', 'Frontend') })
+    expect(within(card).getByText('Anna Andersson')).toHaveAttribute('title', 'Anna Andersson')
+    expect(within(card).getByText('Anna Andersson')).toHaveClass('truncate')
+    expect(within(card).getByText('Frontend')).toHaveAttribute('title', 'Frontend')
+  })
+
   it('visar på kortet om kandidaten har CV, med text och inte bara färg', async () => {
     const fake = createFakeRepositories({
       jobs: [makeJob({ id: 'j1', title: 'Frontend' })],
