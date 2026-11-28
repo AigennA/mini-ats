@@ -179,3 +179,15 @@ Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
 **Avvikelse från specen (K3):** Funktionen identifierar anroparen med sin JWT (`auth.getUser`) och kontrollerar behörigheten själv (eget företag eller admin) innan något läses med service role. Det är samma mönster som de andra funktionerna och fungerar oavsett vilka API-nycklar projektet använder. Testerna för `scoreApplication` täcker att andra företag får samma svar som "finns inte".
 
 **Alternativ:** Haiku 5.5 (ca $0,002 per CV) gav lägre kostnad men valdes bort för kvalitetens skull. Att tolka Word-filer till text valdes bort för att hålla det enkelt.
+
+---
+
+## 2026-11-28 – Roller, admins och företag ändras bara av projektets ägare
+
+**Beslut:** Inloggade användare, även admins, får bara läsa `profiles` och `companies`. Konton och företag skapas som förut av Edge Functionen `create-user` (service role). Roller ändras, admins tas bort och företag raderas bara av projektets ägare i Supabase.
+
+**Varför:** Ett pgTAP-test visade att en admin via API:t (utan gränssnittet) kunde ändra en annan admins roll, ta bort dess profil och radera ett företag med all kunddata. Gränssnittet hade inga sådana knappar, men behörigheten ska sitta i databasen. Inför leveransen får fler personer admin-konton, så ingen admin ska kunna låsa ute en annan eller radera kunddata.
+
+**Vad som inte ändras:** Admin kan fortfarande skapa konton (admin och kund) enligt uppdraget, byta lösenord för kunder och agera som kund. En admin kan fortfarande inte byta lösenord för en annan admin.
+
+**Före ändringen** togs en säkerhetskopia av all data (JSON, läst med skrivskyddade frågor).
