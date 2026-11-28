@@ -160,7 +160,10 @@ function Column({ column, onMove, onOpen }: { column: BoardColumn } & Pick<Props
       <SortableContext id={column.stage} items={visible.map((c) => c.id)} strategy={verticalListSortingStrategy}>
         {/* Kolumnen scrollar inuti när den fylls, så att rubrikerna alltid syns. Utrymme runt
             korten så att skugga och lyft vid hover inte klipps av. */}
-        <ul ref={listRef} className="flex min-h-16 flex-1 flex-col gap-2 p-1 lg:min-h-0 lg:overflow-y-auto">
+        <ul
+          ref={listRef}
+          className="flex min-h-16 flex-1 flex-col gap-2 overflow-x-hidden p-1 lg:min-h-0 lg:overflow-y-auto"
+        >
           {column.cards.length === 0 ? (
             <li className="px-1 py-3 text-center text-xs text-fg-muted">{b.emptyColumn}</li>
           ) : (
@@ -319,27 +322,24 @@ function CardView({
         {handle}
         {/* Om kandidaten har CV: ikon, text och färg (inte bara färg); läses upp som kortets beskrivning.
             Kortet är relative, så att den dolda texten (sr-only) stannar i tavlans scrollyta och inte breddar sidan. */}
-        <span
-          className={`inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
-            card.has_cv ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'
-          }`}
-        >
-          <svg
-            aria-hidden="true"
-            width="10"
-            height="10"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-          >
-            <path d={card.has_cv ? 'M4 10.5l4 4 8-9' : 'M5 5l10 10M15 5L5 15'} />
-          </svg>
-          <span aria-hidden="true">{b.cvBadge}</span>
-          <span id={cvId} className="sr-only">
-            {card.has_cv ? b.hasCv : b.noCv}
-          </span>
+        {/* CV-status för skärmläsare finns alltid, som kortets beskrivning. */}
+        <span id={cvId} className="sr-only">
+          {card.has_cv ? b.hasCv : b.noCv}
         </span>
+        {/* Ett bedömt CV visas bara med AI-märket (bedömning kräver CV), så att raden får plats i en smal kolumn. */}
+        {!(card.has_cv && card.ai_score !== null) && (
+          <span
+            aria-hidden="true"
+            className={`inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
+              card.has_cv ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'
+            }`}
+          >
+            <svg width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="3">
+              <path d={card.has_cv ? 'M4 10.5l4 4 8-9' : 'M5 5l10 10M15 5L5 15'} />
+            </svg>
+            <span>{b.cvBadge}</span>
+          </span>
+        )}
         {card.ai_score !== null && (
           // Betyget ingår redan i kortknappens namn för skärmläsare. Omvända färger (mörkt i ljust läge,
           // ljust i mörkt) och samma ikon som AI-knappen, så att AI-förslaget syns direkt på tavlan.

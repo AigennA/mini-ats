@@ -156,6 +156,23 @@ describe('BoardPage', () => {
     expect(withoutCv).toHaveAccessibleDescription(b.noCv)
   })
 
+  it('visar bara AI-märket när CV:t är bedömt, så att kortets andra rad får plats', async () => {
+    const fake = createFakeRepositories({
+      jobs: [makeJob({ id: 'j1', title: 'Frontend' })],
+      candidates: [makeCandidate({ id: 'c1', full_name: 'Bedömd', cv_path: `${COMPANY.id}/c1/x_cv.pdf` })],
+      applications: [makeApplication({ id: 'a1', candidate_id: 'c1', job_id: 'j1', ai_score: 9 })],
+    })
+    renderWithProviders(<BoardPage />, { repos: fake.repos, route: '/board' })
+    const card = await screen.findByRole('button', {
+      name: `${b.openCard('Bedömd', 'Frontend')}, ${t.ai.badgeLabel(9)}`,
+    })
+    const item = card.closest('li')!
+    expect(within(item).getByText(t.ai.badge(9))).toBeInTheDocument()
+    expect(within(item).queryByText(b.cvBadge)).not.toBeInTheDocument()
+    // CV-statusen finns kvar för skärmläsare.
+    expect(card).toHaveAccessibleDescription(b.hasCv)
+  })
+
   it(`visar ${BOARD_COLUMN_PAGE_SIZE} kort per kolumn och fler på begäran, med fokus på första nya kortet`, async () => {
     const total = BOARD_COLUMN_PAGE_SIZE + 5
     const candidates = Array.from({ length: total }, (_, i) =>
