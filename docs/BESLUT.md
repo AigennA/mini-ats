@@ -191,3 +191,19 @@ Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
 **Vad som inte ändras:** Admin kan fortfarande skapa konton (admin och kund) enligt uppdraget, byta lösenord för kunder och agera som kund. En admin kan fortfarande inte byta lösenord för en annan admin.
 
 **Före ändringen** togs en säkerhetskopia av all data (JSON, läst med skrivskyddade frågor).
+
+---
+
+## 2026-11-28 – Tavlan: jämna kort, CV- och AI-märken, "Visa fler"
+
+**Beslut:**
+
+- Namn och jobb står på en rad med hela texten som verktygstips, så att alla kort blir lika höga. Dragreglaget ligger på andra raden tillsammans med märkena.
+- Kolumnerna är minst 12,5 rem på datorn, så att alla sex syns utan scroll från 1366 px. På surfplatta och mobil är de 16 rem och tavlan scrollar en kolumn i taget.
+- Märke för CV på varje kort (✓ CV grön, ✗ CV röd) och AI-betyget i omvända färger med AI-ikonen. Ikon och text, inte bara färg; för skärmläsare ingår CV-status som kortets beskrivning och betyget i kortets namn.
+- En kolumn visar 20 kort (`BOARD_COLUMN_PAGE_SIZE`) och resten på begäran ("Visa 20 till"). Antalet i rubriken är alltid totalen.
+- Den fulla menyn visas från 1024 px; under det används hamburgermenyn, eftersom namn, roll och företag inte får plats på en surfplatta.
+
+**Varför:** Mini-ATS är en webbapp som främst används på en dator. Att kunna se hela processen på en gång är huvudsaken med en kanban-tavla. Testat i webbläsaren på 360, 390, 768, 844×390, 1024×768, 1180×820, 1366 och 1536 px.
+
+**Alternativ:** Att låta namn bryta på två rader gav ojämna kort och delade ord. Virtualisering av långa kolumner behövs först vid tusentals kandidater.

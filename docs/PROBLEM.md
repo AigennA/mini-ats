@@ -49,3 +49,27 @@ Verkliga problem som uppstod under bygget: vad som inte fungerade, varför, och 
 **Lärdom:** Tester ska efterlikna hur tjänsten verkligen beter sig, inte hur man tror att den beter sig. Och "kan inte logga in" ska undersökas i datan direkt, inte gissas.
 
 ---
+
+---
+
+## 2026-11-28 – En admin kunde ändra roller och radera företag via API:t
+
+**Vad hände:** Inför leveransen, när fler personer får admin-konton, skrev vi databastester för vad en admin _inte_ ska kunna göra. Testerna var röda: en admin kunde, direkt via Supabase-API:t och utan gränssnittet, ändra en annan admins roll, ta bort dess profil och radera ett helt företag med all kunddata.
+
+**Varför:** Policyerna "admin skriver" på `profiles` och `companies` gav admins full skrivrätt. Gränssnittet hade inga sådana knappar, så felet syntes inte vid vanlig användning.
+
+**Lösning:** Migrationen `protect_roles` tar bort skrivrätten på de två tabellerna för alla inloggade. Konton skapas som förut av Edge Functionen `create-user` med service role. Roller och radering sköts bara av projektets ägare. Tio nya pgTAP-tester gick från rött till grönt. Före ändringen togs en säkerhetskopia av all data.
+
+**Lärdom:** Testa även vad en roll _inte_ ska kunna göra, och behandla API:t som det verkliga gränssnittet.
+
+---
+
+## 2026-11-28 – Dold skärmläsartext gjorde sidan bredare
+
+**Vad hände:** Efter att CV-märket lades till på tavlan fick sidan en extra vågrät rullningslist, även när tavlan själv fick plats. På mobil syntes den längst ned.
+
+**Varför:** Märket har en dold text för skärmläsare ("Har CV"). Den döljs med `position: absolute` (Tailwinds `sr-only`). Eftersom kortet inte var positionerat räknades texten mot hela sidan i stället för tavlans scrollyta, och korten längst till höger gjorde sidan bredare. Det syntes inte i testerna, som inte räknar ut layout.
+
+**Lösning:** Korten är nu `relative`, så att den dolda texten stannar inne i tavlan. Hittades och verifierades genom att mäta sidans bredd i webbläsaren på 360–1536 px.
+
+**Lärdom:** Layoutfel måste kontrolleras i en riktig webbläsare på flera bredder; enhetstester ser dem inte.
