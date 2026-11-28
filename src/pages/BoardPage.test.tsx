@@ -156,7 +156,7 @@ describe('BoardPage', () => {
     expect(withoutCv).toHaveAccessibleDescription(b.noCv)
   })
 
-  it('visar bara AI-märket när CV:t är bedömt, så att kortets andra rad får plats', async () => {
+  it('visar både CV- och AI-märket på en egen rad när CV:t är bedömt', async () => {
     const fake = createFakeRepositories({
       jobs: [makeJob({ id: 'j1', title: 'Frontend' })],
       candidates: [makeCandidate({ id: 'c1', full_name: 'Bedömd', cv_path: `${COMPANY.id}/c1/x_cv.pdf` })],
@@ -168,8 +168,9 @@ describe('BoardPage', () => {
     })
     const item = card.closest('li')!
     expect(within(item).getByText(t.ai.badge(9))).toBeInTheDocument()
-    expect(within(item).queryByText(b.cvBadge)).not.toBeInTheDocument()
-    // CV-statusen finns kvar för skärmläsare.
+    const badges = within(item).getByText(b.cvBadge).closest('[data-card-badges]')!
+    expect(badges).toContainElement(within(item).getByText(t.ai.badge(9)))
+    expect(within(badges as HTMLElement).queryByRole('button')).not.toBeInTheDocument()
     expect(card).toHaveAccessibleDescription(b.hasCv)
   })
 
