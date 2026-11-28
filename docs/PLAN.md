@@ -20,33 +20,33 @@ Varje punkt i uppdragsmejlet, var den finns och hur den är verifierad.
 
 ### Riktlinjer
 
-| Riktlinje              | Status | Kommentar                                                                                            |
-| ---------------------- | ------ | ---------------------------------------------------------------------------------------------------- |
-| Supabase som backend   | ✅     | Auth, Postgres med RLS, Edge Functions, Realtime. Region Stockholm                                   |
-| Bygga med AI-verktyg   | ✅     | Claude Code genom hela bygget                                                                        |
-| Egna antaganden        | 🟡     | Samlas i [BESLUT.md](BESLUT.md). Ska sammanfattas i mejlet                                           |
-| Mer ATS-funktionalitet | ✅     | Aktivitetshistorik, realtid, lösenordsbyte för admin, kandidatpanel, automatisk utloggning, felsidor |
-| Shippa ofta            | ✅     | v0.1 → v0.2.0 → v0.2.1 → v0.3.0, varje release live på Vercel                                        |
+| Riktlinje              | Status | Kommentar                                                                                                         |
+| ---------------------- | ------ | ----------------------------------------------------------------------------------------------------------------- |
+| Supabase som backend   | ✅     | Auth, Postgres med RLS, Edge Functions, Realtime. Region Stockholm                                                |
+| Bygga med AI-verktyg   | ✅     | Claude Code genom hela bygget                                                                                     |
+| Egna antaganden        | 🟡     | Samlas i [BESLUT.md](BESLUT.md). Ska sammanfattas i mejlet                                                        |
+| Mer ATS-funktionalitet | ✅     | Historik, realtid, CV-uppladdning, CV- och AI-märken på tavlan, automatisk utloggning, felsidor, skydd för roller |
+| Shippa ofta            | ✅     | 16 taggade releaser, v0.2.0 → v0.6.3, varje release live på Vercel                                                |
 
 ### Extra: AI-funktion
 
-| Krav                                  | Status | Kommentar                                                                                                                                                                                                       |
-| ------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Enkel AI-bedömning av CV              | ⬜     | Plan: ladda upp CV (PDF) → Edge Function → Claude bedömer mot jobbannonsen → betyg 1–10 + motivering i `applications.ai_score`/`ai_summary`. **Kräver en API-nyckel för Claude** som sparas som Supabase-secret |
-| Berätta i demon hur problemet angrips | ⬜     | Ingår i demomanuset                                                                                                                                                                                             |
+| Krav                                  | Status    | Kommentar                                                                                                                                                                                       |
+| ------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Enkel AI-bedömning av CV              | ✅ v0.6.0 | Kandidatpanelen → Bedöm CV med AI. Edge Function `score-cv` skickar PDF och annons till `claude-opus-5-5`: betyg 1–10 med styrkor och luckor. Spec: [001](../specs/001-ai-cv-bedomning/spec.md) |
+| Berätta i demon hur problemet angrips | ✅        | Ingår i demomanuset                                                                                                                                                                             |
 
 ### Leverans
 
-| Leverans                             | Status | Att göra                                                                            |
-| ------------------------------------ | ------ | ----------------------------------------------------------------------------------- |
-| Admin-inloggning till plattformen    | ⬜     | Skapa ett separat demo-admin-konto (inte det personliga) och fyll i demodata        |
-| Demovideo, 5 min (inkl. ett problem) | ⬜     | Manus: flöde kund → kanban → admin agerar som kund → problemet med saknade profiler |
-| Antaganden i ett mejl                | ⬜     | Utkast från BESLUT.md                                                               |
-| Länk till publikt repo               | ⬜     | Gitleaks-skanna hela historiken (görs redan i CI), sedan göra repot publikt         |
+| Leverans                             | Status | Att göra                                                                                               |
+| ------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------ |
+| Admin-inloggning till plattformen    | ✅     | Admin- och kundkonto för Jonas Claes (Devotion Ventures AB) och demodata. Uppgifterna skickas i mejlet |
+| Demovideo, 5 min (inkl. ett problem) | 🟡     | Manus klart: kraven i ordning, AI, problemet med roller som admins kunde ändra via API:t, tillägg      |
+| Antaganden i ett mejl                | ⬜     | Utkast från BESLUT.md                                                                                  |
+| Länk till publikt repo               | ⬜     | Gitleaks-skanna hela historiken (görs redan i CI), sedan göra repot publikt                            |
 
 ## Kvalitet
 
-- **Tester:** 115 enhets-/komponenttester (Vitest, Testing Library, axe), 40 databastester (pgTAP) för RLS, triggers och flytt på tavlan
+- **Tester:** 372 enhets- och komponenttester (Vitest, Testing Library, axe) och 68 databastester (pgTAP) för RLS, rättigheter, lagring, triggers och flytt på tavlan
 - **CI:** lint, typer, tester, bygge, pgTAP mot tillfällig databas och gitleaks på varje push och PR
 - **Granskning:** kod- och säkerhetsgranskning före varje merge
 - **Tillgänglighet:** WCAG 2.2 AA, full tangentbordsnavigering, flytt utan att dra (2.5.7)
@@ -56,11 +56,9 @@ Varje punkt i uppdragsmejlet, var den finns och hur den är verifierad.
 
 | Prioritet | Innehåll                                                                                                 | Release |
 | --------- | -------------------------------------------------------------------------------------------------------- | ------- |
-| P0 (krav) | AI-bedömning av CV (kräver API-nyckel), betygsmärke på korten. Spec: specs/001-ai-cv-bedomning           | v0.6.0  |
-| P0 (krav) | Konton för Jonas Claes: admin och kund **Devotion Ventures AB**, demodata                                | –       |
 | P0 (krav) | README, mejl med antaganden, demomanus och inspelning, repot publikt                                     | v1.0.0  |
-| P1        | Flikar i kandidatpanelen, kommentarer, intervjudatum på kortet (spec först)                              | v0.6.0  |
-| P2        | Stora skärmar (32", 2560–3440 px): bredare innehåll, fler kolumner, max bredd på tavlans kolumner        |         |
+| P1        | LinkedIn-fältet ska bara godta en adress (i dag godtas text med mellanslag efter `https://`)             |         |
+| P1        | Flikar i kandidatpanelen, kommentarer, intervjudatum på kortet (spec först)                              |         |
 | P2        | Professionell logotyp-typografi för "Mini-ATS" (jämför alternativ)                                       |         |
 | P2        | Kontaktformulär med skräppostskydd, lista för admins och GDPR-text (e-postavisering kräver e-posttjänst) |         |
 | P2        | Mitt konto (eget namn och lösenord)                                                                      |         |
