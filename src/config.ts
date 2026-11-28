@@ -36,6 +36,9 @@ export const ACTIVITY_WRITE_INTERVAL_MS = 5_000
 /** localStorage-nyckel för varför man senast loggades ut; visas på inloggningssidan. */
 export const SIGN_OUT_REASON_STORAGE_KEY = 'mini-ats:sign-out-reason'
 
+/** Så många kort visas per kolumn på tavlan innan "Visa fler"; resten visas på begäran. */
+export const BOARD_COLUMN_PAGE_SIZE = 20
+
 /** CV-filer (spec 001). Samma gräns och typ som bucketen i migrationen 20261127090000_cv_storage. */
 export const CV_BUCKET = 'cvs'
 export const CV_MAX_MB = 5

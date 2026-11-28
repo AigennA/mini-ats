@@ -5,6 +5,7 @@ import { renderWithProviders } from '@/test/render'
 import { axeViolations } from '@/test/axe'
 import { COMPANY, createFakeRepositories, makeApplication, makeCandidate, makeJob } from '@/test/fakeRepositories'
 import { t } from '@/i18n/sv'
+import { BOARD_COLUMN_PAGE_SIZE } from '@/config'
 
 const b = t.board
 
@@ -123,6 +124,60 @@ describe('BoardPage', () => {
     renderWithProviders(<BoardPage />, { repos: fake.repos, route: '/board' })
     expect(await screen.findByRole('link', { name: t.jobs.new })).toHaveAttribute('href', '/jobs?new=1')
     expect(screen.getByRole('link', { name: t.candidates.new })).toHaveAttribute('href', '/candidates?new=1')
+  })
+
+  it('visar hela namnet och jobbet som verktygstips när de kapas på en rad', async () => {
+    setup()
+    const card = await screen.findByRole('button', { name: b.openCard('Anna Andersson', 'Frontend') })
+    expect(within(card).getByText('Anna Andersson')).toHaveAttribute('title', 'Anna Andersson')
+    expect(within(card).getByText('Anna Andersson')).toHaveClass('truncate')
+    expect(within(card).getByText('Frontend')).toHaveAttribute('title', 'Frontend')
+  })
+
+  it('visar på kortet om kandidaten har CV, med text och inte bara färg', async () => {
+    const fake = createFakeRepositories({
+      jobs: [makeJob({ id: 'j1', title: 'Frontend' })],
+      candidates: [
+        makeCandidate({ id: 'c1', full_name: 'Med Cv', cv_path: `${COMPANY.id}/c1/x_cv.pdf` }),
+        makeCandidate({ id: 'c2', full_name: 'Utan Cv' }),
+      ],
+      applications: [
+        makeApplication({ id: 'a1', candidate_id: 'c1', job_id: 'j1' }),
+        makeApplication({ id: 'a2', candidate_id: 'c2', job_id: 'j1' }),
+      ],
+    })
+    renderWithProviders(<BoardPage />, { repos: fake.repos, route: '/board' })
+    const withCv = await screen.findByRole('button', { name: b.openCard('Med Cv', 'Frontend') })
+    const withoutCv = screen.getByRole('button', { name: b.openCard('Utan Cv', 'Frontend') })
+    expect(withCv).toHaveAccessibleDescription(b.hasCv)
+    expect(withoutCv).toHaveAccessibleDescription(b.noCv)
+  })
+
+  it(`visar ${BOARD_COLUMN_PAGE_SIZE} kort per kolumn och fler på begäran, med fokus på första nya kortet`, async () => {
+    const total = BOARD_COLUMN_PAGE_SIZE + 5
+    const candidates = Array.from({ length: total }, (_, i) =>
+      makeCandidate({ id: `c${i}`, full_name: `Kandidat ${String(i).padStart(2, '0')}` }),
+    )
+    const fake = createFakeRepositories({
+      jobs: [makeJob({ id: 'j1', title: 'Frontend' })],
+      candidates,
+      applications: candidates.map((c, i) =>
+        makeApplication({ id: `a${i}`, candidate_id: c.id, job_id: 'j1', stage: 'new', position: i }),
+      ),
+    })
+    const { user } = renderWithProviders(<BoardPage />, { repos: fake.repos, route: '/board' })
+
+    await screen.findByRole('button', { name: b.openCard('Kandidat 00', 'Frontend') })
+    const col = column(t.stages.new)
+    expect(col).toHaveAccessibleName(b.columnLabel(t.stages.new, total))
+    expect(within(col).getAllByRole('button', { name: /^Öppna / })).toHaveLength(BOARD_COLUMN_PAGE_SIZE)
+
+    await user.click(within(col).getByRole('button', { name: b.showMore(5, 5) }))
+    expect(within(col).getAllByRole('button', { name: /^Öppna / })).toHaveLength(total)
+    expect(within(col).queryByRole('button', { name: /^Visa / })).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: b.openCard(`Kandidat ${BOARD_COLUMN_PAGE_SIZE}`, 'Frontend') }),
+    ).toHaveFocus()
   })
 
   it('öppnar kandidatpanelen från kortet', async () => {

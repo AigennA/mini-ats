@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   DndContext,
   DragOverlay,
@@ -27,6 +27,7 @@ import { stepStage, type BoardCard, type BoardColumn } from '@/domain/board'
 import type { Stage } from '@/lib/types'
 import Avatar from './Avatar'
 import { STAGE_STYLES } from './stageStyles'
+import { BOARD_COLUMN_PAGE_SIZE } from '@/config'
 
 const b = t.board
 const COLUMN_PREFIX = 'column:'
@@ -106,8 +107,8 @@ export default function KanbanBoard({ columns, onMove, onOpen }: Props) {
       accessibility={{ announcements, screenReaderInstructions: { draggable: b.dnd.instructions } }}
     >
       {/* På stora skärmar fyller tavlan sidans återstående höjd och varje kolumn scrollar inuti.
-          Kolumnerna blir aldrig smalare än att namnen får plats; annars scrollar tavlan i sidled. */}
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:min-h-0 lg:flex-1 lg:snap-none lg:grid-cols-[repeat(6,minmax(13.5rem,1fr))] lg:px-0">
+          På datorn är kolumnerna minst 12,5 rem, så att alla sex syns utan scroll från 1366 px; på mindre skärmar är de 16 rem och tavlan scrollar i sidled en kolumn i taget. */}
+      <div className="-mx-4 grid snap-x snap-mandatory scroll-px-4 auto-cols-[min(85vw,16rem)] grid-flow-col gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:thin] sm:-mx-6 sm:scroll-px-6 sm:auto-cols-[16rem] sm:px-6 lg:mx-0 lg:min-h-0 lg:flex-1 lg:scroll-px-0 lg:auto-cols-[minmax(12.5rem,1fr)] lg:px-0">
         {columns.map((column) => (
           <Column key={column.stage} column={column} onMove={onMove} onOpen={onOpen} />
         ))}
@@ -120,12 +121,31 @@ export default function KanbanBoard({ columns, onMove, onOpen }: Props) {
 function Column({ column, onMove, onOpen }: { column: BoardColumn } & Pick<Props, 'onMove' | 'onOpen'>) {
   const { setNodeRef, isOver } = useDroppable({ id: `${COLUMN_PREFIX}${column.stage}` })
   const label = stageLabel(column.stage)
+  // Långa kolumner visar BOARD_COLUMN_PAGE_SIZE kort åt gången; antalet i rubriken är alltid totalen.
+  const [limit, setLimit] = useState(BOARD_COLUMN_PAGE_SIZE)
+  const [focusIndex, setFocusIndex] = useState<number | null>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const visible = column.cards.slice(0, limit)
+  const rest = column.cards.length - visible.length
+  const next = Math.min(BOARD_COLUMN_PAGE_SIZE, rest)
+
+  // Fokus till första nya kortet, så att tangentbordsanvändare fortsätter där listan växte (WCAG 2.4.3).
+  useEffect(() => {
+    if (focusIndex === null) return
+    listRef.current?.children[focusIndex]?.querySelector<HTMLElement>('[data-open-card]')?.focus()
+    setFocusIndex(null)
+  }, [focusIndex])
+
+  const showMore = () => {
+    setFocusIndex(limit)
+    setLimit((current) => current + BOARD_COLUMN_PAGE_SIZE)
+  }
 
   return (
     <section
       ref={setNodeRef}
       aria-label={b.columnLabel(label, column.cards.length)}
-      className={`flex w-64 shrink-0 snap-start flex-col rounded-xl border-t-4 bg-subtle p-2 transition-shadow lg:min-h-0 lg:w-auto ${
+      className={`flex min-w-0 snap-start flex-col rounded-xl border-t-4 bg-subtle p-2 transition-shadow lg:min-h-0 ${
         STAGE_STYLES[column.stage].topBorder
       } ${isOver ? 'ring-2 ring-focus' : ''}`}
     >
@@ -137,16 +157,25 @@ function Column({ column, onMove, onOpen }: { column: BoardColumn } & Pick<Props
           {column.cards.length}
         </span>
       </h2>
-      <SortableContext id={column.stage} items={column.cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
+      <SortableContext id={column.stage} items={visible.map((c) => c.id)} strategy={verticalListSortingStrategy}>
         {/* Kolumnen scrollar inuti när den fylls, så att rubrikerna alltid syns. Utrymme runt
             korten så att skugga och lyft vid hover inte klipps av. */}
-        <ul className="flex min-h-16 flex-1 flex-col gap-2 p-1.5 lg:min-h-0 lg:overflow-y-auto">
+        <ul ref={listRef} className="flex min-h-16 flex-1 flex-col gap-2 p-1 lg:min-h-0 lg:overflow-y-auto">
           {column.cards.length === 0 ? (
             <li className="px-1 py-3 text-center text-xs text-fg-muted">{b.emptyColumn}</li>
           ) : (
-            column.cards.map((card) => <SortableCard key={card.id} card={card} onMove={onMove} onOpen={onOpen} />)
+            visible.map((card) => <SortableCard key={card.id} card={card} onMove={onMove} onOpen={onOpen} />)
           )}
         </ul>
+        {rest > 0 && (
+          <button
+            type="button"
+            onClick={showMore}
+            className="mx-1.5 mb-1 rounded-md border border-control bg-surface px-3 py-2 text-xs font-semibold text-fg hover:bg-surface/70"
+          >
+            {b.showMore(next, rest)}
+          </button>
+        )}
       </SortableContext>
     </section>
   )
@@ -247,9 +276,10 @@ function CardView({
   onOpen?: () => void
   overlay?: boolean
 }) {
+  const cvId = useId()
   return (
     <div
-      className={`group flex flex-col gap-0.5 rounded-xl border border-l-4 border-line bg-surface p-1.5 text-sm transition duration-150 ${
+      className={`group relative flex flex-col gap-0.5 rounded-xl border border-l-4 border-line bg-surface p-1.5 text-sm transition duration-150 ${
         STAGE_STYLES[card.stage].leftBorder
       } ${
         overlay
@@ -257,8 +287,7 @@ function CardView({
           : 'shadow-sm hover:shadow-md motion-safe:hover:-translate-y-0.5'
       }`}
     >
-      <div className="flex min-w-0 items-center gap-1">
-        {handle}
+      <div className="flex min-w-0 items-center">
         <button
           type="button"
           onClick={onOpen}
@@ -267,28 +296,61 @@ function CardView({
               ? b.openCard(card.candidate_name, card.job_title)
               : `${b.openCard(card.candidate_name, card.job_title)}, ${t.ai.badgeLabel(card.ai_score)}`
           }
+          aria-describedby={cvId}
+          data-open-card
           className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1 py-1 text-left"
           tabIndex={overlay ? -1 : undefined}
         >
           <Avatar name={card.candidate_name} />
+          {/* En rad per text så att alla kort blir lika höga; hela texten finns som verktygstips. */}
           <span className="min-w-0">
-            <span className="block truncate font-semibold">{card.candidate_name}</span>
-            <span className="block truncate text-xs text-fg-muted">{card.job_title}</span>
+            <span title={card.candidate_name} className="block truncate font-semibold">
+              {card.candidate_name}
+            </span>
+            <span title={card.job_title} className="block truncate text-xs text-fg-muted">
+              {card.job_title}
+            </span>
           </span>
         </button>
       </div>
-      {/* Andra raden: AI-märke och flyttknappar, så att namnet får hela första raden. */}
-      {(card.ai_score !== null || actions) && (
-        <div className="flex items-center gap-1 pl-7">
-          {card.ai_score !== null && (
-            // Betyget ingår redan i kortknappens namn för skärmläsare.
-            <span aria-hidden="true" className="rounded bg-subtle px-1.5 py-0.5 text-xs font-semibold text-fg">
-              {t.ai.badge(card.ai_score)}
-            </span>
-          )}
-          {actions && <div className="ml-auto flex shrink-0">{actions}</div>}
-        </div>
-      )}
+      {/* Andra raden: dragreglage, CV- och AI-märken och flyttknappar, så att namnet får hela första raden
+          även när sex kolumner delar på en bärbar skärm. */}
+      <div className="flex items-center gap-1">
+        {handle}
+        {/* Om kandidaten har CV: ikon, text och färg (inte bara färg); läses upp som kortets beskrivning.
+            Kortet är relative, så att den dolda texten (sr-only) stannar i tavlans scrollyta och inte breddar sidan. */}
+        <span
+          className={`inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
+            card.has_cv ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'
+          }`}
+        >
+          <svg
+            aria-hidden="true"
+            width="10"
+            height="10"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+          >
+            <path d={card.has_cv ? 'M4 10.5l4 4 8-9' : 'M5 5l10 10M15 5L5 15'} />
+          </svg>
+          <span aria-hidden="true">{b.cvBadge}</span>
+          <span id={cvId} className="sr-only">
+            {card.has_cv ? b.hasCv : b.noCv}
+          </span>
+        </span>
+        {card.ai_score !== null && (
+          // Betyget ingår redan i kortknappens namn för skärmläsare.
+          <span
+            aria-hidden="true"
+            className="shrink-0 rounded bg-subtle px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-fg"
+          >
+            {t.ai.badge(card.ai_score)}
+          </span>
+        )}
+        {actions && <div className="ml-auto flex shrink-0">{actions}</div>}
+      </div>
     </div>
   )
 }

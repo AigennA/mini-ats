@@ -7,6 +7,7 @@ const card = (id: string, stage: BoardCard['stage'], position: number, extra: Pa
   candidate_id: `c-${id}`,
   job_id: 'job-1',
   ai_score: null,
+  has_cv: false,
   stage,
   position,
   candidate_name: `Kandidat ${id}`,
