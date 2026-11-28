@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(41);
+select plan(42);
 
 -- Testdata (skapas som postgres) ---------------------------------------------------------------
 
@@ -97,10 +97,13 @@ select throws_ok(
     ('00000000-0000-0000-0000-00000000000a', '33333333-3333-3333-3333-33333333333a', '22222222-2222-2222-2222-22222222222b')$$,
   '23503', null, 'en kandidat kan inte kopplas till ett jobb hos en annan kund');
 
+select throws_ok(
+  $$update public.profiles set role = 'admin' where id = '11111111-1111-1111-1111-11111111111a'$$,
+  '42501', null, 'kund A får inte ens försöka ändra roller (ingen skrivrätt på profiles)');
+
 -- Dessa ska inte ge fel utan bara inte påverka något; kontrolleras som postgres nedan.
 update public.jobs set title = 'Kapad' where id = '22222222-2222-2222-2222-22222222222b';
 delete from public.candidates where id = '33333333-3333-3333-3333-33333333333b';
-update public.profiles set role = 'admin' where id = '11111111-1111-1111-1111-11111111111a';
 
 reset role;
 
