@@ -260,6 +260,11 @@ export const sv = {
     hint: 'Dra korten mellan stegen med mus, finger eller tangentbord, eller använd pilknapparna på korten.',
     columnLabel: (stage: string, n: number) => `${stage}, ${n} ${n === 1 ? 'kandidat' : 'kandidater'}`,
     emptyColumn: 'Inga kandidater',
+    /** n = hur många som visas nu, rest = hur många som är dolda. */
+    showMore: (n: number, rest: number) => (n === rest ? `Visa de sista ${n}` : `Visa ${n} till (${rest} kvar)`),
+    cvBadge: 'CV',
+    hasCv: 'Har CV',
+    noCv: 'Saknar CV',
     empty: 'Inga kandidater är kopplade till något jobb ännu. Lägg till kandidater och välj jobb för att fylla tavlan.',
     loadFailed: 'Kunde inte hämta tavlan.',
     openCard: (name: string, job: string) => `Öppna ${name}, ${job}`,

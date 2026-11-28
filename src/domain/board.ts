@@ -12,6 +12,8 @@ export type BoardCard = {
   candidate_name: string
   job_title: string
   ai_score: number | null
+  /** Om kandidaten har ett uppladdat CV (visas som märke på kortet). */
+  has_cv: boolean
 }
 
 export type BoardColumn = { stage: Stage; cards: BoardCard[] }
