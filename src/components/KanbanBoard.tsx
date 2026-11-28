@@ -341,12 +341,17 @@ function CardView({
           </span>
         </span>
         {card.ai_score !== null && (
-          // Betyget ingår redan i kortknappens namn för skärmläsare.
+          // Betyget ingår redan i kortknappens namn för skärmläsare. Omvända färger (mörkt i ljust läge,
+          // ljust i mörkt) och samma ikon som AI-knappen, så att AI-förslaget syns direkt på tavlan.
           <span
             aria-hidden="true"
-            className="shrink-0 rounded bg-subtle px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-fg"
+            data-ai-badge
+            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-fg px-1.5 py-0.5 text-xs font-bold whitespace-nowrap text-surface shadow-sm"
           >
-            {t.ai.badge(card.ai_score)}
+            <svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10 2l1.6 4.4L16 8l-4.4 1.6L10 14l-1.6-4.4L4 8l4.4-1.6zM15.5 12.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" />
+            </svg>
+            <span>{t.ai.badge(card.ai_score)}</span>
           </span>
         )}
         {actions && <div className="ml-auto flex shrink-0">{actions}</div>}

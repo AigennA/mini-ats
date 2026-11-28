@@ -43,7 +43,10 @@ describe('BoardPage', () => {
     const card = await screen.findByRole('button', {
       name: `${b.openCard('Anna Andersson', 'Frontend')}, ${t.ai.badgeLabel(8)}`,
     })
-    expect(within(card.closest('li')!).getByText(t.ai.badge(8))).toBeInTheDocument()
+    // Märket sticker ut: omvända färger (fg/surface, kontrasten testas i contrast.test.ts) och AI-ikon.
+    const badge = within(card.closest('li')!).getByText(t.ai.badge(8)).closest('[data-ai-badge]')!
+    expect(badge).toHaveClass('bg-fg', 'text-surface', 'font-bold')
+    expect(badge.querySelector('svg')).not.toBeNull()
     expect(screen.getByRole('button', { name: b.openCard('Björn Berg', 'Backend') })).toBeInTheDocument()
   })
 
