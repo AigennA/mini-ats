@@ -28,14 +28,14 @@ describe('CreateUserForm', () => {
     const onSubmit = vi.fn(async () => {})
     const user = userEvent.setup()
     render(<CreateUserForm companies={[COMPANY]} onSubmit={onSubmit} />)
-    await user.type(screen.getByLabelText(t.admin.companyName), 'Devotion Ventures AB')
-    await fill(user, 'Jonas Claes', 'jonas@example.com')
+    await user.type(screen.getByLabelText(t.admin.companyName), 'Exempelbolaget AB')
+    await fill(user, 'Sara Berg', 'sara@example.com')
     await user.click(screen.getByRole('button', { name: c.submit.customer }))
     expect(onSubmit).toHaveBeenCalledWith({
       role: 'customer',
-      company_name: 'Devotion Ventures AB',
-      full_name: 'Jonas Claes',
-      email: 'jonas@example.com',
+      company_name: 'Exempelbolaget AB',
+      full_name: 'Sara Berg',
+      email: 'sara@example.com',
       password: 'ettlosenord',
     })
   })
