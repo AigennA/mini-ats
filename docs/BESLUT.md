@@ -207,3 +207,18 @@ Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
 **Varför:** Mini-ATS är en webbapp som främst används på en dator. Att kunna se hela processen på en gång är huvudsaken med en kanban-tavla. Testat i webbläsaren på 360, 390, 768, 844×390, 1024×768, 1180×820, 1366 och 1536 px.
 
 **Alternativ:** Att låta namn bryta på två rader gav ojämna kort och delade ord. Virtualisering av långa kolumner behövs först vid tusentals kandidater.
+
+---
+
+## 2026-11-29 – Skapa kandidat från CV: AI fyller i, människan sparar (spec 002)
+
+**Beslut:** Ett CV som dras in på Kandidater eller Tavla skickas till Edge Functionen `parse-cv`, som läser ut namn, e-post, telefon, LinkedIn och en kort sammanfattning. Uppgifterna fyller i formuläret _Ny kandidat_. Ingenting sparas förrän rekryteraren har kontrollerat och tryckt på _Spara_.
+
+**Varför:**
+
+- **Korrekthet och GDPR art. 22:** AI kan läsa fel. Rekryteraren ser alltid uppgifterna och uppmaningen "Kontrollera innan du sparar" innan en kandidat skapas.
+- **Hellre tomt än fel:** fält som inte ser rätt ut (t.ex. en LinkedIn-länk som inte är `linkedin.com/in/`) lämnas tomma.
+- **Inget utkast i databasen:** utkastet ligger bara i webbläsarens minne. Från tavlan leds man till formuläret på Kandidater, så att det finns ett enda ställe där kandidater skapas.
+- **Inga oavsiktliga släpp:** bara den streckade ytan tar emot filer. En fil som släpps på listan, ett kort eller någon annanstans gör ingenting, och webbläsaren öppnar den inte.
+
+**Alternativ:** Att skapa kandidaten direkt utan kontroll gick snabbare men gav risk för felaktiga uppgifter om en verklig person.
