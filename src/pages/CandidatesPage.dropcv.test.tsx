@@ -4,7 +4,14 @@ import CandidatesPage from './CandidatesPage'
 import BoardPage from './BoardPage'
 import { renderWithProviders } from '@/test/render'
 import { axeViolations } from '@/test/axe'
-import { COMPANY, FAKE_CV_EXTRACTION, createFakeRepositories, makeJob } from '@/test/fakeRepositories'
+import {
+  COMPANY,
+  FAKE_CV_EXTRACTION,
+  createFakeRepositories,
+  makeApplication,
+  makeCandidate,
+  makeJob,
+} from '@/test/fakeRepositories'
 import { RepositoryError } from '@/data/repositories'
 import { peekCvDraft } from '@/data/cvDraft'
 import { t } from '@/i18n/sv'
@@ -70,6 +77,31 @@ describe('Skapa kandidat från CV (spec 002)', () => {
     dropOn(zone(), pdf())
     expect(await within(zone()).findByRole('alert')).toHaveTextContent('AI-funktionerna är inte aktiverade.')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('ett CV som släpps på listan eller på ett kort på tavlan gör ingenting', async () => {
+    const fake = createFakeRepositories({
+      jobs: [makeJob({ id: 'j1', title: 'Backendutvecklare (.NET)' })],
+      candidates: [makeCandidate({ id: 'c1', full_name: 'Anna Andersson' })],
+      applications: [makeApplication({ id: 'a1', candidate_id: 'c1', job_id: 'j1' })],
+    })
+    const list = renderWithProviders(<CandidatesPage />, { repos: fake.repos, route: '/candidates' })
+    dropOn(await screen.findByRole('button', { name: t.candidates.open('Anna Andersson') }), pdf())
+    list.unmount()
+
+    renderWithProviders(<BoardPage />, { repos: fake.repos, route: '/board' })
+    const card = await screen.findByRole('button', {
+      name: t.board.openCard('Anna Andersson', 'Backendutvecklare (.NET)'),
+    })
+    dropOn(card, pdf())
+    dropOn(card.closest('section')!, pdf())
+
+    expect(fake.repos.cvs.parse).not.toHaveBeenCalled()
+    expect(fake.repos.cvs.upload).not.toHaveBeenCalled()
+    expect(fake.repos.candidates.create).not.toHaveBeenCalled()
+    expect(fake.repos.candidates.setCvPath).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByTestId('location')).toHaveTextContent('/board')
   })
 
   it('från tavlan leder ett CV till det ifyllda formuläret på Kandidater', async () => {
