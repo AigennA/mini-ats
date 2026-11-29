@@ -107,8 +107,8 @@ export default function KanbanBoard({ columns, onMove, onOpen }: Props) {
       accessibility={{ announcements, screenReaderInstructions: { draggable: b.dnd.instructions } }}
     >
       {/* På stora skärmar fyller tavlan sidans återstående höjd och varje kolumn scrollar inuti.
-          På datorn är kolumnerna minst 12,5 rem, så att alla sex syns utan scroll från 1366 px; på mindre skärmar är de 16 rem och tavlan scrollar i sidled en kolumn i taget. */}
-      <div className="-mx-4 grid snap-x snap-mandatory scroll-px-4 auto-cols-[min(85vw,16rem)] grid-flow-col gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:thin] sm:-mx-6 sm:scroll-px-6 sm:auto-cols-[16rem] sm:px-6 lg:mx-0 lg:min-h-0 lg:flex-1 lg:scroll-px-0 lg:auto-cols-[minmax(12.5rem,1fr)] lg:px-0">
+          På datorn är kolumnerna minst 12 rem, så att alla sex syns utan scroll på en 1366 px-skärm (även med rullningslist); på mindre skärmar är de 16 rem och tavlan scrollar i sidled en kolumn i taget. */}
+      <div className="-mx-4 grid snap-x snap-mandatory scroll-px-4 auto-cols-[min(85vw,16rem)] grid-flow-col gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:thin] sm:-mx-6 sm:scroll-px-6 sm:auto-cols-[16rem] sm:px-6 lg:mx-0 lg:min-h-0 lg:flex-1 lg:scroll-px-0 lg:auto-cols-[minmax(12rem,1fr)] lg:px-0">
         {columns.map((column) => (
           <Column key={column.stage} column={column} onMove={onMove} onOpen={onOpen} />
         ))}

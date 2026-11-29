@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import Logo from './Logo'
 import Avatar from './Avatar'
@@ -34,6 +34,20 @@ export default function AppLayout() {
     setLastPath(location.pathname)
     setMenuOpen(false)
   }
+
+  // En fil som släpps utanför CV-ytan (spec 002) ska inte öppnas av webbläsaren, för då lämnar
+  // man appen. CV-ytan hanterar sina egna släpp innan händelsen når hit.
+  useEffect(() => {
+    const ignoreFiles = (e: DragEvent) => {
+      if (Array.from(e.dataTransfer?.types ?? []).includes('Files')) e.preventDefault()
+    }
+    window.addEventListener('dragover', ignoreFiles)
+    window.addEventListener('drop', ignoreFiles)
+    return () => {
+      window.removeEventListener('dragover', ignoreFiles)
+      window.removeEventListener('drop', ignoreFiles)
+    }
+  }, [])
 
   const onSignOut = () => {
     stopActing()

@@ -22,6 +22,7 @@ Byggt som kodtest för Devotion Ventures AB, med React, TypeScript och Supabase.
 ## Mer än kraven
 
 - **CV som PDF** i en privat lagringsyta; märke på tavlan för vem som har CV.
+- **Dra in ett CV** på Kandidater eller Tavla: AI fyller i en ny kandidat, som du kontrollerar och sparar. Se [spec 002](specs/002-dra-in-cv/spec.md).
 - **AI-bedömning med Claude:** betyg 1–10, styrkor och luckor mot annonsen. Ett förslag, inte ett beslut. Se [spec 001](specs/001-ai-cv-bedomning/spec.md).
 - **Historik** per kandidat och **realtid** på tavlan.
 - **GDPR:** integritetssida, export av en kandidats data (JSON), flagga för kandidater utan aktivitet på 12 månader, automatisk utloggning efter 30 minuter.
@@ -33,7 +34,7 @@ Byggt som kodtest för Devotion Ventures AB, med React, TypeScript och Supabase.
 - **Frontend:** React 19, TypeScript, Vite och Tailwind CSS v4. Hostas på Vercel.
 - **Backend:** Supabase i Stockholm: Auth, Postgres med Row Level Security, Storage, Edge Functions (Deno) och Realtime.
 - **Behörighet i databasen:** varje tabell har `is_admin() or company_id = my_company_id()`. En kund kan aldrig läsa en annan kunds data, inte ens via API:t. Roller, admins och företag ändras bara via Edge Functions eller av projektets ägare.
-- **Edge Functions:** `create-user` (konton), `set-password` (lösenord för kunder och en själv), `score-cv` (AI-bedömning).
+- **Edge Functions:** `create-user` (konton), `set-password` (lösenord för kunder och en själv), `score-cv` (AI-bedömning), `parse-cv` (fyll i kandidat från CV).
 
 ```
 src/

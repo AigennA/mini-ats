@@ -14,7 +14,7 @@ Ett enkelt ATS (applicant tracking system): kunder lägger upp jobb, lägger til
   - `i18n/sv.ts` – alla texter i gränssnittet
   - `config.ts` – alla inställningar och konstanter
   - `index.css` – designtokens för ljust och mörkt läge
-- **Edge Functions:** `create-user`, `set-password`, `score-cv` (AI-bedömning av CV, kräver secret `ANTHROPIC_API_KEY`); gemensamt i `supabase/functions/_shared`.
+- **Edge Functions:** `create-user`, `set-password`, `score-cv` (AI-bedömning av CV) och `parse-cv` (fyll i ny kandidat från CV); båda kräver secret `ANTHROPIC_API_KEY`; gemensamt i `supabase/functions/_shared`.
 - **Storage:** privat bucket `cvs` för CV (PDF); åtkomst via `can_access_cv()` per företag och kandidat.
 - **Roller:** inloggade, även admins, får bara läsa `profiles` och `companies`. Konton skapas av `create-user`; roller och radering sköts av projektets ägare.
 

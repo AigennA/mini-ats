@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { t } from '@/i18n/sv'
 import { QUERY, ROUTES } from '@/config'
 import { useRepositories } from '@/data/RepositoriesContext'
@@ -10,6 +10,8 @@ import { stageLabel } from '@/domain/stages'
 import type { Stage } from '@/lib/types'
 import KanbanBoard from '@/components/KanbanBoard'
 import CandidatePanel from '@/components/CandidatePanel'
+import CvDropZone from '@/components/CvDropZone'
+import { saveCvDraft, type CvDraft } from '@/data/cvDraft'
 import { EmptyState, ErrorText, Field, StatusMessage, controlClass, linkButtonClass } from '@/components/ui'
 
 // En flytt som visas direkt medan den sparas. `token` identifierar flytten, så att en äldre
@@ -100,6 +102,13 @@ export default function BoardPage() {
 
   const open = (card: BoardCard) => setParam(QUERY.candidate, card.candidate_id)
 
+  // Ett CV på tavlan leder till det ifyllda formuläret på Kandidater, där kandidaten sparas (spec 002).
+  const navigate = useNavigate()
+  const createFromCv = (draft: CvDraft) => {
+    saveCvDraft(draft)
+    navigate(`${ROUTES.candidates}?${QUERY.create}=1`)
+  }
+
   return (
     // På stora skärmar fyller sidan höjden som blir över; tavlan tar resten (se KanbanBoard).
     <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1">
@@ -110,35 +119,40 @@ export default function BoardPage() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-[1fr_16rem] lg:max-w-3xl">
-        <Field label={t.candidates.search}>
-          {(p) => (
-            <input
-              {...p}
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className={controlClass}
-            />
-          )}
-        </Field>
-        <Field label={t.candidates.jobFilter}>
-          {(p) => (
-            <select
-              {...p}
-              value={jobId ?? ''}
-              onChange={(e) => setParam(QUERY.job, e.target.value || null)}
-              className={controlClass}
-            >
-              <option value="">{t.candidates.allJobs}</option>
-              {(jobs.data ?? []).map((job) => (
-                <option key={job.id} value={job.id}>
-                  {job.title}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-end">
+        <div className="grid flex-1 gap-3 sm:grid-cols-[1fr_16rem] lg:max-w-3xl">
+          <Field label={t.candidates.search}>
+            {(p) => (
+              <input
+                {...p}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className={controlClass}
+              />
+            )}
+          </Field>
+          <Field label={t.candidates.jobFilter}>
+            {(p) => (
+              <select
+                {...p}
+                value={jobId ?? ''}
+                onChange={(e) => setParam(QUERY.job, e.target.value || null)}
+                className={controlClass}
+              >
+                <option value="">{t.candidates.allJobs}</option>
+                {(jobs.data ?? []).map((job) => (
+                  <option key={job.id} value={job.id}>
+                    {job.title}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        </div>
+        <div className="xl:w-[30rem]">
+          <CvDropZone onParsed={createFromCv} />
+        </div>
       </div>
 
       <StatusMessage>{status}</StatusMessage>

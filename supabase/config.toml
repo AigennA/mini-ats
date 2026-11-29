@@ -412,6 +412,9 @@ verify_jwt = false
 [functions.score-cv]
 verify_jwt = false
 
+[functions.parse-cv]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

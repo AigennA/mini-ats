@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { createEvent, fireEvent, screen, within } from '@testing-library/react'
 import AppLayout from './AppLayout'
 import { renderWithProviders } from '@/test/render'
 import { COMPANY } from '@/test/fakeRepositories'
@@ -33,6 +33,17 @@ describe('AppLayout', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await user.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('en fil som släpps utanför CV-ytan öppnas inte av webbläsaren (man lämnar inte appen)', () => {
+    renderWithProviders(<AppLayout />)
+    const files = { files: [new File(['x'], 'cv.pdf', { type: 'application/pdf' })], types: ['Files'] }
+    const over = createEvent.dragOver(screen.getByRole('main'), { dataTransfer: files })
+    const drop = createEvent.drop(screen.getByRole('main'), { dataTransfer: files })
+    fireEvent(screen.getByRole('main'), over)
+    fireEvent(screen.getByRole('main'), drop)
+    expect(over.defaultPrevented).toBe(true)
+    expect(drop.defaultPrevented).toBe(true)
   })
 
   it('visar tydligt vem som är inloggad: namn, roll och företag', () => {

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { t } from '@/i18n/sv'
 import { QUERY, RETENTION_MONTHS } from '@/config'
@@ -14,6 +14,8 @@ import CandidateForm from '@/components/CandidateForm'
 import CandidatePanel from '@/components/CandidatePanel'
 import Avatar from '@/components/Avatar'
 import { attachCv } from '@/data/attachCv'
+import CvDropZone from '@/components/CvDropZone'
+import { clearCvDraft, peekCvDraft, type CvDraft } from '@/data/cvDraft'
 import { Button, EmptyState, ErrorText, Field, StatusMessage, controlClass } from '@/components/ui'
 
 export default function CandidatesPage() {
@@ -26,6 +28,18 @@ export default function CandidatesPage() {
   const creating = params.has(QUERY.create)
   const setCreating = (open: boolean) => setParam(QUERY.create, open ? '1' : null)
   const [actionError, setActionError] = useState<string | null>(null)
+  // Utkast från ett CV (spec 002), också när tavlan skickade hit ett. Läses i en initierare och
+  // töms i en effekt, så att React i StrictMode (två anrop) inte tappar det.
+  const [draft, setDraft] = useState<CvDraft | null>(() => peekCvDraft())
+  useEffect(() => clearCvDraft(), [])
+  const closeForm = () => {
+    setDraft(null)
+    setCreating(false)
+  }
+  const openDraft = (next: CvDraft) => {
+    setDraft(next)
+    setCreating(true)
+  }
 
   const openCandidateId = params.get(QUERY.candidate)
 
@@ -77,7 +91,7 @@ export default function CandidatesPage() {
         setActionError(t.candidates.addToJobFailed)
       }
     }
-    setCreating(false)
+    closeForm()
     await candidates.reload()
     setParam(QUERY.candidate, candidate.id)
   }
@@ -90,6 +104,8 @@ export default function CandidatesPage() {
           {t.candidates.new}
         </Button>
       </div>
+
+      <CvDropZone onParsed={openDraft} />
 
       <div className="grid gap-3 sm:grid-cols-[1fr_16rem]">
         <Field label={t.candidates.search}>
@@ -181,8 +197,8 @@ export default function CandidatesPage() {
       )}
 
       {creating && (
-        <Drawer title={t.candidates.newTitle} onClose={() => setCreating(false)}>
-          <CandidateForm jobs={jobs.data ?? []} onSubmit={create} />
+        <Drawer title={t.candidates.newTitle} onClose={closeForm}>
+          <CandidateForm jobs={jobs.data ?? []} prefill={draft ?? undefined} onSubmit={create} />
         </Drawer>
       )}
 

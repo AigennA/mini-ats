@@ -2,7 +2,7 @@
 // som beroenden. index.ts kopplar ihop det med riktiga klienter, testerna med fejkade.
 
 import { UUID_PATTERN } from '../_shared/validation.ts'
-import { isPdf, toBase64 } from './pdf.ts'
+import { isPdf, toBase64 } from '../_shared/pdf.ts'
 import type { JobForScoring } from './prompt.ts'
 import { parseScore } from './result.ts'
 

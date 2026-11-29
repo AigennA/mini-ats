@@ -199,7 +199,7 @@ Korta anteckningar om varför projektet ser ut som det gör. Nyast längst ner.
 **Beslut:**
 
 - Namn och jobb står på en rad med hela texten som verktygstips, så att alla kort blir lika höga. Dragreglaget ligger på andra raden tillsammans med märkena.
-- Kolumnerna är minst 12,5 rem på datorn, så att alla sex syns utan scroll från 1366 px. På surfplatta och mobil är de 16 rem och tavlan scrollar en kolumn i taget.
+- Kolumnerna är minst 12 rem på datorn, så att alla sex syns utan scroll på en 1366 px-skärm. På surfplatta och mobil är de 16 rem och tavlan scrollar en kolumn i taget.
 - Märke för CV på varje kort (✓ CV grön, ✗ CV röd) och AI-betyget i omvända färger med AI-ikonen. Ikon och text, inte bara färg; för skärmläsare ingår CV-status som kortets beskrivning och betyget i kortets namn.
 - En kolumn visar 20 kort (`BOARD_COLUMN_PAGE_SIZE`) och resten på begäran ("Visa 20 till"). Antalet i rubriken är alltid totalen.
 - Den fulla menyn visas från 1024 px; under det används hamburgermenyn, eftersom namn, roll och företag inte får plats på en surfplatta.
