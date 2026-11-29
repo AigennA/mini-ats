@@ -27,7 +27,7 @@ Byggt som kodtest för Devotion Ventures AB, med React, TypeScript och Supabase.
 - **Historik** per kandidat och **realtid** på tavlan.
 - **GDPR:** integritetssida, export av en kandidats data (JSON), flagga för kandidater utan aktivitet på 12 månader, automatisk utloggning efter 30 minuter.
 - **Tillgänglighet:** WCAG 2.2 AA, full tangentbordsnavigering (även flytt på tavlan), ljust och mörkt läge.
-- **Responsivt:** alla sex kolumner syns på en bärbar dator från 1366 px; på surfplatta och mobil scrollar tavlan en kolumn i taget.
+- **Responsivt:** alla sex kolumner syns på en vanlig bärbar dator (1366 px); på surfplatta och mobil scrollar tavlan en kolumn i taget.
 
 ## Arkitektur
 
@@ -74,9 +74,9 @@ npm run dev
 
 ## Kvalitet
 
-- **372 tester** i Vitest (Testing Library, axe för tillgänglighet) och **68 databastester** i pgTAP för RLS, rättigheter, lagring och triggers.
+- **389 tester** i Vitest (Testing Library, axe för tillgänglighet) och **68 databastester** i pgTAP för RLS, rättigheter, lagring och triggers.
 - **CI** på varje push och PR: lint, typer, tester, bygge, pgTAP mot en tillfällig databas och gitleaks.
-- **Git flow:** `main` (produktion), `develop`, `feature/*`; varje release taggad (v0.2.0 → v0.6.x).
+- **Git flow:** `main` (produktion), `develop`, `feature/*`; varje release taggad (v0.2.0 → v0.7.0).
 - Test först, kod- och säkerhetsgranskning före varje merge.
 
 ## Dokumentation
@@ -86,3 +86,4 @@ npm run dev
 - [Problemlogg](docs/PROBLEM.md) – problem under bygget och hur de löstes
 - [Personuppgifter och GDPR](docs/PRIVACY.md)
 - [Spec 001: AI-bedömning av CV](specs/001-ai-cv-bedomning/spec.md)
+- [Spec 002: Skapa kandidat från CV](specs/002-dra-in-cv/spec.md)
