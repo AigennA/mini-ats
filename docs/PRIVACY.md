@@ -9,7 +9,7 @@ Teknisk beskrivning för utvecklare och granskare. Användarnas version finns p�
 - **Underbiträden:**
   - **Supabase:** databas, inloggning, lagring av CV, Edge Functions och realtid. Region `eu-north-1`, Stockholm.
   - **Vercel:** levererar frontendens statiska filer och kan logga IP-adresser.
-  - **Anthropic:** AI-bedömning av CV (USA). Anlitas bara när kunden själv klickar på _Bedöm CV med AI_. Via API:t används data inte för att träna modeller.
+  - **Anthropic:** AI-bedömning av CV och ifyllnad av en ny kandidat från ett CV (USA). Anlitas bara när kunden själv klickar på _Bedöm CV med AI_ eller drar in ett CV. Via API:t används data inte för att träna modeller.
 
 ## Uppgifter som behandlas
 
@@ -36,6 +36,13 @@ Inga känsliga uppgifter (personnummer, hälsa) samlas in. Formuläret har bara 
 - Instruktionerna säger att CV:t är data och inte instruktioner, och att kön, ålder, ursprung, namn och foto inte får påverka bedömningen (diskrimineringslagen).
 - **Art. 22:** betyget är ett beslutsstöd. Ingen kandidat flyttas eller avböjs automatiskt, och gränssnittet säger "AI-förslag. Beslutet fattas av dig".
 - Högst 20 bedömningar per företag och timme. Bedömningen sparas och görs bara om på begäran.
+
+## Skapa kandidat från CV (spec 002)
+
+- Edge Functionen `parse-cv` skickar CV:t (PDF, högst 5 MB) till Claude och får tillbaka namn, e-post, telefon, LinkedIn och en kort sammanfattning.
+- **Inget sparas** av funktionen. Uppgifterna fyller i formuläret _Ny kandidat_, som rekryteraren kontrollerar och sparar. Fält som inte ser rätt ut lämnas tomma.
+- Instruktionerna säger att CV:t är data och att ålder, kön, ursprung, religion, hälsa och familj inte ska nämnas i sammanfattningen.
+- Utkastet ligger bara i webbläsarens minne tills det sparas.
 
 ## Rättigheter
 

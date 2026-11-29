@@ -4,6 +4,7 @@
 
 import type { BoardCard } from '@/domain/board'
 import type { CandidateValues } from '@/domain/candidates'
+import type { CvExtraction } from '@/domain/cv'
 import type { StageCounts } from '@/domain/overview'
 import type { JobValues } from '@/domain/jobs'
 import type {
@@ -95,6 +96,8 @@ export interface CvsRepository {
   remove(path: string): Promise<void>
   /** En kortlivad länk för att öppna filen. */
   openUrl(path: string): Promise<string>
+  /** Läser ut kandidatens uppgifter ur ett CV med AI (Edge Function parse-cv). Sparar ingenting. */
+  parse(file: File): Promise<CvExtraction>
 }
 
 export type Repositories = {

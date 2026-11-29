@@ -9,6 +9,9 @@ export function validateCvFile(file: { type: string; size: number }): string | n
   return null
 }
 
+/** Uppgifter som Edge Functionen parse-cv läste ut ur ett CV (spec 002). Tom sträng = hittades inte. */
+export type CvExtraction = { full_name: string; email: string; phone: string; linkedin_url: string; summary: string }
+
 const MAX_NAME_LENGTH = 64
 const ID_SEPARATOR = '_'
 

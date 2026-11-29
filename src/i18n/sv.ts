@@ -120,7 +120,7 @@ export const sv = {
         body: [
           'Databasen och inloggningen ligger hos Supabase i Stockholm (EU). Själva webbsidan (koden, inga kandidatuppgifter) levereras av Vercel, som kan logga IP-adresser för drift och säkerhet. Båda är underbiträden. Varje kund ser bara sina egna uppgifter, vilket kontrolleras i databasen och testas automatiskt.',
           'CV-filer ligger i en privat lagringsyta hos Supabase i Stockholm. Bara kundens egna användare kan öppna dem, och då via en länk som slutar gälla efter en minut.',
-          'När kunden ber om en AI-bedömning skickas CV:t och jobbannonsen till Anthropic (USA), som tar fram ett förslag till betyg med AI-modellen Claude. Anthropic är underbiträde och använder inte uppgifterna för att träna sina modeller. Bedömningen är bara ett stöd: beslutet fattas alltid av en människa, och inga kandidater flyttas eller avböjs automatiskt.',
+          'När kunden ber om en AI-bedömning skickas CV:t och jobbannonsen till Anthropic (USA), som tar fram ett förslag till betyg med AI-modellen Claude. När kunden skapar en kandidat från ett CV skickas CV:t dit för att fylla i namn och kontaktuppgifter, som kunden kontrollerar innan något sparas. Anthropic är underbiträde och använder inte uppgifterna för att träna sina modeller. Bedömningen är bara ett stöd: beslutet fattas alltid av en människa, och inga kandidater flyttas eller avböjs automatiskt.',
           'Tjänsten använder inga cookies för spårning eller annonser och laddar inga typsnitt eller skript från tredje part. Webbläsarens lagring används bara för inloggningen och inställningar, se listan under Cookies.',
         ],
       },
@@ -399,6 +399,16 @@ export const sv = {
     gaps: 'Luckor',
     meta: (model: string, date: string) => `${model}, ${date}`,
     disclaimer: 'AI-förslag. Beslutet fattas av dig.',
+  },
+  cvDrop: {
+    label: 'Skapa kandidat från CV',
+    hint: 'Dra in ett CV (PDF) här, så fyller AI i uppgifterna.',
+    /** På mobil går det inte att dra filer; där visas bara den här korta texten. */
+    hintShort: 'Skapa kandidat från ett CV (PDF) med AI.',
+    choose: 'Välj CV',
+    reading: 'Läser CV:t med AI…',
+    failed: 'Kunde inte läsa CV:t. Fyll i uppgifterna själv eller försök igen.',
+    aiNote: 'Ifyllt av AI från CV:t. Kontrollera uppgifterna innan du sparar.',
   },
   files: {
     /** Ersätter webbläsarens egen text ("Choose file"), som annars följer webbläsarens språk. */

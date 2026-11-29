@@ -1,6 +1,7 @@
 import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js'
 import { ACTIVITY_LIMIT, CV_BUCKET, CV_MIME_TYPE, CV_URL_TTL_SECONDS } from '@/config'
-import { cvObjectPath } from '@/domain/cv'
+import { cvObjectPath, type CvExtraction } from '@/domain/cv'
+import { toBase64 as bytesToBase64 } from '../../supabase/functions/_shared/pdf'
 import type { Activity, Application, Candidate, Company, Job, ProfileWithCompany, Stage } from '@/lib/types'
 import type { BoardCard } from '@/domain/board'
 import { countStages } from '@/domain/overview'
@@ -141,6 +142,13 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
         return path
       },
       remove: async (path) => check(await db.storage.from(CV_BUCKET).remove([path])),
+      parse: async (file) => {
+        const { data, error } = await db.functions.invoke('parse-cv', {
+          body: { pdf_base64: bytesToBase64(new Uint8Array(await file.arrayBuffer())) },
+        })
+        if (error) throw await functionError(error)
+        return data as CvExtraction
+      },
       openUrl: async (path) =>
         unwrap<{ signedUrl: string }>(await db.storage.from(CV_BUCKET).createSignedUrl(path, CV_URL_TTL_SECONDS))
           .signedUrl,

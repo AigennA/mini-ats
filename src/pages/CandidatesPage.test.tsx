@@ -54,7 +54,8 @@ describe('CandidatesPage', () => {
     await screen.findByRole('button', { name: t.candidates.open('Anna Andersson') })
     await user.type(screen.getByLabelText(t.candidates.search), 'björn')
     expect(screen.queryByRole('button', { name: t.candidates.open('Anna Andersson') })).not.toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent(t.candidates.count(1, 2))
+    // Sidan har flera statusrader (t.ex. CV-ytan); antalet ska läsas upp i en av dem.
+    expect(screen.getByText(t.candidates.count(1, 2))).toHaveAttribute('role', 'status')
   })
 
   it('läser jobbfiltret från adressen', async () => {
