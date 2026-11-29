@@ -4,6 +4,7 @@ import { validateCandidate, type CandidateInput, type CandidateValues } from '@/
 import { validateCvFile } from '@/domain/cv'
 import { CV_MIME_TYPE } from '@/config'
 import type { Candidate, Job } from '@/lib/types'
+import type { CvDraft } from '@/data/cvDraft'
 import { Button, ErrorText, Field, FileInput, controlClass } from './ui'
 
 const f = t.candidates.fields
@@ -17,6 +18,7 @@ export default function CandidateForm({
   initial,
   showJobPicker = true,
   showCv = !initial,
+  prefill,
   onSubmit,
 }: {
   jobs: Job[]
@@ -24,17 +26,21 @@ export default function CandidateForm({
   showJobPicker?: boolean
   /** CV väljs bara när kandidaten skapas; en befintlig kandidat har CV-delen i panelen. */
   showCv?: boolean
+  /** Utkast ifyllt av AI från ett CV (spec 002); visas med en uppmaning att kontrollera. */
+  prefill?: CvDraft
   onSubmit: (values: CandidateValues, jobId: string | null, cv: File | null) => Promise<void>
 }) {
-  const [input, setInput] = useState<CandidateInput>({
-    full_name: initial?.full_name ?? '',
-    email: initial?.email ?? '',
-    phone: initial?.phone ?? '',
-    linkedin_url: initial?.linkedin_url ?? '',
-    notes: initial?.notes ?? '',
-  })
+  const [input, setInput] = useState<CandidateInput>(
+    prefill?.values ?? {
+      full_name: initial?.full_name ?? '',
+      email: initial?.email ?? '',
+      phone: initial?.phone ?? '',
+      linkedin_url: initial?.linkedin_url ?? '',
+      notes: initial?.notes ?? '',
+    },
+  )
   const [jobId, setJobId] = useState('')
-  const [cv, setCv] = useState<File | null>(null)
+  const [cv, setCv] = useState<File | null>(prefill?.cv ?? null)
   const [cvError, setCvError] = useState<string | undefined>()
   const cvRef = useRef<HTMLInputElement>(null)
   const [errors, setErrors] = useState<Partial<Record<Key, string>>>({})
@@ -82,6 +88,11 @@ export default function CandidateForm({
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
+      {prefill && (
+        <p className="rounded-md border border-l-4 border-line border-l-primary bg-subtle px-3 py-2 text-sm">
+          {t.cvDrop.aiNote}
+        </p>
+      )}
       <Field label={f.fullName} error={errors.full_name}>
         {(p) => <input {...p} {...bind('full_name')} required autoComplete="off" />}
       </Field>

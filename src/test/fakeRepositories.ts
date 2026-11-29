@@ -10,6 +10,15 @@ import type { Activity, AiSummary, Application, Candidate, Company, Job, Profile
 
 export const COMPANY: Company = { id: 'company-1', name: 'Testbolaget AB', created_at: '2026-11-24T10:00:00Z' }
 
+/** Det som den fejkade utläsningen av ett CV svarar (spec 002). */
+export const FAKE_CV_EXTRACTION = {
+  full_name: 'Elias Nyberg',
+  email: 'elias.nyberg@example.com',
+  phone: '070-174 06 24',
+  linkedin_url: 'https://linkedin.com/in/elias-nyberg-exempel',
+  summary: 'Backendutvecklare med fem års erfarenhet av C# och .NET.',
+}
+
 /** Det som den fejkade AI-bedömningen sparar. */
 export const FAKE_AI_SUMMARY: AiSummary = {
   summary: 'Stark matchning mot kraven på Python och SQL.',
@@ -153,6 +162,7 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
       ),
       remove: vi.fn(async () => {}),
       openUrl: vi.fn(async (path: string) => `https://storage.test/signed/${path}`),
+      parse: vi.fn(async () => ({ ...FAKE_CV_EXTRACTION })),
     },
     applications: {
       listForBoard: vi.fn(async (companyId: string): Promise<BoardCard[]> =>
