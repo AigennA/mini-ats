@@ -73,3 +73,15 @@ Verkliga problem som uppstod under bygget: vad som inte fungerade, varför, och 
 **Lösning:** Korten är nu `relative`, så att den dolda texten stannar inne i tavlan. Hittades och verifierades genom att mäta sidans bredd i webbläsaren på 360–1536 px.
 
 **Lärdom:** Layoutfel måste kontrolleras i en riktig webbläsare på flera bredder; enhetstester ser dem inte.
+
+---
+
+## 2026-11-30 – Ett tomt formulär för ny kandidat låg kvar bakom panelen
+
+**Vad hände:** Efter leveransen fick vi återkoppling: när man öppnar en kandidat direkt efter att ha skapat den kan en tom panel "Ny kandidat" ligga kvar bakom. Den syntes när kandidatpanelen stängdes.
+
+**Varför:** Formuläret och panelen styrs av adressen (`?new=1` och `?candidate=<id>`). Efter att kandidaten sparats stängdes formuläret, listan laddades om (`await`) och sedan öppnades kandidaten. React Routers `setSearchParams` med en funktion utgår från adressen vid den rendering då funktionen skapades, inte från den aktuella. Den andra ändringen byggde därför på den gamla adressen och lade tillbaka `?new=1`, nu med ett tömt formulär. Testerna kontrollerade att kandidaten öppnades, men inte att formuläret var borta.
+
+**Lösning:** Formuläret stängs och kandidaten öppnas i en och samma adressändring. Ett nytt test återskapade felet (rött) innan rättningen och kontrollerar nu att varken formuläret eller `new=1` finns kvar.
+
+**Lärdom:** Två adressändringar i samma flöde, särskilt efter en `await`, kan skriva över varandra. Gör dem i ett anrop, och testa även det som ska försvinna.

@@ -131,6 +131,20 @@ describe('CandidatesPage', () => {
     expect(await screen.findByRole('dialog', { name: 'Cecilia Ek' })).toBeInTheDocument()
   })
 
+  it('lämnar inte ett tomt formulär för ny kandidat bakom panelen efter att kandidaten sparats', async () => {
+    const { user } = setup()
+    await screen.findByRole('button', { name: t.candidates.open('Anna Andersson') })
+
+    await user.click(screen.getByRole('button', { name: t.candidates.new }))
+    const dialog = screen.getByRole('dialog', { name: t.candidates.newTitle })
+    await user.type(within(dialog).getByLabelText(t.candidates.fields.fullName), 'Cecilia Ek')
+    await user.click(within(dialog).getByRole('button', { name: t.app.save }))
+
+    expect(await screen.findByRole('dialog', { name: 'Cecilia Ek' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: t.candidates.newTitle })).not.toBeInTheDocument()
+    expect(screen.getByTestId('location')).not.toHaveTextContent('new=1')
+  })
+
   describe('kandidatpanelen', () => {
     it('visar profil, jobb och historik', async () => {
       const { user } = setup()

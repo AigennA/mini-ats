@@ -68,4 +68,57 @@ describe('CandidateForm', () => {
     render(<CandidateForm jobs={jobs} onSubmit={vi.fn()} showJobPicker={false} />)
     expect(screen.queryByLabelText(f.job)).not.toBeInTheDocument()
   })
+
+  describe('CV före sparande', () => {
+    const pdf = (name = 'cv.pdf') => new File([new Uint8Array(500)], name, { type: 'application/pdf' })
+
+    it('erbjuder att byta och ta bort ett valt CV, och sparar sedan utan CV', async () => {
+      const onSubmit = vi.fn(async () => {})
+      const user = userEvent.setup()
+      const { container } = render(<CandidateForm jobs={jobs} onSubmit={onSubmit} />)
+      expect(screen.queryByRole('button', { name: t.cv.remove })).not.toBeInTheDocument()
+
+      await user.upload(screen.getByLabelText(t.cv.field), pdf('anna.pdf'))
+      expect(screen.getByText('anna.pdf')).toBeInTheDocument()
+      expect(screen.getByText(t.cv.replace)).toBeInTheDocument()
+      expect(await axeViolations(container)).toEqual([])
+
+      await user.click(screen.getByRole('button', { name: t.cv.remove }))
+      expect(screen.getByText(t.files.none)).toBeInTheDocument()
+      expect(screen.getByText(t.files.choose)).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: t.cv.remove })).not.toBeInTheDocument()
+      // Fokus tappas inte när knappen försvinner.
+      expect(screen.getByLabelText(t.cv.field)).toHaveFocus()
+
+      await user.type(screen.getByLabelText(f.fullName), 'Anna Andersson')
+      await user.click(screen.getByRole('button', { name: t.app.save }))
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ full_name: 'Anna Andersson' }), null, null)
+    })
+
+    it('byter ett valt CV mot ett annat', async () => {
+      const onSubmit = vi.fn(async () => {})
+      const user = userEvent.setup()
+      render(<CandidateForm jobs={jobs} onSubmit={onSubmit} />)
+
+      await user.upload(screen.getByLabelText(t.cv.field), pdf('forsta.pdf'))
+      await user.upload(screen.getByLabelText(t.cv.field), pdf('andra.pdf'))
+      expect(screen.getByText('andra.pdf')).toBeInTheDocument()
+
+      await user.type(screen.getByLabelText(f.fullName), 'Anna Andersson')
+      await user.click(screen.getByRole('button', { name: t.app.save }))
+      expect(onSubmit).toHaveBeenCalledWith(expect.anything(), null, expect.objectContaining({ name: 'andra.pdf' }))
+    })
+
+    it('låter ett CV som dragits in tas bort innan kandidaten sparas', async () => {
+      const onSubmit = vi.fn(async () => {})
+      const user = userEvent.setup()
+      const values = { full_name: 'Anna Andersson', email: '', phone: '', linkedin_url: '', notes: '' }
+      render(<CandidateForm jobs={jobs} prefill={{ values, cv: pdf('dragen.pdf') }} onSubmit={onSubmit} />)
+
+      expect(screen.getByText('dragen.pdf')).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: t.cv.remove }))
+      await user.click(screen.getByRole('button', { name: t.app.save }))
+      expect(onSubmit).toHaveBeenCalledWith(expect.anything(), null, null)
+    })
+  })
 })

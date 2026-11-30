@@ -60,16 +60,21 @@ export default function CandidatesPage() {
   const retentionDue = (c: (typeof all)[number]) => isRetentionDue(lastActivityAt(c), now, RETENTION_MONTHS)
   const anyRetentionDue = all.some(retentionDue)
 
-  const setParam = (key: string, value: string | null) =>
+  // Flera nycklar ändras i ett anrop. react-routers `prev` är adressen från senaste renderingen,
+  // så två anrop i samma flöde (t.ex. efter en await) skulle annars skriva över varandra.
+  const updateParams = (changes: Record<string, string | null>, replace = false) =>
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev)
-        if (value) next.set(key, value)
-        else next.delete(key)
+        for (const [key, value] of Object.entries(changes)) {
+          if (value) next.set(key, value)
+          else next.delete(key)
+        }
         return next
       },
-      { replace: key === QUERY.job },
+      { replace },
     )
+  const setParam = (key: string, value: string | null) => updateParams({ [key]: value }, key === QUERY.job)
 
   // Kandidaten sparas först. Om kopplingen till jobbet sedan misslyckas stängs formuläret ändå,
   // så att ett nytt försök inte skapar en dubblett, och felet visas medan kandidaten öppnas.
@@ -93,7 +98,8 @@ export default function CandidatesPage() {
     }
     closeForm()
     await candidates.reload()
-    setParam(QUERY.candidate, candidate.id)
+    // Stäng formuläret och öppna kandidaten i samma ändring, annars kommer ?new=1 tillbaka.
+    updateParams({ [QUERY.create]: null, [QUERY.candidate]: candidate.id })
   }
 
   return (
