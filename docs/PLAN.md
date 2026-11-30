@@ -66,6 +66,8 @@ Varje punkt i uppdragsmejlet, var den finns och hur den är verifierad.
 
 Levererat söndag 29 november (deadline tisdag 1 december): repot publikt, mejl med antaganden, demovideo och inloggning till JC.
 
+Efter återkopplingen 30 november (v0.7.2): ett tomt formulär för ny kandidat låg kvar bakom panelen när kandidaten öppnades direkt efter att den sparats. Rättat, se [PROBLEM.md](PROBLEM.md). Samtidigt går ett valt CV nu att byta och ta bort innan kandidaten sparas.
+
 ## Idéer om tid finns
 
 - Egna steg per kund

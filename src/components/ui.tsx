@@ -152,6 +152,9 @@ export function FileInput({
   disabled = false,
   inputRef,
   onChange,
+  chooseLabel = t.files.choose,
+  onRemove,
+  removeLabel,
   ...aria
 }: {
   id: string
@@ -161,6 +164,11 @@ export function FileInput({
   disabled?: boolean
   inputRef?: Ref<HTMLInputElement>
   onChange: (e: ChangeEvent<HTMLInputElement>) => void
+  /** Texten på väljarknappen, t.ex. "Byt CV" när en fil redan finns. */
+  chooseLabel?: string
+  /** Visar en knapp som tar bort den valda filen (bara när en fil är vald). */
+  onRemove?: () => void
+  removeLabel?: string
   'aria-describedby'?: string
   'aria-invalid'?: true
 }) {
@@ -183,9 +191,14 @@ export function FileInput({
         htmlFor={id}
         className={`${buttonBase} ${variants.primary} cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-disabled:cursor-not-allowed peer-disabled:opacity-50`}
       >
-        {t.files.choose}
+        {chooseLabel}
       </label>
       <span className="min-w-0 truncate text-sm text-fg-muted">{fileName ?? t.files.none}</span>
+      {fileName && onRemove && removeLabel && (
+        <Button variant="danger" onClick={onRemove} disabled={disabled}>
+          {removeLabel}
+        </Button>
+      )}
     </div>
   )
 }

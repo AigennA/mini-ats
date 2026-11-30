@@ -132,9 +132,20 @@ export default function CandidateForm({
               inputRef={cvRef}
               accept={CV_MIME_TYPE}
               fileName={cv?.name ?? null}
+              chooseLabel={cv ? t.cv.replace : t.files.choose}
               onChange={(e) => {
                 setCv(e.target.files?.[0] ?? null)
                 setCvError(undefined)
+              }}
+              removeLabel={t.cv.remove}
+              onRemove={() => {
+                setCv(null)
+                setCvError(undefined)
+                // Annars väljer webbläsaren inte samma fil igen, och fokus tappas när knappen försvinner.
+                if (cvRef.current) {
+                  cvRef.current.value = ''
+                  cvRef.current.focus()
+                }
               }}
             />
           )}
