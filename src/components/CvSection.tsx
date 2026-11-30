@@ -153,6 +153,7 @@ export default function CvSection({ companyId, candidateId, cvPath, onChanged }:
             inputRef={inputRef}
             accept={CV_MIME_TYPE}
             fileName={null}
+            chooseLabel={cvPath ? t.cv.replace : t.files.choose}
             disabled={busy}
             onChange={upload}
           />
