@@ -74,13 +74,14 @@ npm run dev
 
 ## Kvalitet
 
-- **389 tester** i Vitest (Testing Library, axe för tillgänglighet) och **68 databastester** i pgTAP för RLS, rättigheter, lagring och triggers.
+- **394 tester** i Vitest (Testing Library, axe för tillgänglighet) och **68 databastester** i pgTAP för RLS, rättigheter, lagring och triggers.
 - **CI** på varje push och PR: lint, typer, tester, bygge, pgTAP mot en tillfällig databas och gitleaks.
-- **Git flow:** `main` (produktion), `develop`, `feature/*`; varje release taggad (v0.2.0 → v0.7.0).
+- **Git flow:** `main` (produktion), `develop`, `feature/*`; varje release taggad (v0.2.0 → v0.8.0).
 - Test först, kod- och säkerhetsgranskning före varje merge.
 
 ## Dokumentation
 
+- [Guide till Mini-ATS](docs/guide/README.md) – sidorna, funktionerna och versionerna, med bilder
 - [Uppdrag och plan](docs/PLAN.md)
 - [Beslutslogg](docs/BESLUT.md) – varför projektet ser ut som det gör
 - [Problemlogg](docs/PROBLEM.md) – problem under bygget och hur de löstes
