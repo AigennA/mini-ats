@@ -26,6 +26,7 @@ import { stageLabel } from '@/domain/stages'
 import { stepStage, type BoardCard, type BoardColumn } from '@/domain/board'
 import type { Stage } from '@/lib/types'
 import Avatar from './Avatar'
+import { AiBadge, CvBadge } from './Badges'
 import { STAGE_STYLES } from './stageStyles'
 import { BOARD_COLUMN_PAGE_SIZE } from '@/config'
 
@@ -323,32 +324,9 @@ function CardView({
       </span>
       {/* Andra raden: märken, fullt utskrivna. Varje kort har CV-märket, så alla kort blir lika höga. */}
       <div data-card-badges className="flex flex-wrap items-center gap-1 px-1">
-        {/* Ikon, text och färg (inte bara färg). */}
-        <span
-          aria-hidden="true"
-          className={`inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
-            card.has_cv ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'
-          }`}
-        >
-          <svg width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="3">
-            <path d={card.has_cv ? 'M4 10.5l4 4 8-9' : 'M5 5l10 10M15 5L5 15'} />
-          </svg>
-          <span>{b.cvBadge}</span>
-        </span>
-        {card.ai_score !== null && (
-          // Betyget ingår redan i kortknappens namn för skärmläsare. Omvända färger (mörkt i ljust läge,
-          // ljust i mörkt) och samma ikon som AI-knappen, så att AI-förslaget syns direkt på tavlan.
-          <span
-            aria-hidden="true"
-            data-ai-badge
-            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-fg px-1.5 py-0.5 text-xs font-bold whitespace-nowrap text-surface shadow-sm"
-          >
-            <svg width="11" height="11" viewBox="0 0 20 20" fill="currentColor">
-              <path d="M10 2l1.6 4.4L16 8l-4.4 1.6L10 14l-1.6-4.4L4 8l4.4-1.6zM15.5 12.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" />
-            </svg>
-            <span>{t.ai.badge(card.ai_score)}</span>
-          </span>
-        )}
+        <CvBadge hasCv={card.has_cv} />
+        {/* Betyget ingår redan i kortknappens namn för skärmläsare. */}
+        {card.ai_score !== null && <AiBadge score={card.ai_score} />}
       </div>
       {/* Tredje raden: dragreglage och flyttknappar. */}
       {(handle || actions) && (

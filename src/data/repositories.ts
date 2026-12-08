@@ -26,7 +26,7 @@ export type JobWithCount = Job & { candidateCount: number; stageCounts: StageCou
 export type CompanyWithStats = Company & { userCount: number; jobCount: number; candidateCount: number }
 
 export type CandidateListItem = Candidate & {
-  applications: { job_id: string; stage: Stage; updated_at: string }[]
+  applications: { job_id: string; stage: Stage; updated_at: string; ai_score: number | null }[]
 }
 
 export interface JobsRepository {

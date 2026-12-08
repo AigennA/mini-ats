@@ -133,7 +133,7 @@ export function createFakeRepositories(seed: Partial<FakeData> = {}) {
             ...c,
             applications: data.applications
               .filter((a) => a.candidate_id === c.id)
-              .map(({ job_id, stage, updated_at }) => ({ job_id, stage, updated_at })),
+              .map(({ job_id, stage, updated_at, ai_score }) => ({ job_id, stage, updated_at, ai_score })),
           })),
       ),
       get: vi.fn(async (id) => data.candidates.find((c) => c.id === id) ?? null),
