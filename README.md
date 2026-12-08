@@ -21,7 +21,7 @@ Byggt som kodtest för Devotion Ventures AB, med React, TypeScript och Supabase.
 
 ## Mer än kraven
 
-- **CV som PDF** i en privat lagringsyta; märke på tavlan för vem som har CV.
+- **CV som PDF** i en privat lagringsyta; märke på tavlan och i kandidatlistan för vem som har CV och vilket AI-betyg den fått.
 - **Dra in ett CV** på Kandidater eller Tavla: AI fyller i en ny kandidat, som du kontrollerar och sparar. Se [spec 002](specs/002-dra-in-cv/spec.md).
 - **AI-bedömning med Claude:** betyg 1–10, styrkor och luckor mot annonsen. Ett förslag, inte ett beslut. Se [spec 001](specs/001-ai-cv-bedomning/spec.md).
 - **Historik** per kandidat och **realtid** på tavlan.
