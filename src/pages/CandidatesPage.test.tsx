@@ -80,6 +80,34 @@ describe('CandidatesPage', () => {
     )
   })
 
+  it('visar CV-status och AI-betyg per jobb som på tavlan, även för skärmläsare', async () => {
+    const fake = createFakeRepositories({
+      jobs: [makeJob({ id: 'j1', title: 'Frontend' }), makeJob({ id: 'j2', title: 'Backend' })],
+      candidates: [
+        makeCandidate({ id: 'c1', full_name: 'Anna Andersson', cv_path: `${COMPANY.id}/c1/x_anna.pdf` }),
+        makeCandidate({ id: 'c2', full_name: 'Björn Berg' }),
+      ],
+      applications: [
+        makeApplication({ id: 'a1', candidate_id: 'c1', job_id: 'j1', ai_score: 9 }),
+        makeApplication({ id: 'a2', candidate_id: 'c1', job_id: 'j2' }),
+        makeApplication({ id: 'a3', candidate_id: 'c2', job_id: 'j2' }),
+      ],
+    })
+    const { container } = renderWithProviders(<CandidatesPage />, { repos: fake.repos, route: '/candidates' })
+
+    const anna = await screen.findByRole('button', { name: t.candidates.open('Anna Andersson') })
+    expect(within(anna).getByText(t.ai.badge(9))).toBeInTheDocument()
+    expect(within(anna).getByText(t.board.cvBadge)).toBeInTheDocument()
+    expect(anna).toHaveAccessibleDescription(`${t.board.hasCv}. ${t.candidates.aiForJob('Frontend', 9)}`)
+
+    const bjorn = screen.getByRole('button', { name: t.candidates.open('Björn Berg') })
+    expect(within(bjorn).queryByText(/^AI /)).not.toBeInTheDocument()
+    expect(within(bjorn).getByText(t.board.cvBadge)).toBeInTheDocument()
+    expect(bjorn).toHaveAccessibleDescription(t.board.noCv)
+
+    expect(await axeViolations(container)).toEqual([])
+  })
+
   it('öppnar formuläret för ny kandidat direkt från en länk och öppnar det inte igen efter stängning', async () => {
     const { user } = setup('/candidates?new=1')
     expect(await screen.findByRole('dialog', { name: t.candidates.newTitle })).toBeInTheDocument()

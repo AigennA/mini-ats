@@ -115,7 +115,7 @@ export function createSupabaseRepositories(db: SupabaseClient): Repositories {
         unwrap<CandidateListItem[]>(
           await db
             .from('candidates')
-            .select(`${CANDIDATE_COLUMNS}, applications(job_id, stage, updated_at)`)
+            .select(`${CANDIDATE_COLUMNS}, applications(job_id, stage, updated_at, ai_score)`)
             .eq('company_id', companyId)
             .order('created_at', { ascending: false }),
         ),

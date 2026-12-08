@@ -20,13 +20,13 @@ Varje punkt i uppdragsmejlet, var den finns och hur den är verifierad.
 
 ### Riktlinjer
 
-| Riktlinje              | Status | Kommentar                                                                                                                                        |
-| ---------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Supabase som backend   | ✅     | Auth, Postgres med RLS, Edge Functions, Realtime. Region Stockholm                                                                               |
-| Bygga med AI-verktyg   | ✅     | Claude Code genom hela bygget                                                                                                                    |
-| Egna antaganden        | ✅     | Samlas i [BESLUT.md](BESLUT.md). Sammanfattade i mejlet till JC                                                                                  |
-| Mer ATS-funktionalitet | ✅     | Historik, realtid, CV-uppladdning, skapa kandidat från CV med AI, CV- och AI-märken på tavlan, automatisk utloggning, felsidor, skydd för roller |
-| Shippa ofta            | ✅     | 19 taggade releaser, v0.2.0 → v0.7.0, varje release live på Vercel                                                                               |
+| Riktlinje              | Status | Kommentar                                                                                                                                                             |
+| ---------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Supabase som backend   | ✅     | Auth, Postgres med RLS, Edge Functions, Realtime. Region Stockholm                                                                                                    |
+| Bygga med AI-verktyg   | ✅     | Claude Code genom hela bygget                                                                                                                                         |
+| Egna antaganden        | ✅     | Samlas i [BESLUT.md](BESLUT.md). Sammanfattade i mejlet till JC                                                                                                       |
+| Mer ATS-funktionalitet | ✅     | Historik, realtid, CV-uppladdning, skapa kandidat från CV med AI, CV- och AI-märken på tavlan och i kandidatlistan, automatisk utloggning, felsidor, skydd för roller |
+| Shippa ofta            | ✅     | 19 taggade releaser, v0.2.0 → v0.7.0, varje release live på Vercel                                                                                                    |
 
 ### Extra: AI-funktion
 

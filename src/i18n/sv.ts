@@ -345,6 +345,7 @@ export const sv = {
     noJobs: 'Inga jobb',
     columns: { name: 'Namn', jobs: 'Jobb', added: 'Tillagd' },
     open: (name: string) => `Öppna ${name}`,
+    aiForJob: (job: string, score: number) => `${job}: AI-betyg ${score} av 10`,
     fields: {
       fullName: 'Namn',
       email: 'E-post',
