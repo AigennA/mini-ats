@@ -13,6 +13,7 @@ import Drawer from '@/components/Drawer'
 import CandidateForm from '@/components/CandidateForm'
 import CandidatePanel from '@/components/CandidatePanel'
 import Avatar from '@/components/Avatar'
+import { AiBadge, CvBadge } from '@/components/Badges'
 import { attachCv } from '@/data/attachCv'
 import CvDropZone from '@/components/CvDropZone'
 import { clearCvDraft, peekCvDraft, type CvDraft } from '@/data/cvDraft'
@@ -162,10 +163,26 @@ export default function CandidatesPage() {
         <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
           {visible.map((c) => {
             const due = retentionDue(c)
+            const hasCv = Boolean(c.cv_path)
+            const descId = `candidate-${c.id}-badges`
+            // Märkena är aria-hidden; samma information läses upp en gång som knappens beskrivning.
+            const description = [
+              hasCv ? t.board.hasCv : t.board.noCv,
+              ...c.applications.flatMap((a) =>
+                a.ai_score === null
+                  ? []
+                  : [t.candidates.aiForJob(jobTitles.get(a.job_id) ?? t.panel.unknownJob, a.ai_score)],
+              ),
+            ].join('. ')
             return (
-              <li key={c.id}>
+              // relative: den dolda beskrivningen (sr-only) stannar i raden och breddar inte sidan.
+              <li key={c.id} className="relative">
+                <span id={descId} className="sr-only">
+                  {description}
+                </span>
                 <button
                   type="button"
+                  aria-describedby={descId}
                   onClick={() => setParam(QUERY.candidate, c.id)}
                   aria-label={
                     due
@@ -177,6 +194,7 @@ export default function CandidatesPage() {
                   <span className="flex flex-wrap items-center gap-2">
                     <Avatar name={c.full_name} />
                     <span className="font-semibold">{c.full_name}</span>
+                    <CvBadge hasCv={hasCv} />
                     {due && (
                       <span className="rounded-full border border-control px-2 py-0.5 text-xs text-fg-muted">
                         {t.privacy.retentionBadge}
@@ -188,8 +206,12 @@ export default function CandidatesPage() {
                       <span className="text-fg-muted">{t.candidates.noJobs}</span>
                     ) : (
                       c.applications.map((a) => (
-                        <span key={a.job_id} className="rounded-full bg-subtle px-2 py-0.5 text-fg">
-                          {jobTitles.get(a.job_id) ?? t.panel.unknownJob} · {stageLabel(a.stage)}
+                        // Jobbet och dess AI-betyg radbryts tillsammans.
+                        <span key={a.job_id} className="inline-flex max-w-full items-center gap-1">
+                          <span className="min-w-0 rounded-full bg-subtle px-2 py-0.5 text-fg">
+                            {jobTitles.get(a.job_id) ?? t.panel.unknownJob} · {stageLabel(a.stage)}
+                          </span>
+                          {a.ai_score !== null && <AiBadge score={a.ai_score} />}
                         </span>
                       ))
                     )}
